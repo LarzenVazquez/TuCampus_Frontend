@@ -1,0 +1,50 @@
+export function initSidebar() {
+  const sidebar = document.getElementById("admin-sidebar");
+  if (!sidebar) return;
+
+  // 1. Inyectamos el HTML de la navegación
+  sidebar.innerHTML = `
+        <div class="logo-txt" style="margin-bottom: 40px; padding: 0 18px;">
+          TuCampus <span style="color: var(--text-primary); font-size: 14px; opacity: 0.5;">Admin</span>
+        </div>
+        
+        <nav style="flex: 1">
+          <a href="/admin/index.html" class="admin-nav-link" data-link>
+            <i class="fa-solid fa-chart-line"></i> Dashboard
+          </a>
+          <a href="/admin/productos.html" class="admin-nav-link" data-link>
+            <i class="fa-solid fa-utensils"></i> Productos
+          </a>
+          <a href="/admin/pedidos.html" class="admin-nav-link" data-link>
+            <i class="fa-solid fa-clipboard-list"></i> Pedidos
+          </a>
+          <a href="/admin/usuarios.html" class="admin-nav-link" data-link>
+            <i class="fa-solid fa-users"></i> Usuarios
+          </a>
+        </nav>
+
+        <div class="sidebar-footer" style="padding: 20px 0; border-top: 1px solid var(--border)">
+          <button onclick="window.toggleTheme()" class="tc-btn-theme" style="margin-bottom: 10px; width: 100%">
+            <i class="fa-solid fa-moon"></i> Cambiar Tema
+          </button>
+          <button onclick="window.handleLogout()" class="admin-nav-link logout-opt" style="color: #ff4d4d; background:none; border:none; width:100%; cursor:pointer; text-align:left;">
+            <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+          </button>
+        </div>
+    `;
+
+  // 2. Lógica de iluminación azul (Clase .active)
+  const links = sidebar.querySelectorAll(".admin-nav-link");
+  const currentPath = window.location.pathname;
+
+  links.forEach((link) => {
+    const linkPath = link.getAttribute("href");
+    // Verifica si la ruta actual coincide con el href del link
+    if (
+      currentPath === linkPath ||
+      (currentPath === "/admin/" && linkPath.includes("index.html"))
+    ) {
+      link.classList.add("active");
+    }
+  });
+}

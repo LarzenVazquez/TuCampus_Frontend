@@ -209,6 +209,11 @@
 .admin-nav-link:hover,
 .admin-nav-link.active {
   background: var(--elevated);
+  color: var(--accent) !important;
+  border-left: 4px solid var(--accent);
+}
+
+.admin-nav-link.active i {
   color: var(--accent);
 }
 
