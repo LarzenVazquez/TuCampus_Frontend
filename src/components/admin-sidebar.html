@@ -17,19 +17,19 @@
   <a href="/admin/index.html" class="admin-nav-link active">
     <i class="fa-solid fa-chart-pie"></i> Vista General
   </a>
-  <a href="#" class="admin-nav-link">
-    <i class="fa-solid fa-receipt"></i> Pedidos Activos
+  <a href="/admin/kds.html" class="admin-nav-link">
+    <i class="fa-solid fa-receipt"></i> Monitor Cocina
   </a>
-  <a href="#" class="admin-nav-link">
+  <a href="/admin/menu.html" class="admin-nav-link">
     <i class="fa-solid fa-utensils"></i> Gestionar Menú
   </a>
-  <a href="#" class="admin-nav-link">
+  <a href="/store/marketplace.html" class="admin-nav-link">
     <i class="fa-solid fa-store"></i> Marketplace
   </a>
-  <a href="#" class="admin-nav-link">
+  <a href="#" class="admin-nav-link" style="opacity: 0.5; cursor: not-allowed">
     <i class="fa-solid fa-users"></i> Usuarios
   </a>
-  <a href="#" class="admin-nav-link">
+  <a href="#" class="admin-nav-link" style="opacity: 0.5; cursor: not-allowed">
     <i class="fa-solid fa-gear"></i> Ajustes
   </a>
 </nav>
@@ -69,7 +69,8 @@
 
 <script>
   function handleLogout() {
-    console.log("Cerrando sesión...");
-    window.location.href = "/login.html";
+    console.log("Cerrando sesión (Prototipo)...");
+    // Te manda a la raíz donde está tu index.html (Login)
+    window.location.href = "/index.html";
   }
 </script>

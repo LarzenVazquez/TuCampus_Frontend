@@ -9,7 +9,6 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap"
       rel="stylesheet"
     />
-
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
@@ -29,8 +28,16 @@
   <body class="dark">
     <main class="auth-container">
       <section class="branding-section">
-        <img src="./img/LogoTC2.png" alt="TuCampus Logo" style="width: 500px; margin-top:120px; margin-bottom:-100px;" />
-         <img src="./img/LogoCompleto.png" alt="TuCampus Logo" style="width: 500px; margin-top:-75px;" />
+        <img
+          src="./img/LogoTC2.png"
+          alt="TuCampus Logo"
+          style="width: 500px; margin-top: 120px; margin-bottom: -100px"
+        />
+        <img
+          src="./img/LogoCompleto.png"
+          alt="TuCampus Logo"
+          style="width: 500px; margin-top: -75px"
+        />
       </section>
 
       <section class="form-section">
@@ -44,34 +51,39 @@
             </p>
           </div>
 
-          <form id="login-form">
+          <form id="login-form-vistas">
             <div class="tc-input-group">
-              <label class="tc-label"
-                ><i class="fa-solid fa-envelope" style="margin-right: 8px"></i
-                >Correo institucional</label
-              >
+              <label class="tc-label">
+                <i class="fa-solid fa-envelope" style="margin-right: 8px"></i>
+                Correo institucional
+              </label>
               <input
                 type="email"
+                id="email-view"
                 class="tc-input"
                 placeholder="matricula@uteq.edu.mx"
-                required
+                value="alumno@uteq.edu.mx"
               />
             </div>
 
             <div class="tc-input-group">
-              <label class="tc-label"
-                ><i class="fa-solid fa-lock" style="margin-right: 8px"></i
-                >Contraseña</label
-              >
+              <label class="tc-label">
+                <i class="fa-solid fa-lock" style="margin-right: 8px"></i>
+                Contraseña
+              </label>
               <input
                 type="password"
                 class="tc-input"
                 placeholder="••••••••"
-                required
+                value="12345678"
               />
             </div>
 
-            <button type="submit" class="tc-btn-main">
+            <button
+              type="button"
+              class="tc-btn-main"
+              onclick="handleNavigation()"
+            >
               Entrar
               <i
                 class="fa-solid fa-right-to-bracket"
@@ -104,6 +116,19 @@
       </section>
     </main>
 
-    <script type="module" src="/src/main.js"></script>
+    <script>
+      // Lógica de navegación para el prototipo
+      function handleNavigation() {
+        const email = document.getElementById("email-view").value;
+        if (email.includes("admin")) {
+          window.location.href = "/admin/index.html";
+        } else {
+          window.location.href = "/store/index.html";
+        }
+      }
+      console.log(
+        "🚀 Modo Prototipo: Escribe 'admin' en el correo para ir al Dashboard.",
+      );
+    </script>
   </body>
 </html>

@@ -1,25 +1,17 @@
+// src/js/guard.js - VERSIÓN PARA RAMA VISTAS
 (function () {
-  const token = localStorage.getItem("token");
-  const userData = localStorage.getItem("user");
-  const path = window.location.pathname;
-  const isAuthPage =
-    path.includes("indexlogin.html") ||
-    path.includes("register.html") ||
-    path === "/" ||
-    path === "/index.html";
-  if (!token && !isAuthPage) {
-    console.warn("Acceso denegado: Sesión no iniciada.");
-    window.location.href = "/index.html";
-    return;
-  }
-  if (token && userData) {
-    const user = JSON.parse(userData);
-    const userRole = String(user.rol).toLowerCase();
-    const isInsideAdmin = path.includes("/admin/");
+  console.log("Guard en modo Prototipo activo");
 
-    if (isInsideAdmin && userRole !== "admin") {
-      alert("No tienes permisos de administrador.");
+  window.simularLogin = function () {
+    const emailInput = document.querySelector('input[type="email"]');
+    const email = emailInput ? emailInput.value.toLowerCase() : "";
+
+    if (email.includes("admin")) {
+      console.log("Redirigiendo a Panel de Administrador...");
+      window.location.href = "/admin/index.html";
+    } else {
+      console.log("Redirigiendo a Tienda de Alumnos...");
       window.location.href = "/store/index.html";
     }
-  }
+  };
 })();
