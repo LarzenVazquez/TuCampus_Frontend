@@ -6,7 +6,6 @@
     <title>TuCampus - Inicio</title>
 
     <script src="/src/js/guard.js"></script>
-
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
       rel="stylesheet"
@@ -30,44 +29,246 @@
 
   <body class="dark">
     <header class="store-header" id="main-header"></header>
-
-    <main class="tc-main-layout">
-      <section class="hero-card">
+    <main
+      class="tc-main-layout"
+      style="
+        max-width: 1400px;
+        margin: 0 auto;
+        width: 95%;
+        padding-bottom: 120px;
+      "
+    >
+      <section class="hero-card" style="margin-top: 20px">
         <div class="hero-info">
-          <h1>¡Hola, <span id="user-name-home"></span>! 👋</h1>
+          <h1>¡Hola, <span id="user-name-home">Estudiante</span>! 👋</h1>
           <p>Tu universidad en la palma de tu mano.</p>
         </div>
       </section>
 
-      <div class="search-container">
+      <div class="search-container" style="margin: 25px 0">
         <div class="tc-search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" placeholder="¿Qué estás buscando?" />
+          <input type="text" placeholder="¿Qué se te antoja hoy?" />
           <button class="filter-btn">
             <i class="fa-solid fa-sliders"></i>
-            <span class="web-nav">Filtros</span>
+            <span>Filtros</span>
           </button>
         </div>
       </div>
 
-      <section class="category-scroll">
+      <section
+        class="category-scroll"
+        style="
+          display: flex;
+          gap: 10px;
+          overflow-x: auto;
+          padding-bottom: 10px;
+          margin-bottom: 30px;
+        "
+      >
         <button class="tc-chip active">Todo</button>
         <button class="tc-chip">☕ Desayunos</button>
         <button class="tc-chip">🍔 Comida</button>
         <button class="tc-chip">🥤 Bebidas</button>
         <button class="tc-chip">📝 Papelería</button>
-        <button class="tc-chip">🥗 Saludable</button>
       </section>
 
-      <h2 class="section-title" style="margin: 20px 0">Menú del día</h2>
+      <h2 class="section-title" style="margin-bottom: 20px">Menú del día</h2>
 
-      <div class="menu-grid" id="catalogo-productos">
-        </div>
-      
+      <div
+        class="menu-grid"
+        id="catalogo-productos"
+        style="
+          display: grid;
+          gap: 20px;
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        "
+      >
+        <article
+          class="menu-card"
+          style="
+            background: var(--surface);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              height: 150px;
+              background: var(--elevated);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <i
+              class="fa-solid fa-pizza-slice"
+              style="font-size: 40px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="padding: 15px">
+            <h4 style="margin: 0; font-size: 16px">Pizza Individual</h4>
+            <p
+              style="
+                color: var(--text-secondary);
+                font-size: 12px;
+                margin: 5px 0;
+              "
+            >
+              Pepperoni con queso extra.
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 10px;
+              "
+            >
+              <span
+                style="font-weight: 900; color: var(--success); font-size: 18px"
+                >$45.00</span
+              >
+              <button
+                class="tc-btn-main"
+                style="
+                  width: 35px;
+                  height: 35px;
+                  border-radius: 50%;
+                  padding: 0;
+                "
+              >
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article
+          class="menu-card"
+          style="
+            background: var(--surface);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              height: 150px;
+              background: var(--elevated);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <i
+              class="fa-solid fa-bottle-water"
+              style="font-size: 40px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="padding: 15px">
+            <h4 style="margin: 0; font-size: 16px">Agua del Día</h4>
+            <p
+              style="
+                color: var(--text-secondary);
+                font-size: 12px;
+                margin: 5px 0;
+              "
+            >
+              Sabor Jamaica 500ml.
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 10px;
+              "
+            >
+              <span
+                style="font-weight: 900; color: var(--success); font-size: 18px"
+                >$15.00</span
+              >
+              <button
+                class="tc-btn-main"
+                style="
+                  width: 35px;
+                  height: 35px;
+                  border-radius: 50%;
+                  padding: 0;
+                "
+              >
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article
+          class="menu-card"
+          style="
+            background: var(--surface);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              height: 150px;
+              background: var(--elevated);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <i
+              class="fa-solid fa-hotdog"
+              style="font-size: 40px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="padding: 15px">
+            <h4 style="margin: 0; font-size: 16px">Hot Dog Clásico</h4>
+            <p
+              style="
+                color: var(--text-secondary);
+                font-size: 12px;
+                margin: 5px 0;
+              "
+            >
+              Con todo y papas picadas.
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 10px;
+              "
+            >
+              <span
+                style="font-weight: 900; color: var(--success); font-size: 18px"
+                >$25.00</span
+              >
+              <button
+                class="tc-btn-main"
+                style="
+                  width: 35px;
+                  height: 35px;
+                  border-radius: 50%;
+                  padding: 0;
+                "
+              >
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
     </main>
 
     <nav class="bottom-nav" id="main-nav"></nav>
-
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
