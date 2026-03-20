@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Mis Anuncios</title>
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/src/js/loader.js" defer></script>
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main
+      class="tc-main-layout"
+      style="
+        padding-bottom: 120px;
+        max-width: 1400px;
+        width: 95%;
+        margin: 0 auto;
+      "
+    >
+      <div
+        style="
+          margin: 25px 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid var(--border);
+          padding-bottom: 15px;
+        "
+      >
+        <div>
+          <h2 class="section-title" style="margin: 0; font-size: 28px">
+            Mis Artículos
+          </h2>
+          <p style="color: var(--text-secondary)">
+            Panel de control de tus ventas
+          </p>
+        </div>
+        <button
+          class="tc-btn-main"
+          onclick="window.location.href = '/marketplace/vender.html'"
+          style="width: auto; padding: 12px 25px"
+        >
+          <i class="fa-solid fa-plus"></i> Nueva Publicación
+        </button>
+      </div>
+
+      <section
+        id="mis-anuncios-container"
+        style="
+          display: grid;
+          gap: 20px;
+          grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+          width: 100%;
+        "
+      >
+        <article
+          class="tc-card"
+          style="display: flex; align-items: center; gap: 15px; padding: 20px"
+        >
+          <div
+            style="
+              width: 60px;
+              height: 60px;
+              background: var(--elevated);
+              border-radius: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+            "
+          >
+            <i
+              class="fa-solid fa-book"
+              style="font-size: 24px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="flex-grow: 1">
+            <h4 style="margin: 0; font-size: 16px">
+              Libro Cálculo Diferencial
+            </h4>
+            <p style="margin: 5px 0; color: #22c55e; font-weight: 800">
+              $150.00
+            </p>
+            <span style="font-size: 10px; color: var(--text-secondary)"
+              >Publicado: 04 Mar</span
+            >
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <i
+              class="fa-solid fa-pen-to-square"
+              style="color: var(--text-secondary); cursor: pointer"
+            ></i>
+            <i
+              class="fa-solid fa-trash-can"
+              style="color: #ff4444; cursor: pointer"
+            ></i>
+          </div>
+        </article>
+
+        <article
+          class="tc-card"
+          style="display: flex; align-items: center; gap: 15px; padding: 20px"
+        >
+          <div
+            style="
+              width: 60px;
+              height: 60px;
+              background: var(--elevated);
+              border-radius: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+            "
+          >
+            <i
+              class="fa-solid fa-shirt"
+              style="font-size: 24px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="flex-grow: 1">
+            <h4 style="margin: 0; font-size: 16px">Bata de Laboratorio L</h4>
+            <p style="margin: 5px 0; color: #22c55e; font-weight: 800">
+              $250.00
+            </p>
+            <span style="font-size: 10px; color: var(--text-secondary)"
+              >Publicado: 02 Mar</span
+            >
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <i
+              class="fa-solid fa-pen-to-square"
+              style="color: var(--text-secondary); cursor: pointer"
+            ></i>
+            <i
+              class="fa-solid fa-trash-can"
+              style="color: #ff4444; cursor: pointer"
+            ></i>
+          </div>
+        </article>
+
+        <article
+          class="tc-card"
+          style="display: flex; align-items: center; gap: 15px; padding: 20px"
+        >
+          <div
+            style="
+              width: 60px;
+              height: 60px;
+              background: var(--elevated);
+              border-radius: 12px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+            "
+          >
+            <i
+              class="fa-solid fa-calculator"
+              style="font-size: 24px; color: var(--accent)"
+            ></i>
+          </div>
+          <div style="flex-grow: 1">
+            <h4 style="margin: 0; font-size: 16px">Calculadora Casio</h4>
+            <p style="margin: 5px 0; color: #22c55e; font-weight: 800">
+              $400.00
+            </p>
+            <span style="font-size: 10px; color: var(--text-secondary)"
+              >Publicado: 28 Feb</span
+            >
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <i
+              class="fa-solid fa-pen-to-square"
+              style="color: var(--text-secondary); cursor: pointer"
+            ></i>
+            <i
+              class="fa-solid fa-trash-can"
+              style="color: #ff4444; cursor: pointer"
+            ></i>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav"></nav>
+  </body>
+</html>
