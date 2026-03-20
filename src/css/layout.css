@@ -352,3 +352,36 @@
     padding: 60px 20px;
   }
 }
+
+/* Layout específico para KDS */
+.kds-body {
+  background-color: var(--bg); /* Usa la variable de variables.css */
+  min-height: 100vh;
+  margin: 0;
+}
+
+.kds-header {
+  background: var(--surface);
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.kds-logo {
+  color: var(--accent);
+  margin: 0;
+  font-size: 24px;
+}
+.kds-subtitle {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.kds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
