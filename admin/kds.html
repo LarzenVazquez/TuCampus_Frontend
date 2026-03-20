@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TuCampus - Monitor de Cocina (KDS)</title>
-    <script src="/src/js/guard.js"></script>
+    <title>TuCampus Admin - Monitor de Cocina</title>
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
       rel="stylesheet"
@@ -12,67 +12,76 @@
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
+
     <script
       src="https://kit.fontawesome.com/1f47fb468a.js"
       crossorigin="anonymous"
     ></script>
+    <script src="/src/js/loader.js" defer></script>
 
     <script type="module">
-      import { initTheme } from "/src/js/theme.js";
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
       initTheme();
     </script>
   </head>
 
-  <body class="kds-body">
-    <header class="kds-header">
-      <h1 class="kds-logo">
-        TuCampus <span class="kds-subtitle">| Monitor de Cocina</span>
-      </h1>
-      <span class="status-pill status-success"></span>
-    </header>
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
 
-    <div class="kds-grid">
-      <div class="tc-card kds-card-new">
-        <div class="kds-card-header">
-          <h2 class="order-id">ORD-402</h2>
-          <span class="status-pill status-pending">NUEVA</span>
-        </div>
-        <p class="customer-info">Cliente: <strong>Andrea Vasquez</strong></p>
+      <main class="admin-main">
+        <header
+          class="kds-header"
+          style="margin-bottom: 30px; border-radius: 16px"
+        >
+          <h1 class="kds-logo">
+            TuCampus <span class="kds-subtitle">| Monitor de Cocina</span>
+          </h1>
+          <span class="status-pill status-success">EN LÍNEA</span>
+        </header>
 
-        <div class="ticket-container">
-          <div class="ticket-item">
-            <strong class="qty">1x</strong> Café Capuccino
+        <div class="kds-grid">
+          <div class="tc-card kds-card-new">
+            <div class="kds-card-header">
+              <h2 class="order-id">ORD-402</h2>
+              <span class="status-pill status-pending">NUEVA</span>
+            </div>
+            <p class="customer-info">
+              Cliente: <strong>Andrea Vasquez</strong>
+            </p>
+            <div class="ticket-container">
+              <div class="ticket-item">
+                <strong class="qty">1x</strong> Café Capuccino
+              </div>
+              <div class="ticket-item">
+                <strong class="qty">1x</strong> Chilaquiles Verdes <br />
+                <span class="note"
+                  ><i class="fa-solid fa-triangle-exclamation"></i> Nota: Sin
+                  cebolla</span
+                >
+              </div>
+            </div>
+            <button class="tc-btn-main kds-btn-full">Empezar a Preparar</button>
           </div>
-          <div class="ticket-item">
-            <strong class="qty">1x</strong> Chilaquiles Verdes <br /><span
-              class="note"
-              ><i class="fa-solid fa-triangle-exclamation"></i> Nota: Sin
-              cebolla</span
-            >
+
+          <div class="tc-card kds-card-process">
+            <div class="kds-card-header">
+              <h2 class="order-id">ORD-401</h2>
+              <span class="status-pill status-cooking">EN COCINA</span>
+            </div>
+            <p class="customer-info">Cliente: <strong>Luis Daniel</strong></p>
+            <div class="ticket-container">
+              <div class="ticket-item">
+                <strong class="qty">2x</strong> Molletes con jamón
+              </div>
+            </div>
+            <button class="tc-btn-main kds-btn-full kds-btn-success">
+              Marcar como LISTA <i class="fa-solid fa-check"></i>
+            </button>
           </div>
         </div>
-
-        <button class="tc-btn-main kds-btn-full">Empezar a Preparar</button>
-      </div>
-
-      <div class="tc-card kds-card-process">
-        <div class="kds-card-header">
-          <h2 class="order-id">ORD-401</h2>
-          <span class="status-pill status-cooking">EN COCINA</span>
-        </div>
-        <p class="customer-info">Cliente: <strong>Luis Daniel</strong></p>
-
-        <div class="ticket-container">
-          <div class="ticket-item">
-            <strong class="qty">2x</strong> Molletes con jamón
-          </div>
-        </div>
-
-        <button class="tc-btn-main kds-btn-full kds-btn-success">
-          Marcar como LISTA <i class="fa-solid fa-check"></i>
-        </button>
-      </div>
+      </main>
     </div>
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
