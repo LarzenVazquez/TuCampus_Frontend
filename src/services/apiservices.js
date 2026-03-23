@@ -20,29 +20,24 @@ export const apiService = {
   auth: {
     /* Login Seguro con Cifrado Híbrido RSA/AES */
     login: async (email, password) => {
-      /* 1. Obtener llave pública RSA del servidor */
       const {
         data: { publicKey: pem },
       } = await api.get("/auth/public-key");
       const publicKey = forge.pki.publicKeyFromPem(pem);
 
-      /* 2. Generar llaves efímeras (Symmetric Key e IV) */
       const aesKey = forge.random.getBytesSync(16);
       const iv = forge.random.getBytesSync(16);
 
-      /* 3. Cifrado de password con algoritmo AES-CBC */
       const cipher = forge.cipher.createCipher("AES-CBC", aesKey);
       cipher.start({ iv });
       cipher.update(forge.util.createBuffer(password));
       cipher.finish();
       const encryptedPassword = forge.util.encode64(cipher.output.getBytes());
 
-      /* 4. Cifrado RSA de la llave AES para transporte seguro */
       const encryptedAesKey = forge.util.encode64(
         publicKey.encrypt(forge.util.bytesToHex(aesKey)),
       );
 
-      /* 5. Envío de credenciales y llaves cifradas al servidor */
       return await api.post("/auth/login", {
         email,
         encryptedPassword,
@@ -56,7 +51,6 @@ export const apiService = {
       return await api.post("/auth/register", userData);
     },
 
-    /* Subida de archivos con integridad (Multipart) */
     uploadIdentityFile: async (file) => {
       const formData = new FormData();
       formData.append("image", file);
@@ -71,49 +65,20 @@ export const apiService = {
       try {
         await api.post("/auth/logout");
       } finally {
-        /* Limpiar storage y redirigir al login */
         localStorage.clear();
         window.location.href = "/index.html";
       }
     },
-  },
-  
-  products: {
-    /* Productos cafetería*/
-    getAll: async () => {
-      const { data } = await api.get("/products");
-      return data;
-    },
-    /* Marketplace */
-    getMarketplace: async () => {
-      const { data } = await api.get("/products/marketplace");
-      return data;
-    },
-    /* Nuevo platillo */
-    create: async (productData) => {
-      return await api.post("/products", productData);
+
+    getProfile: async () => {
+      return await api.get("/auth/profile");
     }
   },
 
-  orders: {
-    /* Carrito: Enviar el pedido a la base de datos */
-    createOrder: async (orderData) => {
-      const { data } = await api.post("/orders", orderData);
+  products: {
+    getAll: async () => {
+      const { data } = await api.get("/cafe/items"); 
       return data;
-    },
-    /* Historial */
-    getMyOrders: async () => {
-      const { data } = await api.get("/orders/me");
-      return data;
-    },
-    /* Órdenes pendientes */
-    getPending: async () => {
-      const { data } = await api.get("/orders/pending");
-      return data;
-    },
-    /* Status orden */
-    updateStatus: async (orderId, newStatus) => {
-      return await api.patch(`/orders/${orderId}/status`, { status: newStatus });
     }
   }
 };
