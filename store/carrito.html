@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
 
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+
     <script
       src="https://kit.fontawesome.com/1f47fb468a.js"
       crossorigin="anonymous"
@@ -29,7 +31,7 @@
   <body class="dark">
     <header class="store-header" id="main-header"></header>
 
-    <main class="tc-main-layout">
+<main class="tc-main-layout">
       <div style="margin-bottom: 30px">
         <a
           href="/store/index.html"
@@ -46,76 +48,16 @@
         </a>
       </div>
 
-      <h2 class="section-title" style="margin-bottom: 25px; font-size: 28px">
-        Mi Carrito
+      <h2 id="user-name-cart" class="section-title" style="margin-bottom: 25px; font-size: 28px">
+        Tu pedido
       </h2>
 
       <div
         class="cart-container"
         style="display: grid; grid-template-columns: 1fr; gap: 30px"
       >
-        <section>
-          <div class="cart-card">
-            <div style="display: flex; gap: 15px; align-items: center">
-              <div class="cart-img-box">
-                <i
-                  class="fa-solid fa-bowl-rice"
-                  style="color: var(--accent)"
-                ></i>
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 16px">Chilaquiles Verdes</h4>
-                <p style="font-size: 13px; color: var(--text-secondary)">
-                  Extra crema • $45.00
-                </p>
-              </div>
-            </div>
-            <div style="text-align: right">
-              <p style="font-weight: 700">$45.00</p>
-              <button
-                style="
-                  background: none;
-                  border: none;
-                  color: #ef4444;
-                  font-size: 12px;
-                  cursor: pointer;
-                  margin-top: 5px;
-                "
-              >
-                Quitar
-              </button>
-            </div>
-          </div>
-
-          <div class="cart-card">
-            <div style="display: flex; gap: 15px; align-items: center">
-              <div class="cart-img-box">
-                <i class="fa-solid fa-mug-hot" style="color: var(--accent)"></i>
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 16px">Café Capuccino</h4>
-                <p style="font-size: 13px; color: var(--text-secondary)">
-                  Grande • $35.00
-                </p>
-              </div>
-            </div>
-            <div style="text-align: right">
-              <p style="font-weight: 700">$35.00</p>
-              <button
-                style="
-                  background: none;
-                  border: none;
-                  color: #ef4444;
-                  font-size: 12px;
-                  cursor: pointer;
-                  margin-top: 5px;
-                "
-              >
-                Quitar
-              </button>
-            </div>
-          </div>
-        </section>
+        <section id="cart-items-container">
+          </section>
 
         <aside class="checkout-box">
           <h3 style="font-size: 18px; margin-bottom: 15px">Resumen</h3>
@@ -127,8 +69,8 @@
               margin-bottom: 10px;
             "
           >
-            <span style="color: var(--text-secondary)">Productos (2)</span>
-            <span>$80.00</span>
+            <span style="color: var(--text-secondary)">Subtotal</span>
+            <span id="cart-subtotal-price">$0.00</span> 
           </div>
 
           <p style="font-size: 13px; font-weight: 700; margin-top: 20px">
@@ -146,16 +88,19 @@
 
           <div class="total-row">
             <span>Total a pagar</span>
-            <span>$80.00</span>
+            <span id="cart-total-price">$0.00</span> 
           </div>
 
-          <button
+         <button
+            id="btn-pagar"
             class="tc-btn-main"
             style="padding: 18px; border-radius: 15px"
-            onclick="window.location.href = '/store/confirmacion.html'"
+            onclick="window.procesarPago()"
           >
             PAGAR Y ORDENAR
           </button>
+          
+          <div id="wallet_container" style="margin-top: 15px;"></div>
 
           <p
             style="
@@ -165,12 +110,13 @@
               margin-top: 15px;
             "
           >
-            <i class="fa-solid fa-shield-halved"></i> Transacción cifrada y
-            segura
+            <i class="fa-solid fa-shield-halved"></i> Transacción cifrada y segura
           </p>
         </aside>
       </div>
     </main>
+
+    <script type="module" src="/src/main.js"></script>
 
     <nav class="bottom-nav" id="main-nav"></nav>
   </body>

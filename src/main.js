@@ -31,12 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       user = freshUser;
     } catch (error) {
       console.error("Error al refrescar perfil:", error);
-       if (error.response?.status === 401 || error.response?.status === 403) {
-        alert("Tu sesión expiró o es inválida. Por favor, inicia sesión de nuevo.");
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        window.location.href = "/index.html"; // Lo regresamos a la pantalla de inicio
-      }
+      
     }
   }
 
@@ -50,6 +45,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (welcomeTitleEl) {
       welcomeTitleEl.textContent = `Bienvenido, ${user.nombre.split(" ")[0]}`;
     }
+
+    const cartNameEl = document.getElementById("user-name-cart");
+    if (cartNameEl) cartNameEl.textContent = `Tu pedido, ${user.nombre.split(" ")[0]}`;
 
     // Para la vista de perfil
     const nameEl = document.querySelector(".perfil-sidebar h2");
@@ -243,6 +241,147 @@ const actualizarContadorCarrito = () => {
   }
 };
 
+// 4. Función para dibujar los platillos en la pantalla de "Tu pedido"
+window.renderizarCarrito = () => {
+  const contenedor = document.getElementById("cart-items-container");
+  const totalEl = document.getElementById("cart-total-price");
+  const subtotalEl = document.getElementById("cart-subtotal-price");
+  
+  if (!contenedor || !totalEl) return; 
+  
+  const carrito = obtenerCarrito();
+  contenedor.innerHTML = "";
+  let totalCalculado = 0;
+
+  if (carrito.length === 0) {
+    contenedor.innerHTML = '<p style="text-align:center; padding: 20px; color: var(--text-secondary);">Tu carrito está vacío 🥺</p>';
+    if (totalEl) totalEl.textContent = "$0.00";
+    if (subtotalEl) subtotalEl.textContent = "$0.00";
+    return;
+  }
+
+  // Recorremos la mochila y creamos el HTML interactivo
+  carrito.forEach(producto => {
+    totalCalculado += producto.subtotal;
+    
+    contenedor.innerHTML += `
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: var(--surface); margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border);">
+        <div style="display: flex; gap: 15px; align-items: center;">
+          <div style="width: 50px; height: 50px; border-radius: 8px; overflow: hidden; background: var(--elevated);">
+             ${producto.imagenUrl ? `<img src="${producto.imagenUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<i class="fa-solid fa-utensils"></i>`}
+          </div>
+          <div>
+            <h4 style="margin: 0; font-size: 15px;">${producto.nombre}</h4>
+            
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+              <button onclick="window.disminuirCantidad('${producto.id}')" style="background: var(--elevated); border: none; color: var(--text-primary); width: 25px; height: 25px; border-radius: 5px; cursor: pointer;">
+                <i class="fa-solid fa-minus" style="font-size: 10px;"></i>
+              </button>
+              <span style="font-size: 13px; font-weight: 700;">${producto.cantidad}</span>
+              <button onclick="window.aumentarCantidad('${producto.id}')" style="background: var(--elevated); border: none; color: var(--text-primary); width: 25px; height: 25px; border-radius: 5px; cursor: pointer;">
+                <i class="fa-solid fa-plus" style="font-size: 10px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+          <button onclick="window.eliminarDelCarrito('${producto.id}')" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 0;">
+            <i class="fa-solid fa-trash" style="font-size: 14px;"></i>
+          </button>
+          <span style="font-weight: 900; color: var(--success); margin-top: 5px;">$${producto.subtotal.toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  // Actualizamos los textos verdes
+  if (totalEl) totalEl.textContent = `$${totalCalculado.toFixed(2)}`;
+  if (subtotalEl) subtotalEl.textContent = `$${totalCalculado.toFixed(2)}`;
+};
+
+// 5. Función para borrar un artículo si el alumno se arrepiente
+window.eliminarDelCarrito = (id) => {
+  let carrito = obtenerCarrito();
+  // Filtramos la mochila dejando todo MENOS el platillo que queremos borrar
+  carrito = carrito.filter(item => item.id !== id);
+  localStorage.setItem("tuCampus_carrito", JSON.stringify(carrito));
+  
+  // Refrescamos la pantalla y el contador
+  renderizarCarrito();
+  actualizarContadorCarrito();
+};
+// 6. Función para sumar 1 unidad desde el carrito
+window.aumentarCantidad = (id) => {
+  let carrito = obtenerCarrito();
+  const producto = carrito.find(item => item.id === id);
+  
+  if (producto) {
+    producto.cantidad += 1;
+    producto.subtotal = producto.cantidad * producto.precio;
+    localStorage.setItem("tuCampus_carrito", JSON.stringify(carrito));
+    
+    // Recargamos la UI para ver el nuevo precio y cantidad
+    renderizarCarrito();
+    actualizarContadorCarrito();
+  }
+};
+
+// 7. Función para restar 1 unidad desde el carrito
+window.disminuirCantidad = (id) => {
+  let carrito = obtenerCarrito();
+  const producto = carrito.find(item => item.id === id);
+  
+  if (producto) {
+    if (producto.cantidad > 1) {
+      producto.cantidad -= 1;
+      producto.subtotal = producto.cantidad * producto.precio;
+      localStorage.setItem("tuCampus_carrito", JSON.stringify(carrito));
+      renderizarCarrito();
+      actualizarContadorCarrito();
+    } else {
+      // Si el usuario le da "-" y ya solo tenía 1, lo eliminamos del carrito
+      window.eliminarDelCarrito(id);
+    }
+  }
+};
+
+// 8. Función Maestra para Procesar el Pago con MercadoPago
+window.procesarPago = async () => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    alert("¡Ups! Necesitas iniciar sesión para poder pagar tu orden 🔐");
+    window.location.href = "/index.html";
+    return;
+  }
+
+  const carrito = obtenerCarrito();
+  if (carrito.length === 0) return alert("Tu carrito está vacío 🥺");
+
+  const btnPagar = document.getElementById("btn-pagar");
+  btnPagar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Conectando...';
+  btnPagar.disabled = true;
+
+  try {
+    const { preferenceId } = await apiService.orders.createPreference(carrito);
+
+    const mp = new MercadoPago('APP_USR-5847f4c2-1dbe-41be-b0df-70332f2de7a0', { locale: 'es-MX' });
+
+    btnPagar.style.display = 'none';
+
+    mp.bricks().create("wallet", "wallet_container", {
+      initialization: { preferenceId: preferenceId },
+      customization: { texts: { valueProp: 'smart_option' } }
+    });
+
+  } catch (error) {
+    console.error("Error en pago:", error);
+    alert("Hubo un error al conectar con el servidor de pago. Intenta de nuevo.");
+    
+    btnPagar.innerHTML = 'PAGAR Y ORDENAR';
+    btnPagar.disabled = false;
+  }
+};
+
 //   CATÁLOGO Y FILTROS DE CATEGORÍAS
 
 // Guardamos los productos en memoria para no saturar MongoDB cada vez que filtran
@@ -313,9 +452,14 @@ const cargarCatalogo = async (categoriaFiltro = "Todo") => {
   }
 };
 
+
 document.addEventListener("DOMContentLoaded", () => {
+
+  renderizarCarrito();
   // 1. Activar el contador si ya hay productos guardados
-  actualizarContadorCarrito();
+  setTimeout(() => {
+    if (typeof actualizarContadorCarrito === "function") actualizarContadorCarrito();
+  }, 500);
 
   // 2. Lógica para que los chips (filtros) funcionen y cambien de color
   const chips = document.querySelectorAll(".tc-chip");

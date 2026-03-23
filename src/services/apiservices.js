@@ -9,10 +9,13 @@ const api = axios.create({
   baseURL: BASE_URL,
 });
 
-/* Interceptor para adjuntar el token Bearer en cada petición */
+/* Interceptor para adjuntar el token Bearer de forma blindada */
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
   return config;
 });
 
@@ -65,7 +68,8 @@ export const apiService = {
       try {
         await api.post("/auth/logout");
       } finally {
-        localStorage.clear();
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
         window.location.href = "/index.html";
       }
     },
@@ -78,6 +82,14 @@ export const apiService = {
   products: {
     getAll: async () => {
       const { data } = await api.get("/cafe/items"); 
+      return data;
+    }
+  },
+
+  orders: {
+    createPreference: async (items) => {
+      // Llama a la nueva ruta de Larzen enviándole el carrito
+      const { data } = await api.post("/orders/create-preference", { items });
       return data;
     }
   }
