@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TuCampus - Monitor de Cocina (KDS)</title>
-    <script src="/src/js/guard.js"></script>
+    <title>TuCampus Admin - Monitor de Cocina</title>
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
       rel="stylesheet"
@@ -12,117 +12,165 @@
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
+
     <script
       src="https://kit.fontawesome.com/1f47fb468a.js"
       crossorigin="anonymous"
     ></script>
-    <style>
-      .kds-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 20px;
-        padding: 20px;
-      }
-      .ticket-item {
-        font-size: 18px;
-        margin-bottom: 8px;
-        border-bottom: 1px dashed var(--border);
-        padding-bottom: 8px;
-      }
-    </style>
+    <script src="/src/js/loader.js" defer></script>
+
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
   </head>
 
-  <body class="dark" style="background-color: #000">
-    <header
-      style="
-        background: var(--surface);
-        padding: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid var(--border);
-      "
-    >
-      <h1 style="color: var(--accent); margin: 0">
-        TuCampus
-        <span style="color: white; font-weight: 400">| Monitor de Cocina</span>
-      </h1>
-      <span class="status-pill status-success" style="font-size: 16px"> </span>
-    </header>
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
 
-    <div class="kds-grid">
-      <div
-        class="tc-card"
-        style="max-width: 100%; border-top: 5px solid #f59e0b"
-      >
-        <div
+      <main class="admin-main">
+        <header
+          class="kds-header"
           style="
             display: flex;
             justify-content: space-between;
-            margin-bottom: 16px;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
           "
         >
-          <h2 style="font-size: 24px; margin: 0">ORD-402</h2>
-          <span class="status-pill status-pending">NUEVA</span>
-        </div>
-        <p style="color: var(--text-secondary); margin-bottom: 16px">
-          Cliente: <strong>Andrea Vasquez</strong>
-        </p>
-
-        <div style="margin-bottom: 24px">
-          <div class="ticket-item">
-            <strong style="color: var(--accent)">1x</strong> Café Capuccino
-          </div>
-          <div class="ticket-item">
-            <strong style="color: var(--accent)">1x</strong> Chilaquiles Verdes
-            <br /><span style="color: #f87171; font-size: 14px"
-              ><i class="fa-solid fa-triangle-exclamation"></i> Nota: Sin
-              cebolla</span
-            >
-          </div>
-        </div>
-
-        <button class="tc-btn-main" style="width: 100%">
-          Empezar a Preparar
-        </button>
-      </div>
-
-      <div
-        class="tc-card"
-        style="max-width: 100%; border-top: 5px solid var(--accent)"
-      >
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 16px;
-          "
-        >
-          <h2 style="font-size: 24px; margin: 0">ORD-401</h2>
-          <span
-            class="status-pill"
-            style="background: rgba(99, 102, 241, 0.1); color: var(--accent)"
-            >EN COCINA</span
+          <h1
+            class="kds-logo"
+            style="font-size: 24px; font-weight: 900; margin: 0"
           >
-        </div>
-        <p style="color: var(--text-secondary); margin-bottom: 16px">
-          Cliente: <strong>Luis Daniel</strong>
-        </p>
+            TuCampus
+            <span
+              style="
+                color: var(--text-secondary);
+                font-weight: 400;
+                font-size: 18px;
+              "
+              >| Monitor de Cocina</span
+            >
+          </h1>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="status-pill status-success">● EN LÍNEA</span>
+          </div>
+        </header>
 
-        <div style="margin-bottom: 24px">
-          <div class="ticket-item">
-            <strong style="color: var(--accent)">2x</strong> Molletes con jamón
+        <div class="kds-grid">
+          <div class="tc-card kds-card-new">
+            <div
+              class="kds-card-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 15px;
+              "
+            >
+              <div>
+                <h2 style="font-size: 20px; font-weight: 900; margin: 0">
+                  ORD-402
+                </h2>
+                <span style="font-size: 12px; color: var(--text-secondary)"
+                  >Hace 2 mins</span
+                >
+              </div>
+              <span
+                class="status-pill status-pending"
+                style="background: rgba(245, 158, 11, 0.1); color: #f59e0b"
+                >NUEVA</span
+              >
+            </div>
+
+            <p style="margin-bottom: 15px; font-size: 14px">
+              Cliente: <strong>Andrea Vasquez</strong>
+            </p>
+
+            <div
+              class="ticket-container"
+              style="
+                background: var(--elevated);
+                padding: 15px;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+              "
+            >
+              <div class="ticket-item">
+                <strong class="qty">1x</strong> Café Capuccino
+              </div>
+              <div class="ticket-item">
+                <strong class="qty">1x</strong> Chilaquiles Verdes
+                <span class="note"
+                  ><i class="fa-solid fa-triangle-exclamation"></i> Nota: Sin
+                  cebolla</span
+                >
+              </div>
+            </div>
+
+            <button class="kds-btn-full tc-btn-main">
+              EMPEZAR PREPARACIÓN <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+
+          <div class="tc-card kds-card-process">
+            <div
+              class="kds-card-header"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 15px;
+              "
+            >
+              <div>
+                <h2 style="font-size: 20px; font-weight: 900; margin: 0">
+                  ORD-401
+                </h2>
+                <span style="font-size: 12px; color: var(--text-secondary)"
+                  >En proceso hace 10 mins</span
+                >
+              </div>
+              <span
+                class="status-pill"
+                style="
+                  background: rgba(99, 102, 241, 0.1);
+                  color: var(--accent);
+                "
+                >EN COCINA</span
+              >
+            </div>
+
+            <p style="margin-bottom: 15px; font-size: 14px">
+              Cliente: <strong>Luis Daniel</strong>
+            </p>
+
+            <div
+              class="ticket-container"
+              style="
+                background: var(--surface);
+                padding: 15px;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+              "
+            >
+              <div class="ticket-item">
+                <strong class="qty">2x</strong> Molletes con jamón
+              </div>
+            </div>
+
+            <button class="kds-btn-full kds-btn-success">
+              MARCAR COMO LISTA <i class="fa-solid fa-check-double"></i>
+            </button>
           </div>
         </div>
-
-        <button
-          class="tc-btn-main"
-          style="width: 100%; background: var(--success)"
-        >
-          Marcar como LISTA <i class="fa-solid fa-check"></i>
-        </button>
-      </div>
+      </main>
     </div>
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

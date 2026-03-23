@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Mi Pedido</title>
+
+    <script src="/src/js/guard.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module">
+      import { initTheme } from "/src/js/theme.js";
+      initTheme();
+    </script>
+    <script src="/src/js/loader.js" defer></script>
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main
+      class="tc-main-layout"
+      style="
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 95%;
+        padding-bottom: 150px;
+      "
+    >
+      <h2 class="section-title" style="margin: 25px 0; font-size: 28px">
+        Revisa tu pedido
+      </h2>
+
+      <div
+        class="pedido-grid"
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 30px;
+          align-items: start;
+        "
+      >
+        <section
+          id="lista-carrito"
+          style="display: flex; flex-direction: column; gap: 15px"
+        >
+          <article
+            class="tc-card"
+            style="display: flex; align-items: center; gap: 15px; padding: 15px"
+          >
+            <div
+              style="
+                width: 60px;
+                height: 60px;
+                background: var(--elevated);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+              "
+            >
+              <i
+                class="fa-solid fa-burger"
+                style="color: var(--accent); font-size: 24px"
+              ></i>
+            </div>
+            <div style="flex-grow: 1">
+              <h4 style="margin: 0; font-size: 16px">Hamburguesa Especial</h4>
+              <p
+                style="
+                  margin: 5px 0 0 0;
+                  color: var(--success);
+                  font-weight: 700;
+                "
+              >
+                $85.00 x 1
+              </p>
+            </div>
+            <button
+              style="
+                background: none;
+                border: none;
+                color: #ff4444;
+                cursor: pointer;
+                font-size: 18px;
+              "
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </article>
+
+          <article
+            class="tc-card"
+            style="display: flex; align-items: center; gap: 15px; padding: 15px"
+          >
+            <div
+              style="
+                width: 60px;
+                height: 60px;
+                background: var(--elevated);
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+              "
+            >
+              <i
+                class="fa-solid fa-bottle-water"
+                style="color: var(--accent); font-size: 24px"
+              ></i>
+            </div>
+            <div style="flex-grow: 1">
+              <h4 style="margin: 0; font-size: 16px">Agua de Jamaica</h4>
+              <p
+                style="
+                  margin: 5px 0 0 0;
+                  color: var(--success);
+                  font-weight: 700;
+                "
+              >
+                $15.00 x 2
+              </p>
+            </div>
+            <button
+              style="
+                background: none;
+                border: none;
+                color: #ff4444;
+                cursor: pointer;
+                font-size: 18px;
+              "
+            >
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </article>
+        </section>
+
+        <aside
+          class="tc-card"
+          style="
+            padding: 25px;
+            border: 2px solid var(--accent);
+            position: sticky;
+            top: 100px;
+          "
+        >
+          <h3 style="margin: 0 0 20px 0; font-size: 20px">Resumen</h3>
+
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 10px;
+              color: var(--text-secondary);
+            "
+          >
+            <span>Subtotal</span>
+            <span>$115.00</span>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 20px;
+              color: var(--text-secondary);
+            "
+          >
+            <span>Comisión App</span>
+            <span>$5.00</span>
+          </div>
+
+          <hr
+            style="
+              border: 0;
+              border-top: 1px solid var(--border);
+              margin-bottom: 20px;
+            "
+          />
+
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 30px;
+              font-size: 22px;
+              font-weight: 900;
+            "
+          >
+            <span>Total</span>
+            <span style="color: var(--success)">$120.00</span>
+          </div>
+
+          <label
+            style="
+              display: block;
+              margin-bottom: 10px;
+              font-size: 12px;
+              font-weight: 700;
+              color: var(--text-secondary);
+            "
+            >MÉTODO DE PAGO</label
+          >
+          <div
+            style="
+              background: var(--surface);
+              padding: 12px;
+              border-radius: 8px;
+              margin-bottom: 25px;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              border: 1px solid var(--border);
+            "
+          >
+            <i class="fa-solid fa-wallet" style="color: var(--accent)"></i>
+            <span>Pago al recibir (Efectivo)</span>
+          </div>
+
+          <button
+            class="tc-btn-main"
+            style="
+              width: 100%;
+              padding: 18px;
+              font-size: 18px;
+              font-weight: 900;
+            "
+            onclick="alert('Pedido confirmado. ¡Buen provecho!')"
+          >
+            CONFIRMAR PEDIDO
+          </button>
+        </aside>
+      </div>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav"></nav>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

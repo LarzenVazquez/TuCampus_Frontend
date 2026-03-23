@@ -305,3 +305,63 @@ td {
   background: rgba(16, 185, 129, 0.1);
   color: var(--success);
 }
+/* Componentes del Monitor de Cocina */
+.kds-card-new {
+  max-width: 100% !important;
+  border-top: 5px solid #f59e0b !important;
+}
+
+.kds-card-process {
+  max-width: 100% !important;
+  border-top: 5px solid var(--accent) !important;
+}
+
+.kds-card-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.order-id {
+  font-size: 24px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.customer-info {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.ticket-container {
+  margin-bottom: 24px;
+}
+
+.ticket-item {
+  font-size: 18px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.qty {
+  color: var(--accent);
+}
+.note {
+  color: #f87171;
+  font-size: 14px;
+}
+
+.kds-btn-full {
+  width: 100%;
+}
+.kds-btn-success {
+  background: var(--success) !important;
+}
+
+/* Estado específico 'En Cocina' */
+.status-cooking {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--accent);
+}

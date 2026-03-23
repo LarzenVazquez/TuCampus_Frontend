@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Vender</title>
+    <script src="/src/js/guard.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module">
+      import { initTheme } from "/src/js/theme.js";
+      initTheme();
+    </script>
+    <script src="/src/js/loader.js" defer></script>
+  </head>
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main class="tc-main-layout" style="padding-bottom: 100px">
+      <div
+        style="
+          margin-bottom: 20px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        "
+      >
+        <a href="/marketplace/index.html" style="color: var(--text-secondary)"
+          ><i class="fa-solid fa-arrow-left"></i
+        ></a>
+        <h2 class="section-title" style="margin: 0">Publicar Artículo</h2>
+      </div>
+
+      <div class="tc-card">
+        <form
+          onsubmit="
+            event.preventDefault();
+            window.location.href = '/marketplace/mis-anuncios.html';
+          "
+        >
+          <div style="margin-bottom: 15px">
+            <label
+              style="
+                display: block;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--text-secondary);
+                margin-bottom: 5px;
+              "
+              >¿QUÉ VENDES?</label
+            >
+            <input
+              type="text"
+              placeholder="Ej. Bata de laboratorio L"
+              style="
+                width: 100%;
+                padding: 12px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: white;
+              "
+              required
+            />
+          </div>
+
+          <div style="margin-bottom: 15px">
+            <label
+              style="
+                display: block;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--text-secondary);
+                margin-bottom: 5px;
+              "
+              >PRECIO ($)</label
+            >
+            <input
+              type="number"
+              placeholder="0.00"
+              style="
+                width: 100%;
+                padding: 12px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: white;
+              "
+              required
+            />
+          </div>
+
+          <div style="margin-bottom: 20px">
+            <label
+              style="
+                display: block;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--text-secondary);
+                margin-bottom: 5px;
+              "
+              >DESCRIPCIÓN</label
+            >
+            <textarea
+              placeholder="Estado del producto, lugar de entrega..."
+              style="
+                width: 100%;
+                padding: 12px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: white;
+                min-height: 80px;
+              "
+            ></textarea>
+          </div>
+
+          <button type="submit" class="tc-btn-main">PUBLICAR AHORA</button>
+        </form>
+      </div>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav"></nav>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

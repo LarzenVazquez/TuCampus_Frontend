@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TuCampus - Historial</title>
+
     <script src="/src/js/guard.js"></script>
+    <script src="/src/js/loader.js" defer></script>
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
       rel="stylesheet"
@@ -12,6 +15,7 @@
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
+
     <script
       src="https://kit.fontawesome.com/1f47fb468a.js"
       crossorigin="anonymous"
@@ -21,6 +25,12 @@
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       window.toggleTheme = toggleTheme;
       initTheme();
+
+      // Inicialización de componentes (Header/Nav)
+      import { loadComponents } from "/src/js/loader.js";
+      document.addEventListener("DOMContentLoaded", () => {
+        if (typeof loadComponents === "function") loadComponents();
+      });
     </script>
   </head>
 
@@ -42,6 +52,7 @@
         "
       >
         <div
+          id="user-avatar-container"
           class="user-avatar-circle"
           style="
             width: 60px;
@@ -51,17 +62,22 @@
             color: white;
           "
         >
-          AV
+          <i class="fa-solid fa-user"></i>
         </div>
         <div style="flex-grow: 1">
-          <h2 style="margin: 0; font-size: 22px">Andrea Vasquez</h2>
-          <p style="color: var(--text-secondary); margin: 4px 0">
-            andrea@uteq.edu.mx
+          <h2 id="user-name-display" style="margin: 0; font-size: 22px">
+            Cargando...
+          </h2>
+          <p
+            id="user-email-display"
+            style="color: var(--text-secondary); margin: 4px 0"
+          >
+            usuario@uteq.edu.mx
           </p>
           <span
             class="status-pill"
             style="background: rgba(99, 102, 241, 0.1); color: var(--accent)"
-            >Vendedor Verificado</span
+            >Usuario TuCampus</span
           >
         </div>
 
@@ -70,8 +86,7 @@
           style="width: auto; padding: 10px 20px"
           onclick="window.toggleTheme()"
         >
-          <i class="fa-solid fa-moon"></i> /
-          <i class="fa-solid fa-sun"></i> Tema
+          <i class="fa-solid fa-circle-half-stroke"></i>
         </button>
       </div>
 
@@ -89,45 +104,19 @@
               <th>Estado</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>
-                <strong>ORD-402</strong><br /><span
-                  style="font-size: 12px; color: var(--text-secondary)"
-                  >Cafetería</span
-                >
+          <tbody id="orders-history-body">
+            <tr id="loading-row">
+              <td colspan="4" style="text-align: center; padding: 20px">
+                Cargando historial...
               </td>
-              <td>04 Mar, 10:30 AM</td>
-              <td style="font-weight: bold">$105.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
-            </tr>
-            <tr>
-              <td>
-                <strong>ORD-399</strong><br /><span
-                  style="font-size: 12px; color: var(--text-secondary)"
-                  >Marketplace</span
-                >
-              </td>
-              <td>28 Feb, 12:15 PM</td>
-              <td style="font-weight: bold">$350.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
-            </tr>
-            <tr>
-              <td>
-                <strong>ORD-380</strong><br /><span
-                  style="font-size: 12px; color: var(--text-secondary)"
-                  >Cafetería</span
-                >
-              </td>
-              <td>24 Feb, 09:00 AM</td>
-              <td style="font-weight: bold">$45.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
             </tr>
           </tbody>
         </table>
       </div>
     </main>
+
     <nav class="bottom-nav" id="main-nav"></nav>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

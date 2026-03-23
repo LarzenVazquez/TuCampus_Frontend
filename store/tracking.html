@@ -5,11 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TuCampus - Rastrear Pedido</title>
     <script src="/src/js/guard.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
-    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       window.toggleTheme = toggleTheme;
@@ -41,25 +47,44 @@
         color: white;
         box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
       }
-      .step-info h3 { margin: 0; font-size: 18px; }
-      .step-info p { margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px; }
+      .step-info h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .step-info p {
+        margin: 4px 0 0 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
     </style>
   </head>
 
   <body class="dark">
     <header class="store-header" id="main-header"></header>
 
-    <main class="tc-main-layout" style="padding-top: 20px; padding-bottom: 100px;">
-      
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-        <h2 class="section-title" style="margin: 0;">Orden ORD-402</h2>
-        <button class="tc-btn-theme" style="width: auto; margin-top: 0; padding: 8px 16px;" onclick="window.toggleTheme()">
+    <main
+      class="tc-main-layout"
+      style="padding-top: 20px; padding-bottom: 100px"
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 24px;
+        "
+      >
+        <h2 class="section-title" style="margin: 0">Orden ORD-402</h2>
+        <button
+          class="tc-btn-theme"
+          style="width: auto; margin-top: 0; padding: 8px 16px"
+          onclick="window.toggleTheme()"
+        >
           <i class="fa-solid fa-moon"></i> Tema
         </button>
       </div>
 
-      <div class="tc-card" style="max-width: 100%; margin-bottom: 30px;">
-        
+      <div class="tc-card" style="max-width: 100%; margin-bottom: 30px">
         <div class="tracking-step active">
           <div class="step-icon"><i class="fa-solid fa-receipt"></i></div>
           <div class="step-info">
@@ -76,11 +101,18 @@
           </div>
         </div>
 
-        <div class="tracking-step active" style="transform: scale(1.05); transform-origin: left;">
-          <div class="step-icon" style="background: var(--success);"><i class="fa-solid fa-bell"></i></div>
+        <div
+          class="tracking-step active"
+          style="transform: scale(1.05); transform-origin: left"
+        >
+          <div class="step-icon" style="background: var(--success)">
+            <i class="fa-solid fa-bell"></i>
+          </div>
           <div class="step-info">
-            <h3 style="color: var(--success);">¡Orden Lista!</h3>
-            <p style="color: var(--text-primary); font-weight: bold;">Ya puedes pasar a la barra a recoger.</p>
+            <h3 style="color: var(--success)">¡Orden Lista!</h3>
+            <p style="color: var(--text-primary); font-weight: bold">
+              Ya puedes pasar a la barra a recoger.
+            </p>
           </div>
         </div>
 
@@ -91,9 +123,7 @@
             <p>Esperando confirmación de entrega.</p>
           </div>
         </div>
-
       </div>
-
     </main>
     <nav class="bottom-nav" id="main-nav"></nav>
     <script type="module" src="/src/main.js"></script>

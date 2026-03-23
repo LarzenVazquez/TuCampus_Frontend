@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Marketplace</title>
+    <script src="/src/js/guard.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
+    <script src="/src/js/loader.js" defer></script>
+  </head>
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main class="tc-main-layout">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 25px;
+        "
+      >
+        <h2 class="section-title" style="margin: 0">Marketplace</h2>
+        <button
+          class="tc-btn-main"
+          onclick="window.location.href = '/marketplace/vender.html'"
+          style="width: auto; padding: 10px 20px"
+        >
+          <i class="fa-solid fa-plus"></i> Vender
+        </button>
+      </div>
+
+      <div class="tc-search-bar" style="margin-bottom: 20px">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar libros, batas, material..." />
+      </div>
+
+      <div class="menu-grid">
+        <article class="menu-card">
+          <div
+            style="
+              height: 120px;
+              background: var(--elevated);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-radius: 12px 12px 0 0;
+            "
+          >
+            <i
+              class="fa-solid fa-book-open"
+              style="font-size: 40px; color: var(--accent)"
+            ></i>
+          </div>
+          <div class="menu-info" style="padding: 15px">
+            <h4 style="margin: 0">Libro Cálculo Diferencial</h4>
+            <p style="font-size: 12px; color: var(--text-secondary)">
+              Vendedor: Andrea Vasquez
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 10px;
+              "
+            >
+              <span style="font-weight: 900; color: var(--accent)"
+                >$150.00</span
+              >
+              <button
+                class="tc-btn-main"
+                style="width: auto; padding: 8px 12px"
+                onclick="window.location.href = 'https://wa.me/524421234567'"
+              >
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav"></nav>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
