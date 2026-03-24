@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TuCampus - Registro</title>
 
+    <script type="module" src="/src/js/guard.js"></script>
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap"
       rel="stylesheet"
@@ -59,6 +61,7 @@
               >
               <input
                 type="text"
+                id="reg-nombre"
                 class="tc-input"
                 placeholder="Ej. Juan Pérez"
                 required
@@ -72,8 +75,9 @@
               >
               <input
                 type="email"
+                id="reg-email"
                 class="tc-input"
-                placeholder="matricula@uteq.edu"
+                placeholder="matricula@uteq.edu.mx"
                 required
               />
             </div>
@@ -85,7 +89,7 @@
               >
               <input
                 type="password"
-                id="password"
+                id="reg-password"
                 class="tc-input"
                 placeholder="Mínimo 8 caracteres"
                 required
@@ -99,18 +103,14 @@
               >
               <input
                 type="password"
-                id="confirm-password"
+                id="reg-confirm"
                 class="tc-input"
                 placeholder="Repite tu contraseña"
                 required
               />
             </div>
 
-            <button
-              type="button"
-              class="tc-btn-main"
-              onclick="window.location.href = '/index.html'"
-            >
+            <button type="submit" class="tc-btn-main" id="btn-register-submit">
               Crear cuenta
               <i class="fa-solid fa-check" style="margin-left: 8px"></i>
             </button>
@@ -139,5 +139,7 @@
         </div>
       </section>
     </main>
+
+    <script type="module" src="/src/js/controllers/auth.js"></script>
   </body>
 </html>

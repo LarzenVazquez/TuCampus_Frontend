@@ -14,7 +14,7 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
     config.headers = config.headers || {};
-    config.headers['Authorization'] = `Bearer ${token}`;
+    config.headers["Authorization"] = `Bearer ${token}`;
   }
   return config;
 });
@@ -76,14 +76,18 @@ export const apiService = {
 
     getProfile: async () => {
       return await api.get("/auth/profile");
-    }
+    },
   },
 
   products: {
     getAll: async () => {
-      const { data } = await api.get("/cafe/items"); 
+      const { data } = await api.get("/cafe/items");
       return data;
-    }
+    },
+    search: async (query) => {
+      const { data } = await api.get(`/cafe/search?q=${query}`);
+      return data;
+    },
   },
 
   orders: {
@@ -91,6 +95,6 @@ export const apiService = {
       // Llama a la nueva ruta de Larzen enviándole el carrito
       const { data } = await api.post("/orders/create-preference", { items });
       return data;
-    }
-  }
+    },
+  },
 };

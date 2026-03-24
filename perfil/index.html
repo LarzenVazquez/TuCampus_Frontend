@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TuCampus - Mi Perfil</title>
 
-    <script src="/src/js/guard.js"></script>
+    <script type="module" src="/src/js/guard.js"></script>
 
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
@@ -25,6 +25,7 @@
       window.toggleTheme = toggleTheme;
       initTheme();
     </script>
+
     <script src="/src/js/loader.js" defer></script>
   </head>
 
@@ -43,6 +44,10 @@
               font-size: 40px;
               margin: 0 auto 20px;
               overflow: hidden;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background-color: var(--bg-secondary);
             "
           >
             <i class="fa-solid fa-user"></i>
@@ -52,7 +57,7 @@
             id="user-name-display"
             style="font-weight: 900; margin-bottom: 5px"
           >
-            Andrea Vásquez
+            Cargando...
           </h2>
           <p
             id="user-email-display"
@@ -62,7 +67,7 @@
               margin-bottom: 20px;
             "
           >
-            andrea@tucampus.edu.mx
+            ...
           </p>
 
           <button
@@ -114,7 +119,7 @@
             </a>
 
             <button
-              onclick="handleLogout()"
+              id="btn-logout"
               class="perfil-option logout-opt"
               style="
                 width: 100%;
@@ -137,6 +142,9 @@
 
     <nav id="main-nav" class="bottom-nav"></nav>
 
-    <script type="module" src="/src/main.js"></script>
+    <script
+      type="module"
+      src="/src/js/controllers/perfilController.js"
+    ></script>
   </body>
 </html>
