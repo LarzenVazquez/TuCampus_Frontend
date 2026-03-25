@@ -53,9 +53,15 @@ async function renderCarrito() {
     card.style =
       "background: var(--bg-secondary); padding: 15px; border-radius: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; border: 1px solid transparent; transition: 0.3s;";
 
+    // Fallback por si el producto no tiene imagen
+    const imgUrl = item.imagenUrl || "/img/placeholder-food.jpg";
+
     card.innerHTML = `
+            <div class="cart-item-img" style="width: 60px; height: 60px; border-radius: 12px; overflow: hidden; flex-shrink: 0;">
+                <img src="${imgUrl}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
             <div style="flex-grow: 1;">
-                <h4 style="margin: 0; font-size: 1.1rem;">${item.nombre}</h4>
+                <h4 style="margin: 0; font-size: 1rem; font-weight: 700;">${item.nombre}</h4>
                 <p style="color: var(--accent); font-weight: 900; margin: 4px 0;">$${item.precio.toFixed(2)}</p>
             </div>
             <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 6px 10px; border-radius: 12px;">

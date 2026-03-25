@@ -125,7 +125,6 @@ async function agregarAlCarrito(producto) {
   const cartKey = `cart_${user.email}`;
   let cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  // Buscamos si ya existe el producto en el carrito local
   const index = cart.findIndex((item) => item.productId === producto._id);
 
   if (index > -1) {
@@ -135,6 +134,7 @@ async function agregarAlCarrito(producto) {
       productId: producto._id,
       nombre: producto.nombre,
       precio: producto.precio,
+      imagenUrl: producto.imagenUrl, // <--- AHORA GUARDAMOS LA IMAGEN
       cantidad: 1,
     });
   }
