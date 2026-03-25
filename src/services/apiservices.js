@@ -89,10 +89,22 @@ export const apiService = {
       return data;
     },
   },
-
   orders: {
+    /* NUEVO: Guarda el estado actual del carrito en la DB */
+    saveCart: async (items, total) => {
+      // Esta ruta apunta a router.post("/cart", ...) en tu backend
+      const { data } = await api.post("/orders/cart", { items, total });
+      return data;
+    },
+
+    /* NUEVO: Recupera el carrito guardado del usuario logueado */
+    getCart: async () => {
+      // Esta ruta apunta a router.get("/cart", ...) en tu backend
+      const { data } = await api.get("/orders/cart");
+      return data;
+    },
+
     createPreference: async (items) => {
-      // Llama a la nueva ruta de Larzen enviándole el carrito
       const { data } = await api.post("/orders/create-preference", { items });
       return data;
     },

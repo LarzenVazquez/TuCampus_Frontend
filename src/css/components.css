@@ -365,3 +365,20 @@ td {
   background: rgba(99, 102, 241, 0.1);
   color: var(--accent);
 }
+/* src/css/components.css */
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: var(--accent); /* O un color rojo/naranja resaltante */
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-primary);
+}
