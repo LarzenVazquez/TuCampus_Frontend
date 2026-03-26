@@ -104,9 +104,15 @@ export const apiService = {
       return data;
     },
 
-    createPreference: async (items) => {
-      const { data } = await api.post("/orders/create-preference", { items });
+    createPreference: async (carritoArray) => {
+      const { data } = await api.post("orders/create-preference", { items: carritoArray });
+      return data; 
+  },
+  checkout: async (metodoPago, items) => {
+      // Le avisa al backend que el pago ya se hizo para generar el QR y bajar el stock
+      const { data } = await api.post("/orders/checkout", { metodoPago, items });
       return data;
     },
   },
+  
 };

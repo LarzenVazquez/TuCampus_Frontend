@@ -1,6 +1,9 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 
+// Inicializa Mercado Pago con tu Public Key
+const mp = new MercadoPago('APP_USR-5847f4c2-1dbe-41be-b0df-70332f2de7a0', { locale: 'es-MX' });
+
 document.addEventListener("DOMContentLoaded", () => {
   const btnPagar = document.getElementById("btn-pagar");
 
@@ -125,43 +128,51 @@ async function sincronizar(cart) {
   localStorage.setItem(`cart_${user.email}`, JSON.stringify(cart));
 
   const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+  // Opcional: si sigues guardando el carrito temporal en BD
   try {
-    await apiService.orders.saveCart(cart, total);
+    if (apiService.orders.saveCart) {
+      await apiService.orders.saveCart(cart, total);
+    }
   } catch (err) {
-    console.error("Fallo al sincronizar con DB", err);
+    console.error("Fallo al sincronizar temporal con DB", err);
   }
 
   renderCarrito();
   window.dispatchEvent(new Event("cart-updated"));
+  cartManager.updateBadge(); // Actualiza la burbujita
 }
 
+// --- LÓGICA DE MERCADO PAGO ---
 async function procesarPago(e) {
   const btn = e.currentTarget;
   const originalText = btn.innerHTML;
 
+  const user = sessionManager.getUser();
+  const cartKey = `cart_${user.email}`;
+  const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+
+  if (cart.length === 0) {
+    alert("Agrega productos al carrito primero.");
+    return;
+  }
+
   try {
     btn.disabled = true;
-    btn.innerHTML =
-      '<i class="fa-solid fa-circle-notch fa-spin"></i> GENERANDO ORDEN...';
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Conectando con Mercado Pago...';
 
-    const res = await apiService.orders.checkout("Tarjeta");
+    // 1. Pedirle el ID de preferencia al backend a través de apiservices
+    const preference = await apiService.orders.createPreference(cart);
 
-    if (res.status === "success") {
-      const user = sessionManager.getUser();
-      localStorage.removeItem(`cart_${user.email}`);
+ window.location.href = preference.url_pago;
 
-      // Guardar ID para el QR
-      sessionStorage.setItem("current_order_id", res.orderId);
-
-      alert("¡Orden confirmada!");
-      window.location.href = "/store/pedidos.html";
-    }
   } catch (err) {
-    alert("Error en el pago. Revisa el stock.");
+    console.error("Error al iniciar pago:", err);
+    alert("No se pudo conectar con Mercado Pago. Revisa tu conexión.");
     btn.disabled = false;
     btn.innerHTML = originalText;
   }
 }
+
 export const cartManager = {
   // Actualiza el número rojo en el icono del carrito
   updateBadge() {
