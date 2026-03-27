@@ -50,31 +50,17 @@
     <i class="fa-solid fa-circle-half-stroke"></i> Tema
   </button>
   <button
+    id="admin-logout-btn"
     class="admin-nav-link"
-    onclick="handleLogout()"
     style="
       width: 100%;
       border: none;
       background: none;
       cursor: pointer;
       color: #ff4d4d;
+      text-align: left;
     "
   >
     <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
   </button>
 </div>
-
-<script>
-  // Lógica para iluminar el link activo
-  const path = window.location.pathname;
-  if (path.includes("index.html"))
-    document.getElementById("link-dashboard")?.classList.add("active");
-  if (path.includes("kds.html"))
-    document.getElementById("link-kds")?.classList.add("active");
-  if (path.includes("menu.html"))
-    document.getElementById("link-menu")?.classList.add("active");
-
-  function handleLogout() {
-    window.location.href = "/index.html";
-  }
-</script>

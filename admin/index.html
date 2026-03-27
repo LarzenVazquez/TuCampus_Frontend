@@ -23,8 +23,51 @@
 
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
+      import { apiService } from "../src/services/apiservices.js";
+      import { sessionManager } from "/src/js/sessionManager.js";
+
+      // Globales para el tema
       window.toggleTheme = toggleTheme;
       initTheme();
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // 1. Cargar datos del Admin en el Header
+        const user = sessionManager.getUser();
+        if (user) {
+          document.getElementById("admin-name").textContent = user.nombre;
+          document.getElementById("welcome-title").textContent =
+            `Bienvenido, ${user.nombre.split(" ")[0]}`;
+        }
+
+        // 2. DELEGACIÓN DE EVENTOS (Solución al Logout)
+        // Escuchamos en el documento para atrapar el click del botón del sidebar dinámico
+        document.addEventListener("click", async (e) => {
+          const logoutBtn = e.target.closest("#admin-logout-btn");
+
+          if (logoutBtn) {
+            e.preventDefault();
+            if (confirm("¿Seguro que quieres cerrar sesión?")) {
+              try {
+                // Usamos tu apiService que ya tiene el try/finally con el redirect
+                await apiService.auth.logout();
+              } catch (error) {
+                console.error("Error en logout, limpiando localmente:", error);
+                localStorage.clear();
+                window.location.href = "/index.html";
+              }
+            }
+          }
+        });
+
+        // 3. Iluminar link activo (por si el sidebar tarda en cargar)
+        const checkSidebar = setInterval(() => {
+          const dashboardLink = document.getElementById("link-dashboard");
+          if (dashboardLink) {
+            dashboardLink.classList.add("active");
+            clearInterval(checkSidebar);
+          }
+        }, 100);
+      });
     </script>
   </head>
 
@@ -63,16 +106,16 @@
           >
             <div style="text-align: right">
               <p style="font-size: 14px; font-weight: 700" id="admin-name">
-                Administrador Prototipo
+                Cargando...
               </p>
               <p style="font-size: 12px; color: var(--text-secondary)">
-                Super Admin
+                Panel de Control
               </p>
             </div>
             <div
               class="user-avatar-circle"
               style="border-color: var(--accent); cursor: pointer"
-              onclick="window.location.href = '/index.html'"
+              onclick="window.location.href = '/perfil/index.html'"
             >
               <i class="fa-solid fa-user-tie"></i>
             </div>
