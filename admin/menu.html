@@ -21,8 +21,73 @@
 
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
+      import { apiService } from "../src/services/apiservices.js";
+
       window.toggleTheme = toggleTheme;
       initTheme();
+
+      async function renderMenu() {
+        const tbody = document.getElementById("menu-table-body");
+        try {
+          const products = await apiService.products.getAll();
+
+          if (!products || products.length === 0) {
+            tbody.innerHTML =
+              '<tr><td colspan="5" style="text-align:center; padding:20px;">No hay productos.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = products
+            .map((prod) => {
+              // IMPORTANTE: Verifica si tu base de datos usa ._id (MongoDB) o .id
+              const idParaURL = prod._id || prod.id;
+
+              let statusClass =
+                prod.stock <= 0 ? "status-pending" : "status-success";
+              let statusText = prod.stock <= 0 ? "AGOTADO" : "DISPONIBLE";
+
+              return `
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="product-name" style="font-weight: 600;">${prod.nombre}</span>
+            </div>
+          </td>
+          <td style="font-weight: 700; color: var(--accent)">$${prod.precio}</td>
+          <td><span style="background: var(--elevated); padding: 4px 10px; border-radius: 8px;">${prod.stock}</span></td>
+          <td><span class="status-pill ${statusClass}">${statusText}</span></td>
+          <td class="actions-cell">
+            <button class="add-btn-small btn-edit" 
+                    onclick="window.location.href='/admin/editar-producto.html?id=${idParaURL}'" 
+                    title="Editar">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="add-btn-small btn-delete" 
+                    onclick="deleteProduct('${idParaURL}')" 
+                    title="Eliminar">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+            })
+            .join("");
+        } catch (error) {
+          console.error("Error al cargar menú:", error);
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center;">Error al conectar con la API.</td></tr>';
+        }
+      }
+
+      // Función global para eliminar (Placeholder por ahora)
+      window.deleteProduct = async (id) => {
+        if (confirm("¿Seguro que deseas eliminar este producto?")) {
+          console.log("Eliminando producto:", id);
+          // Aquí llamarías a apiService.products.delete(id) cuando la tengamos
+        }
+      };
+
+      document.addEventListener("DOMContentLoaded", renderMenu);
     </script>
   </head>
 
@@ -30,10 +95,20 @@
     <div class="admin-layout">
       <aside class="admin-sidebar" id="admin-sidebar"></aside>
 
-      <main class="admin-main-menu">
-        <div class="header-flex">
+      <main class="admin-main">
+        <div
+          class="header-flex"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+          "
+        >
           <div>
-            <h2 class="section-title">Gestión de Menú</h2>
+            <h2 class="section-title" style="font-size: 28px; font-weight: 900">
+              Gestión de Menú
+            </h2>
             <p style="color: var(--text-secondary); margin-top: 5px">
               Control de inventario y precios de la cafetería.
             </p>
@@ -41,6 +116,7 @@
           <button
             class="tc-btn-main"
             style="width: auto; padding: 12px 24px; border-radius: 12px"
+            onclick="window.location.href = '/admin/nuevo-producto.html'"
           >
             <i class="fa-solid fa-plus"></i> Nuevo Producto
           </button>
@@ -57,73 +133,11 @@
                 <th>Acciones</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="menu-table-body">
               <tr>
-                <td><span class="product-name">Chilaquiles Verdes</span></td>
-                <td style="font-weight: 700">$45.00</td>
-                <td>
-                  <span
-                    style="
-                      background: var(--elevated);
-                      padding: 4px 10px;
-                      border-radius: 8px;
-                    "
-                    >20</span
-                  >
-                </td>
-                <td>
-                  <span class="status-pill status-success">DISPONIBLE</span>
-                </td>
-                <td class="actions-cell">
-                  <button class="add-btn-small btn-edit" title="Editar">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-                  <button class="add-btn-small btn-delete" title="Eliminar">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td><span class="product-name">Café Capuccino</span></td>
-                <td style="font-weight: 700">$35.00</td>
-                <td>
-                  <span
-                    style="
-                      background: var(--elevated);
-                      padding: 4px 10px;
-                      border-radius: 8px;
-                    "
-                    >0</span
-                  >
-                </td>
-                <td><span class="status-pill status-pending">AGOTADO</span></td>
-                <td class="actions-cell">
-                  <button class="add-btn-small btn-edit" title="Editar">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-                  <button class="add-btn-small btn-delete" title="Eliminar">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td><span class="product-name">Torta de Jamón</span></td>
-                <td style="font-weight: 700">$30.00</td>
-                <td><span style="color: var(--text-secondary)">--</span></td>
-                <td>
-                  <span
-                    class="status-pill"
-                    style="background: rgba(239, 68, 68, 0.1); color: #ef4444"
-                    >OCULTO</span
-                  >
-                </td>
-                <td class="actions-cell">
-                  <button class="add-btn-small btn-edit" title="Editar">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-                  <button class="add-btn-small btn-delete" title="Eliminar">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
+                <td colspan="5" style="text-align: center; padding: 40px">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando
+                  menú...
                 </td>
               </tr>
             </tbody>
