@@ -1,16 +1,18 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 
-// Inicializa Mercado Pago con tu Public Key
-const mp = new MercadoPago('APP_USR-5847f4c2-1dbe-41be-b0df-70332f2de7a0', { locale: 'es-MX' });
+// Inicializa Mercado Pago (Asegúrate de tener el script de MP en tu HTML)
+const mp = new MercadoPago("APP_USR-5847f4c2-1dbe-41be-b0df-70332f2de7a0", {
+  locale: "es-MX",
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const btnPagar = document.getElementById("btn-pagar");
 
-  // Carga inicial
+  // Carga inicial de la interfaz
   renderCarrito();
 
-  // Evento para el botón de pago
+  // Evento para procesar el pago
   btnPagar?.addEventListener("click", procesarPago);
 });
 
@@ -26,25 +28,31 @@ async function renderCarrito() {
   const cartKey = `cart_${user.email}`;
   const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  // Si el carrito está vacío
+  // --- ESTADO: CARRITO VACÍO ---
   if (cart.length === 0) {
     container.innerHTML = `
-            <div style="text-align: center; padding: 60px 20px; background: var(--bg-secondary); border-radius: 20px;">
+            <div class="cart-empty-state" style="text-align: center; padding: 60px 20px; background: var(--bg-secondary); border-radius: 20px;">
                 <i class="fa-solid fa-cookie-bite" style="font-size: 4rem; color: var(--bg-primary); margin-bottom: 20px;"></i>
                 <h3 style="margin-bottom: 10px;">Tu carrito tiene hambre</h3>
                 <p style="color: var(--text-secondary);">Agrega algo delicioso para continuar.</p>
-                <a href="/store/index.html" class="tc-btn-main" style="display: inline-block; margin-top: 25px; text-decoration: none; padding: 12px 25px;">Ver Menú</a>
+                <a href="/store/index.html" class="tc-btn-main" style="display: inline-block; margin-top: 25px; text-decoration: none; padding: 12px 25px; border-radius: 12px; background: var(--bg-primary); color: white;">Ver Menú</a>
             </div>`;
-    summarySection.style.opacity = "0.5";
-    summarySection.style.pointerEvents = "none";
-    subtotalDisplay.textContent = "$0.00";
-    totalDisplay.textContent = "$0.00";
+
+    if (summarySection) {
+      summarySection.style.opacity = "0.5";
+      summarySection.style.pointerEvents = "none";
+    }
+    if (subtotalDisplay) subtotalDisplay.textContent = "$0.00";
+    if (totalDisplay) totalDisplay.textContent = "$0.00";
     return;
   }
 
-  // Renderizar items
-  summarySection.style.opacity = "1";
-  summarySection.style.pointerEvents = "all";
+  // --- ESTADO: RENDERIZAR ITEMS ---
+  if (summarySection) {
+    summarySection.style.opacity = "1";
+    summarySection.style.pointerEvents = "all";
+  }
+
   container.innerHTML = "";
   let totalAcumulado = 0;
 
@@ -54,9 +62,8 @@ async function renderCarrito() {
     const card = document.createElement("div");
     card.className = "cart-item-card";
     card.style =
-      "background: var(--bg-secondary); padding: 15px; border-radius: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; border: 1px solid transparent; transition: 0.3s;";
+      "background: var(--bg-secondary); padding: 15px; border-radius: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255,255,255,0.1);";
 
-    // Fallback por si el producto no tiene imagen
     const imgUrl = item.imagenUrl || "/img/placeholder-food.jpg";
 
     card.innerHTML = `
@@ -73,32 +80,41 @@ async function renderCarrito() {
                 <button class="btn-qty plus" data-index="${index}" style="background:none; border:none; color:var(--text-primary); cursor:pointer;"><i class="fa-solid fa-plus"></i></button>
             </div>
             <button class="btn-delete" data-index="${index}" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; padding: 5px;">
-                <i class="fa-solid fa-xmark" style="font-size: 1.2rem;"></i>
+                <i class="fa-solid fa-trash-can" style="font-size: 1.1rem;"></i>
             </button>
         `;
     container.appendChild(card);
   });
 
-  // Asignar eventos a los botones recién creados
-  container.querySelectorAll(".btn-qty").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      const index = e.currentTarget.dataset.index;
-      const delta = e.currentTarget.classList.contains("plus") ? 1 : -1;
-      actualizarCantidad(parseInt(index), delta);
-    });
-  });
+  // Eventos de botones
+  container
+    .querySelectorAll(".minus")
+    .forEach(
+      (btn) =>
+        (btn.onclick = (e) =>
+          actualizarCantidad(parseInt(e.currentTarget.dataset.index), -1)),
+    );
+  container
+    .querySelectorAll(".plus")
+    .forEach(
+      (btn) =>
+        (btn.onclick = (e) =>
+          actualizarCantidad(parseInt(e.currentTarget.dataset.index), 1)),
+    );
+  container
+    .querySelectorAll(".btn-delete")
+    .forEach(
+      (btn) =>
+        (btn.onclick = (e) =>
+          eliminarDelCarrito(parseInt(e.currentTarget.dataset.index))),
+    );
 
-  container.querySelectorAll(".btn-delete").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      eliminarDelCarrito(parseInt(e.currentTarget.dataset.index));
-    });
-  });
-
-  subtotalDisplay.textContent = `$${totalAcumulado.toFixed(2)}`;
-  totalDisplay.textContent = `$${totalAcumulado.toFixed(2)}`;
+  if (subtotalDisplay)
+    subtotalDisplay.textContent = `$${totalAcumulado.toFixed(2)}`;
+  if (totalDisplay) totalDisplay.textContent = `$${totalAcumulado.toFixed(2)}`;
 }
 
-// --- LOGICA DE DATOS ---
+// --- LÓGICA DE DATOS Y SINCRONIZACIÓN ---
 
 async function actualizarCantidad(index, cambio) {
   const user = sessionManager.getUser();
@@ -125,73 +141,70 @@ async function eliminarDelCarrito(index) {
 
 async function sincronizar(cart) {
   const user = sessionManager.getUser();
+  if (!user) return;
+
   localStorage.setItem(`cart_${user.email}`, JSON.stringify(cart));
 
-  const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
-  // Opcional: si sigues guardando el carrito temporal en BD
+  // Sincronización opcional con la base de datos si el endpoint existe
   try {
-    if (apiService.orders.saveCart) {
+    if (apiService.orders?.saveCart) {
+      const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
       await apiService.orders.saveCart(cart, total);
     }
   } catch (err) {
-    console.error("Fallo al sincronizar temporal con DB", err);
+    console.warn("No se pudo sincronizar el carrito con la DB:", err);
   }
 
   renderCarrito();
-  window.dispatchEvent(new Event("cart-updated"));
-  cartManager.updateBadge(); // Actualiza la burbujita
+  cartManager.notify();
 }
 
-// --- LÓGICA DE MERCADO PAGO ---
+// --- INTEGRACIÓN CON MERCADO PAGO ---
 async function procesarPago(e) {
   const btn = e.currentTarget;
-  const originalText = btn.innerHTML;
+  const originalContent = btn.innerHTML;
 
   const user = sessionManager.getUser();
   const cartKey = `cart_${user.email}`;
   const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  if (cart.length === 0) {
-    alert("Agrega productos al carrito primero.");
-    return;
-  }
+  if (cart.length === 0) return alert("El carrito está vacío.");
 
   try {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Conectando con Mercado Pago...';
+    btn.innerHTML =
+      '<i class="fa-solid fa-circle-notch fa-spin"></i> Conectando...';
 
-    // 1. Pedirle el ID de preferencia al backend a través de apiservices
-    const preference = await apiService.orders.createPreference(cart);
+    // 1. Obtener la preferencia de pago desde el backend
+    const response = await apiService.orders.createPreference(cart);
 
- window.location.href = preference.url_pago;
-
+    // 2. Redirigir al Checkout de Mercado Pago
+    if (response && response.url_pago) {
+      window.location.href = response.url_pago;
+    } else {
+      throw new Error("No se recibió la URL de pago");
+    }
   } catch (err) {
-    console.error("Error al iniciar pago:", err);
-    alert("No se pudo conectar con Mercado Pago. Revisa tu conexión.");
+    console.error("Error Mercado Pago:", err);
+    alert("Error al conectar con la pasarela de pagos.");
     btn.disabled = false;
-    btn.innerHTML = originalText;
+    btn.innerHTML = originalContent;
   }
 }
 
+// Gestor global del carrito (para el badge y eventos)
 export const cartManager = {
-  // Actualiza el número rojo en el icono del carrito
   updateBadge() {
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = sessionManager.getUser();
     const badge = document.getElementById("cart-badge");
     if (!badge || !user) return;
 
     const cart = JSON.parse(localStorage.getItem(`cart_${user.email}`)) || [];
-    const totalItems = cart.reduce((acc, item) => acc + item.cantidad, 0);
+    const count = cart.reduce((acc, item) => acc + item.cantidad, 0);
 
-    if (totalItems > 0) {
-      badge.textContent = totalItems > 99 ? "99+" : totalItems;
-      badge.style.display = "flex";
-    } else {
-      badge.style.display = "none";
-    }
+    badge.textContent = count > 99 ? "99+" : count;
+    badge.style.display = count > 0 ? "flex" : "none";
   },
-
-  // Notifica a todo el sistema que el carrito cambió
   notify() {
     this.updateBadge();
     window.dispatchEvent(new Event("cart-updated"));

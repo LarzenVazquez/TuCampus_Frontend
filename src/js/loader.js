@@ -1,7 +1,7 @@
 /**
  * loader.js
- * Maneja la carga dinámica de componentes (Header, Nav) y
- * la actualización reactiva del contador del carrito.
+ * Maneja la carga dinamica de componentes (Header, Nav, Sidebar) y
+ * la actualizacion reactiva del contador del carrito en tiempo real.
  */
 
 async function loadComponent(elementId, path) {
@@ -11,66 +11,85 @@ async function loadComponent(elementId, path) {
   try {
     const response = await fetch(path);
     if (!response.ok) throw new Error(`Fallo al cargar ${path}`);
+
     const html = await response.text();
     container.innerHTML = html;
 
-    // Una vez cargado el HTML (Header o Nav), actualizamos el badge inmediatamente
+    // Tras cargar el HTML, actualizamos el badge de inmediato
     updateGlobalBadge();
 
-    console.log(`Componente cargado: ${elementId}`);
+    // Disparar evento para que otros scripts sepan que el componente esta listo
+    window.dispatchEvent(
+      new CustomEvent("component-loaded", { detail: elementId }),
+    );
+
+    console.log(`Componente cargado con exito: ${elementId}`);
   } catch (err) {
-    console.error(`Error cargando componente ${path}:`, err);
+    console.error(`Error cargando componente en ${path}:`, err);
   }
 }
 
 /**
- * Calcula el total de productos en el localStorage y actualiza
- * todos los elementos con id "cart-badge" en la página.
+ * Calcula el total de productos desde el localStorage y actualiza
+ * todos los elementos con la clase o id "cart-badge" en la pagina.
  */
 function updateGlobalBadge() {
   const userRaw = localStorage.getItem("user");
   if (!userRaw) return;
 
-  const user = JSON.parse(userRaw);
-  const cartKey = `cart_${user.email}`;
-  const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+  try {
+    const user = JSON.parse(userRaw);
+    const cartKey = `cart_${user.email}`;
+    const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  // Sumamos la cantidad total de todos los items
-  const totalItems = cart.reduce((acc, item) => acc + item.cantidad, 0);
+    // Sumamos la cantidad total de todos los items (no solo tipos de producto)
+    const totalItems = cart.reduce(
+      (acc, item) => acc + (item.cantidad || 0),
+      0,
+    );
 
-  // Buscamos todos los badges (puede haber uno en el header y otro en el móvil)
-  const badges = document.querySelectorAll("#cart-badge");
+    // Buscamos todos los elementos de badge (pueden ser varios en movil/desktop)
+    const badges = document.querySelectorAll("#cart-badge, .cart-badge");
 
-  badges.forEach((badge) => {
-    if (totalItems > 0) {
-      badge.textContent = totalItems > 99 ? "99+" : totalItems;
-      badge.style.display = "flex"; // Se asegura de que sea visible
-    } else {
-      badge.style.display = "none"; // Se oculta si está vacío
-    }
-  });
+    badges.forEach((badge) => {
+      if (totalItems > 0) {
+        badge.textContent = totalItems > 99 ? "99+" : totalItems;
+        badge.style.display = "flex";
+      } else {
+        badge.style.display = "none";
+      }
+    });
+  } catch (e) {
+    console.error("Error al actualizar el badge del carrito:", e);
+  }
 }
 
-// Inicialización cuando el DOM esté listo
+// Inicializacion cuando el DOM este listo
 document.addEventListener("DOMContentLoaded", () => {
-  // Carga de componentes estructurales
+  // 1. Intentar cargar componentes base
+  // Nota: Las rutas deben ser relativas a la raiz del servidor (Vite)
   loadComponent("main-header", "/src/components/header.html");
   loadComponent("main-nav", "/src/components/bottom-nav.html");
   loadComponent("admin-sidebar", "/src/components/admin-sidebar.html");
 
-  // Primera verificación del badge
+  // 2. Primera verificacion del badge para elementos estaticos
   updateGlobalBadge();
 });
 
-// Escuchar el evento personalizado 'cart-updated' disparado desde los controladores
-// Esto permite que el badge reaccione en tiempo real sin recargar
+// Escuchar el evento personalizado 'cart-updated' disparado desde storeController o carritoController
 window.addEventListener("cart-updated", () => {
   updateGlobalBadge();
 });
 
-// Manejo de redirecciones rápidas desde el Nav
+// Manejo de redirecciones rapidas desde el Nav Inferior o Sidebar
 document.addEventListener("click", (e) => {
-  if (e.target.closest('[data-page="perfil"]')) {
+  const perfilBtn = e.target.closest('[data-page="perfil"]');
+  const storeBtn = e.target.closest('[data-page="store"]');
+
+  if (perfilBtn) {
     window.location.href = "/perfil/index.html";
+  }
+  if (storeBtn) {
+    window.location.href = "/store/index.html";
   }
 });

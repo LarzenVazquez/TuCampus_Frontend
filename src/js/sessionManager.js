@@ -1,36 +1,64 @@
+/**
+ * sessionManager.js
+ * Centraliza la persistencia de datos de usuario, tokens y carritos.
+ */
+
 export const sessionManager = {
+  // Guarda los datos tras un Login o Registro exitoso
   setSession: (token, user) => {
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
+    if (token) localStorage.setItem("token", token);
+    if (user) localStorage.setItem("user", JSON.stringify(user));
   },
 
+  // Recupera el objeto de usuario parseado
   getUser: () => {
-    const user = localStorage.getItem("user");
-    return user ? JSON.parse(user) : null;
+    try {
+      const user = localStorage.getItem("user");
+      return user ? JSON.parse(user) : null;
+    } catch (error) {
+      console.error("Error al parsear el usuario del storage:", error);
+      return null;
+    }
   },
 
+  // Recupera el token JWT
   getToken: () => localStorage.getItem("token"),
 
+  // Limpia la sesion y redirige al inicio
   logout: () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    window.location.href = "/index.html";
-  },
-
-  getCart: () => {
-    const user = sessionManager.getUser();
-    if (!user) return [];
-    const cart = localStorage.getItem(`cart_${user.email}`);
-    return cart ? JSON.parse(cart) : [];
-  },
-  logout: () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    // Limpiar carritos específicos si es necesario
+    // Nota: El carrito se mantiene por email para que no se pierda al re-loguear
     window.location.replace("/index.html");
   },
-  getUser: () => {
-    const user = localStorage.getItem("user");
-    return user ? JSON.parse(user) : null;
+
+  /**
+   * Recupera el carrito especifico del usuario logueado.
+   * Estructura la clave como 'cart_usuario@mail.com' para evitar
+   * mezclar productos entre diferentes cuentas en la misma PC.
+   */
+  getCart: () => {
+    const user = sessionManager.getUser();
+    if (!user || !user.email) return [];
+
+    try {
+      const cartKey = `cart_${user.email}`;
+      const cart = localStorage.getItem(cartKey);
+      return cart ? JSON.parse(cart) : [];
+    } catch (error) {
+      console.error("Error al recuperar el carrito del storage:", error);
+      return [];
+    }
+  },
+
+  // Actualiza solo una parte del usuario (ej. cuando cambia su foto)
+  updateUser: (newData) => {
+    const currentUser = sessionManager.getUser();
+    if (currentUser) {
+      const updatedUser = { ...currentUser, ...newData };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      return updatedUser;
+    }
+    return null;
   },
 };

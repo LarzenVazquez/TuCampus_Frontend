@@ -2,20 +2,20 @@ import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  console.log("🚀 Iniciando validación de pedido...");
+  console.log("Iniciando validacion de pedido...");
 
-  // 1. Leer TODO lo que Mercado Pago nos mandó en la URL
+  // 1. Leer los parametros que Mercado Pago inyecta en la URL tras el pago
   const urlParams = new URLSearchParams(window.location.search);
   const status = urlParams.get("status") || urlParams.get("collection_status");
   const paymentId = urlParams.get("payment_id");
 
-  console.log("📍 Datos de la URL:", { status, paymentId });
+  console.log("Datos de la URL:", { status, paymentId });
 
-  // Si trae status aprobado o al menos un ID de pago, lo dejamos pasar en modo prueba
+  // Verificamos si el pago fue aprobado o si al menos existe un ID de transaccion
   if (status === "approved" || paymentId) {
     await procesarOrdenExitosa();
   } else {
-    alert("No detecté los datos de Mercado Pago en la URL. ¿Refrescaste la página por accidente?");
+    alert("No se detectaron datos de pago validos. Redirigiendo a la tienda.");
     window.location.href = "/store/index.html";
   }
 });
@@ -24,42 +24,67 @@ async function procesarOrdenExitosa() {
   try {
     const user = sessionManager.getUser();
     let totalPagado = 0;
-    let cart = []; // <-- Lo definimos para poder mandarlo al backend
+    let cart = [];
 
+    // Recuperamos el carrito local antes de borrarlo
     if (user) {
       const cartKey = `cart_${user.email}`;
       cart = JSON.parse(localStorage.getItem(cartKey)) || [];
-      totalPagado = cart.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+      totalPagado = cart.reduce(
+        (acc, item) => acc + item.precio * item.cantidad,
+        0,
+      );
     }
 
-    console.log("⏳ Llamando al backend (/checkout) para bajar stock y crear QR...");
-    
-    // 2. ¡AQUÍ ESTÁ LA MAGIA! Le pasamos el carrito (cart) al backend
+    if (cart.length === 0) {
+      throw new Error("El carrito esta vacio o ya fue procesado.");
+    }
+
+    console.log(
+      "Llamando al backend para procesar checkout y descontar stock...",
+    );
+
+    // 2. Comunicacion con el backend: enviamos el carrito para crear la orden formal
+    // El backend debe devolver el orderId y la data para el QR
     const res = await apiService.orders.checkout("Tarjeta", cart);
-    console.log("✅ Respuesta del servidor:", res);
+    console.log("Respuesta del servidor:", res);
 
     if (res.status === "success") {
-      // 3. Limpiar mochila local
+      // 3. Limpiar el carrito local tras el exito
       if (user) {
         localStorage.removeItem(`cart_${user.email}`);
         window.dispatchEvent(new Event("cart-updated"));
       }
 
-      // 4. Inyectar datos en el HTML
+      // 4. Actualizar la interfaz de usuario (HTML)
       const orderIdVisual = res.orderId.slice(-5).toUpperCase();
-      document.getElementById("order-id-display").innerHTML = `Tu orden <strong>#ORD-${orderIdVisual}</strong> ha sido enviada a cocina.`;
-      document.getElementById("total-paid-display").textContent = `$${totalPagado.toFixed(2)}`;
 
-      // 5. Dibujar QR
+      const orderDisplay = document.getElementById("order-id-display");
+      const totalDisplay = document.getElementById("total-paid-display");
       const qrContainer = document.getElementById("qr-container");
-      qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${res.qrData}" alt="QR del Pedido" style="width: 150px; height: 150px; border-radius: 8px;">`;
+
+      if (orderDisplay) {
+        orderDisplay.innerHTML = `Tu orden <strong>#ORD-${orderIdVisual}</strong> ha sido enviada a cocina.`;
+      }
+      if (totalDisplay) {
+        totalDisplay.textContent = `$${totalPagado.toFixed(2)}`;
+      }
+
+      // 5. Generar el codigo QR para que el alumno lo muestre al recoger
+      if (qrContainer) {
+        qrContainer.innerHTML = `
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${res.qrData}" 
+                         alt="QR del Pedido" 
+                         style="width: 150px; height: 150px; border-radius: 8px; border: 4px solid white;">
+                `;
+      }
     }
   } catch (error) {
-    // 🔥 MODO DETECTIVE: Mostramos exactamente de qué se queja el backend
-    const mensajeBackend = error.response?.data?.message || "Error desconocido en el servidor";
-    console.error("❌ ERROR DEL BACKEND:", error.response?.data || error);
-    
-    // Esta alerta te dirá el motivo exacto, ej: "No tienes un carrito activo" o "No hay stock"
-    alert(`El backend rechazó el pago. Motivo exacto: "${mensajeBackend}"`);
+    const mensajeBackend =
+      error.response?.data?.message || "Error desconocido en el servidor";
+    console.error("ERROR DEL BACKEND:", error.response?.data || error);
+
+    alert(`El backend rechazo el procesamiento: "${mensajeBackend}"`);
+    window.location.href = "/store/index.html";
   }
 }

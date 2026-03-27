@@ -4,36 +4,38 @@ import { sessionManager } from "../sessionManager.js";
 document.addEventListener("DOMContentLoaded", () => {
   const user = sessionManager.getUser();
 
-  // 1. Personalizar saludo
+  // 1. Personalizar saludo (solo el primer nombre)
   const nameDisplay = document.getElementById("user-name-home");
   if (nameDisplay && user) {
     nameDisplay.textContent = user.nombre.split(" ")[0];
   }
 
-  // 2. Inicializar datos
+  // 2. Inicializar datos de la tienda
   cargarProductos();
   sincronizarCarritoInicial();
 
-  // 3. Configurar Buscador
+  // 3. Configurar Buscador con Debounce para no saturar el servidor
   const searchInput = document.querySelector(".tc-search-bar input");
-  searchInput?.addEventListener(
-    "input",
-    debounce(async (e) => {
-      const query = e.target.value;
-      if (query.length > 2) {
-        try {
-          const productos = await apiService.products.search(query);
-          renderProductos(productos);
-        } catch (err) {
-          console.error("Error buscando:", err);
+  if (searchInput) {
+    searchInput.addEventListener(
+      "input",
+      debounce(async (e) => {
+        const query = e.target.value.trim();
+        if (query.length > 2) {
+          try {
+            const productos = await apiService.products.search(query);
+            renderProductos(productos);
+          } catch (err) {
+            console.error("Error en la busqueda:", err);
+          }
+        } else if (query.length === 0) {
+          cargarProductos();
         }
-      } else if (query.length === 0) {
-        cargarProductos();
-      }
-    }, 500),
-  );
+      }, 500),
+    );
+  }
 
-  // 4. Configurar Filtros (Chips)
+  // 4. Configurar Filtros por Categorias (Chips)
   const chips = document.querySelectorAll(".tc-chip");
   chips.forEach((chip) => {
     chip.addEventListener("click", async () => {
@@ -44,22 +46,24 @@ document.addEventListener("DOMContentLoaded", () => {
       if (textoBoton.includes("todo")) {
         cargarProductos();
       } else {
-        const categoria = textoBoton.split(" ")[1] || textoBoton;
+        const categoriaBusqueda = textoBoton.split(" ")[1] || textoBoton;
         try {
           const productos = await apiService.products.getAll();
           const filtrados = productos.filter((p) =>
-            p.categoria?.toLowerCase().includes(categoria.toLowerCase()),
+            p.categoria
+              ?.toLowerCase()
+              .includes(categoriaBusqueda.toLowerCase()),
           );
           renderProductos(filtrados);
         } catch (err) {
-          console.error("Error filtrando:", err);
+          console.error("Error al filtrar productos:", err);
         }
       }
     });
   });
 });
 
-// --- FUNCIONES DE CARGA Y RENDER ---
+// --- FUNCIONES DE CARGA Y VISUALIZACION ---
 
 async function cargarProductos() {
   const contenedor = document.getElementById("catalogo-productos");
@@ -67,12 +71,12 @@ async function cargarProductos() {
 
   try {
     contenedor.innerHTML =
-      '<p style="grid-column: 1/-1; text-align: center;">Cargando menú del día...</p>';
+      '<p style="grid-column: 1/-1; text-align: center; opacity: 0.6;">Cargando menu del dia...</p>';
     const productos = await apiService.products.getAll();
     renderProductos(productos);
   } catch (error) {
     contenedor.innerHTML =
-      '<p style="grid-column: 1/-1; text-align: center;">Error al conectar con la cafetería.</p>';
+      '<p style="grid-column: 1/-1; text-align: center; color: var(--accent);">Error al conectar con la cafeteria.</p>';
   }
 }
 
@@ -83,7 +87,7 @@ function renderProductos(productos) {
 
   if (!productos || productos.length === 0) {
     contenedor.innerHTML =
-      '<p style="grid-column: 1/-1; text-align: center;">No se encontraron productos.</p>';
+      '<p style="grid-column: 1/-1; text-align: center; opacity: 0.6;">No se encontraron productos disponibles.</p>';
     return;
   }
 
@@ -91,36 +95,32 @@ function renderProductos(productos) {
     const card = document.createElement("div");
     card.className = "menu-card";
     card.innerHTML = `
-            <div class="card-img" style="height: 180px; background: var(--bg-secondary); overflow:hidden;">
-                <img src="${prod.imagenUrl || "/img/placeholder-food.jpg"}" alt="${prod.nombre}" style="width:100%; height:100%; object-fit:cover;">
+            <div class="card-img" style="height: 180px; background: var(--bg-secondary); overflow: hidden; border-radius: 15px 15px 0 0;">
+                <img src="${prod.imagenUrl || "/img/placeholder-food.jpg"}" alt="${prod.nombre}" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
             <div class="card-info" style="padding: 15px;">
                 <h4 style="font-weight: 700; margin-bottom: 5px;">${prod.nombre}</h4>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; height: 32px; overflow: hidden;">${prod.descripcion}</p>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; height: 32px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${prod.descripcion || ""}</p>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-weight: 900; color: var(--accent);">$${prod.precio.toFixed(2)}</span>
-                    <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                    <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
+                    <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
             </div>
         `;
 
-    card
-      .querySelector(".add-to-cart-btn")
-      .addEventListener("click", () => agregarAlCarrito(prod));
+    card.querySelector(".add-to-cart-btn").onclick = () =>
+      agregarAlCarrito(prod);
     contenedor.appendChild(card);
   });
 }
 
-// --- LÓGICA DEL CARRITO ---
+// --- LOGICA DEL CARRITO ---
 
 async function agregarAlCarrito(producto) {
   const user = sessionManager.getUser();
-  if (!user) {
-    alert("Debes iniciar sesión para comprar");
-    return;
-  }
+  if (!user) return alert("Inicia sesion para poder comprar.");
 
   const cartKey = `cart_${user.email}`;
   let cart = JSON.parse(localStorage.getItem(cartKey)) || [];
@@ -134,67 +134,53 @@ async function agregarAlCarrito(producto) {
       productId: producto._id,
       nombre: producto.nombre,
       precio: producto.precio,
-      imagenUrl: producto.imagenUrl, // <--- AHORA GUARDAMOS LA IMAGEN
+      imagenUrl: producto.imagenUrl,
       cantidad: 1,
     });
   }
 
-  // 1. Actualizar persistencia local e interfaz
+  // 1. Persistencia local inmediata
   localStorage.setItem(cartKey, JSON.stringify(cart));
-  window.dispatchEvent(new Event("cart-updated"));
+  actualizarContadorUI();
 
-  // 2. Sincronizar con el Backend
+  // 2. Sincronizacion con el Backend (segundo plano)
   try {
-    // Limpiamos los items para enviar solo lo que el modelo de la DB necesita
-    const itemsParaBackend = cart.map((item) => ({
-      productId: item.productId,
-      nombre: item.nombre,
-      precio: item.precio,
-      cantidad: item.cantidad,
-    }));
+    const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+    await apiService.orders.saveCart(cart, total);
 
-    const total = itemsParaBackend.reduce(
-      (acc, item) => acc + item.precio * item.cantidad,
-      0,
-    );
-
-    await apiService.orders.saveCart(itemsParaBackend, total);
-
-    // 3. Feedback visual exitoso
+    // Feedback visual en el boton
     const btn = document.querySelector(
       `.add-to-cart-btn[data-id="${producto._id}"]`,
     );
     if (btn) {
-      const originalContent = btn.innerHTML;
-      const originalBG = btn.style.background;
+      const originalHTML = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-check"></i>';
-      btn.style.background = "var(--success)";
+      btn.style.background = "#22c55e"; // Color verde exito
       setTimeout(() => {
-        btn.innerHTML = originalContent;
-        btn.style.background = originalBG;
-      }, 1000);
+        btn.innerHTML = originalHTML;
+        btn.style.background = "var(--bg-primary)";
+      }, 800);
     }
   } catch (error) {
-    console.error("Error al sincronizar con el servidor:", error);
+    console.error("Fallo al sincronizar carrito con el servidor:", error);
   }
 }
 
 function actualizarContadorUI() {
   const user = sessionManager.getUser();
-  if (!user) return;
+  const badge =
+    document.getElementById("cart-count") ||
+    document.getElementById("cart-badge");
+  if (!user || !badge) return;
 
-  const cartKey = `cart_${user.email}`;
-  const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+  const cart = JSON.parse(localStorage.getItem(`cart_${user.email}`)) || [];
   const totalItems = cart.reduce((acc, item) => acc + item.cantidad, 0);
 
-  const badge = document.getElementById("cart-count");
-  if (badge) {
-    if (totalItems > 0) {
-      badge.textContent = totalItems;
-      badge.style.display = "flex";
-    } else {
-      badge.style.display = "none";
-    }
+  if (totalItems > 0) {
+    badge.textContent = totalItems > 99 ? "99+" : totalItems;
+    badge.style.display = "flex";
+  } else {
+    badge.style.display = "none";
   }
 }
 
@@ -204,19 +190,21 @@ async function sincronizarCarritoInicial() {
 
   try {
     const serverCart = await apiService.orders.getCart();
-    // Verificamos que serverCart traiga items válidos
     if (serverCart && serverCart.items && serverCart.items.length > 0) {
-      const cartKey = `cart_${user.email}`;
-      localStorage.setItem(cartKey, JSON.stringify(serverCart.items));
-      window.dispatchEvent(new Event("cart-updated"));
+      localStorage.setItem(
+        `cart_${user.email}`,
+        JSON.stringify(serverCart.items),
+      );
+      actualizarContadorUI();
     }
   } catch (err) {
-    console.error("Error al sincronizar carrito inicial:", err);
+    console.warn(
+      "No se pudo recuperar el carrito del servidor, se usara el local.",
+    );
   }
 }
 
-// --- UTILS ---
-
+// Ayuda a evitar multiples llamadas al escribir en el buscador
 function debounce(func, wait) {
   let timeout;
   return function (...args) {
@@ -225,6 +213,5 @@ function debounce(func, wait) {
   };
 }
 
-// Event Listeners y ejecuciones globales
+// Evento global para cambios externos en el carrito
 window.addEventListener("cart-updated", actualizarContadorUI);
-setTimeout(actualizarContadorUI, 500);
