@@ -14,7 +14,7 @@
   </p>
 </div>
 
-<nav>
+<nav id="admin-nav-container">
   <a href="/admin/index.html" class="admin-nav-link" id="link-dashboard">
     <i class="fa-solid fa-chart-pie"></i> Vista General
   </a>
@@ -24,10 +24,10 @@
   <a href="/admin/menu.html" class="admin-nav-link" id="link-menu">
     <i class="fa-solid fa-utensils"></i> Gestionar Menú
   </a>
-  <a href="/store/marketplace.html" class="admin-nav-link">
+  <a href="/store/marketplace.html" class="admin-nav-link" id="link-market">
     <i class="fa-solid fa-store"></i> Marketplace
   </a>
-  <a href="#" class="admin-nav-link" style="opacity: 0.5; cursor: not-allowed">
+  <a href="/admin/users.html" class="admin-nav-link" id="link-users">
     <i class="fa-solid fa-users"></i> Usuarios
   </a>
 </nav>
@@ -67,21 +67,58 @@
 </div>
 
 <script type="module">
-  // Importamos el sessionManager para ejecutar el logout real
   import { sessionManager } from "/src/js/sessionManager.js";
 
-  document.getElementById("admin-logout-btn").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (confirm("¿Estás seguro de que quieres cerrar sesión?")) {
-      sessionManager.logout();
-    }
-  });
+  const initSidebar = () => {
+    const user = sessionManager.getUser();
+    // Limpiamos espacios por si la DB devuelve 'A ' o 'A_C '
+    const rol = user?.rol ? user.rol.trim() : null;
 
-  // Logica para marcar el link activo automaticamente
-  const currentPath = window.location.pathname;
-  document.querySelectorAll(".admin-nav-link").forEach((link) => {
-    if (link.getAttribute("href") === currentPath) {
-      link.classList.add("active");
+    const links = {
+      dashboard: document.getElementById("link-dashboard"),
+      kds: document.getElementById("link-kds"),
+      menu: document.getElementById("link-menu"),
+      market: document.getElementById("link-market"),
+      users: document.getElementById("link-users"),
+    };
+
+    // 1. APLICAR REGLAS DE ROL
+    if (rol === "A_C") {
+      // Admin Cafetería: No toca Marketplace ni Usuarios
+      if (links.market) links.market.remove();
+      if (links.users) links.users.remove();
+    } else if (rol === "A") {
+      // Admin General: Ve todo pero NO opera el menú de cocina
+      if (links.menu) {
+        links.menu.style.opacity = "0.4";
+        links.menu.style.pointerEvents = "none";
+        links.menu.style.filter = "grayscale(1)";
+        links.menu.title =
+          "Solo el Admin de Cafetería puede gestionar productos";
+      }
     }
-  });
+
+    // 2. MARCAR LINK ACTIVO
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".admin-nav-link").forEach((link) => {
+      // Verificamos si el href coincide con la ruta actual
+      if (link.getAttribute("href") === currentPath) {
+        link.classList.add("active");
+      }
+    });
+
+    // 3. EVENTO LOGOUT
+    const logoutBtn = document.getElementById("admin-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.onclick = (e) => {
+        e.preventDefault();
+        if (confirm("¿Cerrar sesión administrativa?")) {
+          sessionManager.logout();
+        }
+      };
+    }
+  };
+
+  // Pequeño delay de seguridad para asegurar inyección en el DOM
+  setTimeout(initSidebar, 10);
 </script>
