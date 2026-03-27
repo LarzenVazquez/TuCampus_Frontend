@@ -35,7 +35,7 @@ async function procesarOrdenExitosa() {
     console.log("⏳ Llamando al backend (/checkout) para bajar stock y crear QR...");
     
     // 2. ¡AQUÍ ESTÁ LA MAGIA! Le pasamos el carrito (cart) al backend
-    const res = await apiService.orders.checkout("Mercado Pago", cart);
+    const res = await apiService.orders.checkout("Tarjeta", cart);
     console.log("✅ Respuesta del servidor:", res);
 
     if (res.status === "success") {

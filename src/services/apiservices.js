@@ -104,6 +104,11 @@ export const apiService = {
       return data;
     },
 
+    getKitchenOrders: async () => {
+      const { data } = await api.get("/orders/kitchen");
+      return data;
+    },
+
     createPreference: async (carritoArray) => {
       const { data } = await api.post("orders/create-preference", { items: carritoArray });
       return data; 
@@ -114,5 +119,14 @@ export const apiService = {
       return data;
     },
   },
+
+  markAsReady: async (orderId) => {
+      const { data } = await api.put(`/orders/ready/${orderId}`);
+      return data;
+    },
+    getMyOrders: async () => {
+      const { data } = await api.get("/orders/me");
+      return data;
+    },
   
 };
