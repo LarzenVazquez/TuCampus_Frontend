@@ -26,7 +26,6 @@
       async function loadUsers() {
         const tbody = document.getElementById("users-table-body");
         try {
-          // Usamos la ruta /admin/users definida en tu adminRoutes.js
           const response = await apiService.admin.getUsers();
           const users = response.data || response;
 
