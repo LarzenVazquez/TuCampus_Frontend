@@ -110,7 +110,7 @@ export const apiService = {
     },
 
     createPreference: async (carritoArray) => {
-      const { data } = await api.post("orders/create-preference", { items: carritoArray });
+      const { data } = await api.post("/orders/create-preference", { items: carritoArray });
       return data; 
   },
   checkout: async (metodoPago, items) => {

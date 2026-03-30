@@ -4,20 +4,27 @@ import { sessionManager } from "../sessionManager.js";
 document.addEventListener("DOMContentLoaded", async () => {
   console.log("🚀 Iniciando validación de pedido...");
 
-  // 1. Leer TODO lo que Mercado Pago nos mandó en la URL
   const urlParams = new URLSearchParams(window.location.search);
-  const status = urlParams.get("status") || urlParams.get("collection_status");
-  const paymentId = urlParams.get("payment_id");
+  const status = urlParams.get("status");
+  const collection_status = urlParams.get("collection_status");
+  const payment_id = urlParams.get("payment_id");
+  const merchant_order_id = urlParams.get("merchant_order_id");
 
-  console.log("📍 Datos de la URL:", { status, paymentId });
+  console.log("📍 URL completa:", window.location.href);
+  console.log("📍 Parámetros:", Object.fromEntries(new URLSearchParams(window.location.search)));
 
-  // Si trae status aprobado o al menos un ID de pago, lo dejamos pasar en modo prueba
-  if (status === "approved" || paymentId) {
-    await procesarOrdenExitosa();
-  } else {
-    alert("No detecté los datos de Mercado Pago en la URL. ¿Refrescaste la página por accidente?");
-    window.location.href = "/store/index.html";
+  const hasValidStatus = (status === "approved") || (collection_status === "approved");
+  const hasPaymentId = payment_id || merchant_order_id;
+
+  if (!hasValidStatus && !hasPaymentId) {
+    console.error("❌ MP no retornó datos válidos");
+    alert("Error: Mercado Pago no confirmó el pago. Intenta de nuevo.");
+    window.location.href = "/store/carrito.html";
+    return;
   }
+
+  // ✅ ESTA LÍNEA ES LA QUE FALTABA
+  await procesarOrdenExitosa();
 });
 
 async function procesarOrdenExitosa() {

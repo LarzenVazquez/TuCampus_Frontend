@@ -2,7 +2,7 @@ import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 
 // Inicializa Mercado Pago con tu Public Key
-const mp = new MercadoPago('APP_USR-5847f4c2-1dbe-41be-b0df-70332f2de7a0', { locale: 'es-MX' });
+const mp = new MercadoPago('APP_USR-082dbfd4-6ef7-476c-8e90-5c6296ad3cb8', { locale: 'es-MX' });
 
 document.addEventListener("DOMContentLoaded", () => {
   const btnPagar = document.getElementById("btn-pagar");
@@ -145,8 +145,6 @@ async function sincronizar(cart) {
 // --- LÓGICA DE MERCADO PAGO ---
 async function procesarPago(e) {
   const btn = e.currentTarget;
-  const originalText = btn.innerHTML;
-
   const user = sessionManager.getUser();
   const cartKey = `cart_${user.email}`;
   const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
@@ -158,18 +156,23 @@ async function procesarPago(e) {
 
   try {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Conectando con Mercado Pago...';
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Procesando...';
 
-    // 1. Pedirle el ID de preferencia al backend a través de apiservices
-    const preference = await apiService.orders.createPreference(cart);
+    // ✅ AGREGA ESTO: guardar el carrito en DB antes de ir a MP
+    const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+    await apiService.orders.saveCart(cart, total);
 
- window.location.href = preference.url_pago;
+    const response = await apiService.orders.createPreference(cart);
+    const urlPago = response.url_pago || response.data?.url_pago;
+
+    if (!urlPago) throw new Error("No hay URL de pago: " + JSON.stringify(response));
+    window.location.href = urlPago;
 
   } catch (err) {
-    console.error("Error al iniciar pago:", err);
-    alert("No se pudo conectar con Mercado Pago. Revisa tu conexión.");
+    console.error("❌ Error:", err);
+    alert("Error: " + (err.message || "No se pudo conectar con Mercado Pago"));
     btn.disabled = false;
-    btn.innerHTML = originalText;
+    btn.innerHTML = 'PAGAR Y ORDENAR';
   }
 }
 
