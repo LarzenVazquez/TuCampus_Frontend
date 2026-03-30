@@ -14,7 +14,7 @@
   </p>
 </div>
 
-<nav>
+<nav id="admin-nav-container">
   <a href="/admin/index.html" class="admin-nav-link" id="link-dashboard">
     <i class="fa-solid fa-chart-pie"></i> Vista General
   </a>
@@ -24,10 +24,10 @@
   <a href="/admin/menu.html" class="admin-nav-link" id="link-menu">
     <i class="fa-solid fa-utensils"></i> Gestionar Menú
   </a>
-  <a href="/store/marketplace.html" class="admin-nav-link">
+  <a href="/store/marketplace.html" class="admin-nav-link" id="link-market">
     <i class="fa-solid fa-store"></i> Marketplace
   </a>
-  <a href="#" class="admin-nav-link" style="opacity: 0.5; cursor: not-allowed">
+  <a href="/admin/users.html" class="admin-nav-link" id="link-users">
     <i class="fa-solid fa-users"></i> Usuarios
   </a>
 </nav>
@@ -49,32 +49,88 @@
   >
     <i class="fa-solid fa-circle-half-stroke"></i> Tema
   </button>
+
   <button
+    id="admin-logout-btn"
     class="admin-nav-link"
-    onclick="handleLogout()"
     style="
       width: 100%;
       border: none;
       background: none;
       cursor: pointer;
       color: #ff4d4d;
+      text-align: left;
     "
   >
     <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
   </button>
 </div>
 
-<script>
-  // Lógica para iluminar el link activo
-  const path = window.location.pathname;
-  if (path.includes("index.html"))
-    document.getElementById("link-dashboard")?.classList.add("active");
-  if (path.includes("kds.html"))
-    document.getElementById("link-kds")?.classList.add("active");
-  if (path.includes("menu.html"))
-    document.getElementById("link-menu")?.classList.add("active");
+<script type="module">
+  import { sessionManager } from "/src/js/sessionManager.js";
 
-  function handleLogout() {
-    window.location.href = "/index.html";
-  }
+  const initSidebar = () => {
+    const user = sessionManager.getUser();
+
+    // IMPORTANTE: Verifica cómo viene el rol.
+    // Si en tu DB es un string, forzamos limpieza.
+    const rol = user && user.rol ? String(user.rol).trim() : null;
+
+    const links = {
+      dashboard: document.getElementById("link-dashboard"),
+      kds: document.getElementById("link-kds"),
+      menu: document.getElementById("link-menu"),
+      market: document.getElementById("link-market"),
+      users: document.getElementById("link-users"),
+    };
+
+    // --- REGLAS DE VISIBILIDAD ---
+
+    if (rol === "A_C") {
+      // ADMIN CAFETERÍA: Solo ve Dashboard, KDS y Menú.
+      if (links.market) links.market.remove();
+      if (links.users) links.users.remove();
+    } else if (rol === "A") {
+      // ADMIN GENERAL: Ve todo, pero limitamos gestión operativa de productos si es necesario
+      // Si quieres que el Admin General NO gestione menú, mantén esto:
+      /*
+      if (links.menu) {
+        links.menu.style.opacity = "0.5";
+        links.menu.style.pointerEvents = "none";
+        links.menu.title = "Acceso restringido a personal de cafetería";
+      }
+      */
+    } else {
+      // SI NO ES ADMIN (Alumno o Invitado): No debería estar aquí, lo sacamos
+      console.warn("Acceso no autorizado al panel administrativo.");
+    }
+
+    // --- MARCAR LINK ACTIVO (Lógica mejorada) ---
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".admin-nav-link").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (href && currentPath.includes(href)) {
+        link.classList.add("active");
+      }
+    });
+
+    // --- LOGOUT ---
+    const logoutBtn = document.getElementById("admin-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.onclick = (e) => {
+        e.preventDefault();
+        if (confirm("¿Cerrar sesión administrativa?")) {
+          sessionManager.logout();
+        }
+      };
+    }
+  };
+
+  // Usamos un intervalo corto para asegurar que el sidebar esté inyectado
+  const retryInit = setInterval(() => {
+    if (document.getElementById("admin-nav-container")) {
+      initSidebar();
+      clearInterval(retryInit);
+    }
+  }, 50);
 </script>

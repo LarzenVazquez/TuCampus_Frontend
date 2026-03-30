@@ -5,54 +5,76 @@ import { toast } from "../toast.js";
 document.addEventListener("DOMContentLoaded", async () => {
   const user = sessionManager.getUser();
 
+  // Redirección de seguridad si no hay sesión activa
   if (!user) {
     window.location.replace("/index.html");
     return;
   }
 
-  // 1. Renderizar datos iniciales desde LocalStorage (para rapidez)
+  // 1. Renderizado inmediato desde LocalStorage para evitar parpadeos
   renderUserData(user);
 
-  // 2. Opcional: Actualizar datos desde el servidor para estar sincronizados
+  // 2. Sincronización con el servidor para obtener datos actualizados
   try {
     const response = await apiService.auth.getProfile();
-    if (response.data) {
+    if (response && response.data) {
+      // Actualizamos la sesión local con los datos frescos del servidor (MySQL)
       sessionManager.setSession(sessionManager.getToken(), response.data);
       renderUserData(response.data);
     }
   } catch (error) {
-    console.error("Error al actualizar perfil:", error);
+    console.error("Error al sincronizar perfil con el servidor:", error);
   }
 
-  // 3. Configurar evento de Logout
+  // 3. Manejo del cierre de sesión (Logout)
   const logoutBtn = document.getElementById("btn-logout");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      if (confirm("¿Seguro que quieres cerrar sesión?")) {
-        // Usamos el logout de apiService que ya limpia localstorage y redirige
+      // Sustituimos el confirm por una estética más integrada si es necesario,
+      // pero mantenemos la lógica funcional
+      if (confirm("¿Seguro que quieres cerrar sesion?")) {
         await apiService.auth.logout();
       }
     });
   }
 });
 
-// Función para pintar los datos en el HTML
+/**
+ * Pinta la información del usuario en los elementos correspondientes del DOM
+ */
 function renderUserData(user) {
   const nameDisplay = document.getElementById("user-name-display");
   const emailDisplay = document.getElementById("user-email-display");
   const avatarContainer = document.getElementById("user-avatar-container");
+  const roleDisplay = document.getElementById("user-role-display");
 
   if (nameDisplay) nameDisplay.textContent = user.nombre;
   if (emailDisplay) emailDisplay.textContent = user.email;
 
+  // Mapeo de siglas según tu base de datos SQL
+  if (roleDisplay) {
+    const roles = {
+      A: "Administrador",
+      A_C: "Cafeteria",
+      A_V: "Vendedor",
+      Al: "Alumno",
+    };
+    roleDisplay.textContent = roles[user.rol] || "Usuario";
+  }
+
   if (avatarContainer && user.fotoUrl) {
-    avatarContainer.innerHTML = `<img src="${user.fotoUrl}" alt="Profile" style="width:100%; height:100%; object-fit:cover;">`;
+    avatarContainer.innerHTML = `
+            <img src="${user.fotoUrl}" 
+                 alt="Foto de perfil" 
+                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+        `;
   }
 }
 
-// 4. Lógica para subir foto
+/**
+ * Lógica para la carga de archivos de imagen de perfil
+ */
 window.subirFoto = () => {
-  // Creamos un input de archivo invisible
   const fileInput = document.createElement("input");
   fileInput.type = "file";
   fileInput.accept = "image/*";
@@ -61,30 +83,37 @@ window.subirFoto = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    try {
-      // Mostrar estado de carga (opcional)
-      const nameDisplay = document.getElementById("user-name-display");
-      const originalText = nameDisplay.textContent;
-      nameDisplay.textContent = "Subiendo imagen...";
+    const nameDisplay = document.getElementById("user-name-display");
+    const originalName = nameDisplay ? nameDisplay.textContent : "";
 
-      // Llamada a la API que ya tienes configurada
+    try {
+      if (nameDisplay) nameDisplay.textContent = "Subiendo archivo...";
+
+      // Llamada al endpoint de carga de archivos en el backend
       const response = await apiService.auth.uploadIdentityFile(file);
 
-      // Suponiendo que la API devuelve la nueva URL de la imagen
-      const user = sessionManager.getUser();
-      user.fotoUrl = response.url || response.data?.url;
+      // Obtenemos el usuario actual para actualizar solo el campo de la foto
+      const currentUser = sessionManager.getUser();
+      const nuevaFotoUrl = response.url || response.data?.url;
 
-      // Actualizar persistencia y vista
-      sessionManager.setSession(sessionManager.getToken(), user);
-      renderUserData(user);
+      if (nuevaFotoUrl) {
+        currentUser.fotoUrl = nuevaFotoUrl;
 
-      toast.success("¡Foto actualizada con éxito!");
+        // Persistencia de los nuevos datos en LocalStorage y actualización de vista
+        sessionManager.setSession(sessionManager.getToken(), currentUser);
+        renderUserData(currentUser);
+
+        toast.success("¡Foto actualizada con éxito!");
+      }
     } catch (error) {
       console.error("Error al subir foto:", error);
       toast.error("No se pudo subir la imagen. Inténtalo de nuevo.");
     } finally {
-      const nameDisplay = document.getElementById("user-name-display");
-      nameDisplay.textContent = sessionManager.getUser().nombre;
+      // Restaurar el nombre del usuario en la interfaz
+      if (nameDisplay) {
+        const userNow = sessionManager.getUser();
+        nameDisplay.textContent = userNow ? userNow.nombre : originalName;
+      }
     }
   };
 

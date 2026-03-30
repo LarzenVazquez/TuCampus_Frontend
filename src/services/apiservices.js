@@ -1,15 +1,12 @@
 import axios from "axios";
 import forge from "node-forge";
 
-/* Configuración de la URL base desde el entorno */
 const BASE_URL = import.meta.env.VITE_API_URL;
 
-/* Instancia de axios para peticiones globales */
 const api = axios.create({
   baseURL: BASE_URL,
 });
 
-/* Interceptor para adjuntar el token Bearer de forma blindada */
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
@@ -21,13 +18,11 @@ api.interceptors.request.use((config) => {
 
 export const apiService = {
   auth: {
-    /* Login Seguro con Cifrado Híbrido RSA/AES */
     login: async (email, password) => {
       const {
         data: { publicKey: pem },
       } = await api.get("/auth/public-key");
       const publicKey = forge.pki.publicKeyFromPem(pem);
-
       const aesKey = forge.random.getBytesSync(16);
       const iv = forge.random.getBytesSync(16);
 
@@ -49,7 +44,6 @@ export const apiService = {
       });
     },
 
-    /* Registro de usuario estándar */
     register: async (userData) => {
       return await api.post("/auth/register", userData);
     },
@@ -63,7 +57,10 @@ export const apiService = {
       return data;
     },
 
-    /* Cierre de sesión y limpieza de persistencia local */
+    getProfile: async () => {
+      return await api.get("/auth/profile");
+    },
+
     logout: async () => {
       try {
         await api.post("/auth/logout");
@@ -73,54 +70,96 @@ export const apiService = {
         window.location.href = "/index.html";
       }
     },
-
-    getProfile: async () => {
-      return await api.get("/auth/profile");
-    },
   },
 
   products: {
+    // Rutas de Cafetería (Coinciden con cafeRoutes.js)
     getAll: async () => {
       const { data } = await api.get("/cafe/items");
+      return data;
+    },
+    getById: async (id) => {
+      const { data } = await api.get(`/cafe/items/${id}`);
       return data;
     },
     search: async (query) => {
       const { data } = await api.get(`/cafe/search?q=${query}`);
       return data;
     },
+    publish: async (productData) => {
+      return await api.post("/cafe/publish", productData);
+    },
+    // Ajustado a tu ruta: router.put("/edit/:id", ...)
+    update: async (id, productData) => {
+      const { data } = await api.put(`/cafe/edit/${id}`, productData);
+      return data;
+    },
+    // Ajustado a tu ruta: router.delete("/remove/:id", ...)
+    delete: async (id) => {
+      const { data } = await api.delete(`/cafe/remove/${id}`);
+      return data;
+    },
+    getMyItems: async () => {
+      const { data } = await api.get("/cafe/my-items");
+      return data;
+    },
   },
+
+  admin: {
+    getUsers: async () => {
+      const { data } = await api.get("/admin/users");
+      return data;
+    },
+    getLogs: async () => {
+      const { data } = await api.get("/admin/logs");
+      return data;
+    },
+    updateUserStatus: async (id, statusData) => {
+      const { data } = await api.patch(
+        `/admin/update-status/${id}`,
+        statusData,
+      );
+      return data;
+    },
+    verifySeller: async (id) => {
+      const { data } = await api.patch(`/admin/verify-seller/${id}`);
+      return data;
+    },
+    deleteUser: async (id) => {
+      const { data } = await api.delete(`/admin/user/${id}`);
+      return data;
+    },
+  },
+
   orders: {
-    /* NUEVO: Guarda el estado actual del carrito en la DB */
     saveCart: async (items, total) => {
-      // Esta ruta apunta a router.post("/cart", ...) en tu backend
       const { data } = await api.post("/orders/cart", { items, total });
       return data;
     },
-
-    /* NUEVO: Recupera el carrito guardado del usuario logueado */
     getCart: async () => {
-      // Esta ruta apunta a router.get("/cart", ...) en tu backend
       const { data } = await api.get("/orders/cart");
       return data;
     },
-
     getKitchenOrders: async () => {
       const { data } = await api.get("/orders/kitchen");
       return data;
     },
-
     createPreference: async (carritoArray) => {
-      const { data } = await api.post("/orders/create-preference", { items: carritoArray });
-      return data; 
-  },
-  checkout: async (metodoPago, items) => {
-      // Le avisa al backend que el pago ya se hizo para generar el QR y bajar el stock
-      const { data } = await api.post("/orders/checkout", { metodoPago, items });
+      // Enviamos el array de items para que Mercado Pago genere el link de cobro
+      const { data } = await api.post("/orders/create-preference", {
+        items: carritoArray,
+      });
       return data;
     },
-  },
-
-  markAsReady: async (orderId) => {
+    checkout: async (metodoPago, items) => {
+      // Esta función es vital para procesar la orden después del pago
+      const { data } = await api.post("/orders/checkout", {
+        metodoPago,
+        items,
+      });
+      return data;
+    },
+    markAsReady: async (orderId) => {
       const { data } = await api.put(`/orders/ready/${orderId}`);
       return data;
     },
@@ -128,5 +167,5 @@ export const apiService = {
       const { data } = await api.get("/orders/me");
       return data;
     },
-  
+  },
 };

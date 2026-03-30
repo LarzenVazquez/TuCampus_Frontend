@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Editar Producto</title>
+
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/src/js/loader.js" defer></script>
+  </head>
+
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <div class="header-flex" style="margin-bottom: 20px">
+          <div>
+            <h2 class="section-title">Editar Producto</h2>
+            <p style="color: var(--text-secondary)">
+              Modifica los detalles del inventario.
+            </p>
+          </div>
+        </div>
+
+        <form
+          id="edit-product-form"
+          class="tc-card"
+          style="max-width: 600px; padding: 30px; display: none"
+        >
+          <div class="input-group" style="margin-bottom: 20px">
+            <label>Nombre del Producto</label>
+            <input
+              type="text"
+              id="prod-nombre"
+              class="tc-input"
+              placeholder="Ej. Chilaquiles"
+              required
+            />
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 20px;
+              margin-bottom: 20px;
+            "
+          >
+            <div class="input-group">
+              <label>Precio ($)</label>
+              <input
+                type="number"
+                id="prod-precio"
+                class="tc-input"
+                step="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+            <div class="input-group">
+              <label>Stock Disponible</label>
+              <input
+                type="number"
+                id="prod-stock"
+                class="tc-input"
+                placeholder="0"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="input-group" style="margin-bottom: 20px">
+            <label>Categoría</label>
+            <select id="prod-categoria" class="tc-input">
+              <option value="Comida">Comida</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Snacks">Snacks</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 15px; margin-top: 30px">
+            <button
+              type="submit"
+              class="tc-btn-main"
+              style="width: auto; padding: 12px 24px"
+            >
+              <i class="fa-solid fa-save"></i> Guardar Cambios
+            </button>
+            <button
+              type="button"
+              class="tc-btn-secondary"
+              style="width: auto; padding: 12px 24px"
+              onclick="location.href = '/admin/menu.html'"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <div id="loading-state" style="text-align: center; padding: 50px">
+          <i
+            class="fa-solid fa-circle-notch fa-spin fa-2x"
+            style="color: var(--accent)"
+          ></i>
+          <p style="margin-top: 10px">Cargando información...</p>
+        </div>
+      </main>
+    </div>
+
+    <script type="module">
+      import { apiService } from "../src/services/apiservices.js";
+      import { initTheme } from "/src/js/theme.js";
+      initTheme();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get("id");
+
+      const form = document.getElementById("edit-product-form");
+      const loadingState = document.getElementById("loading-state");
+
+      // Cargar datos del producto
+      async function loadProductData() {
+        // Validación crítica: evitar el GET /undefined
+        if (!productId || productId === "undefined") {
+          alert("Error: No se recibió un ID válido.");
+          window.location.href = "/admin/menu.html";
+          return;
+        }
+
+        try {
+          const prod = await apiService.products.getById(productId);
+
+          if (!prod) throw new Error("Producto no encontrado");
+
+          document.getElementById("prod-nombre").value = prod.nombre;
+          document.getElementById("prod-precio").value = prod.precio;
+          document.getElementById("prod-stock").value = prod.stock;
+          document.getElementById("prod-categoria").value =
+            prod.categoria || "Comida";
+
+          // Mostrar formulario y ocultar cargando
+          loadingState.style.display = "none";
+          form.style.display = "block";
+        } catch (error) {
+          console.error("Error al cargar:", error);
+          alert("No se pudo cargar la información del producto.");
+          window.location.href = "/admin/menu.html";
+        }
+      }
+
+      // Manejar el envío
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const updatedData = {
+          nombre: document.getElementById("prod-nombre").value,
+          precio: parseFloat(document.getElementById("prod-precio").value),
+          stock: parseInt(document.getElementById("prod-stock").value),
+          categoria: document.getElementById("prod-categoria").value,
+        };
+
+        try {
+          // Llama a /cafe/edit/:id según tu apiService
+          await apiService.products.update(productId, updatedData);
+          alert("Producto actualizado con éxito");
+          window.location.href = "/admin/menu.html";
+        } catch (error) {
+          console.error("Error en update:", error);
+          alert("Error al actualizar el producto");
+        }
+      });
+
+      loadProductData();
+    </script>
+  </body>
+</html>
