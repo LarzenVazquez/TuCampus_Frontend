@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
+import { toast } from "../toast.js";
 
 // Inicializa Mercado Pago con tu Public Key
 const mp = new MercadoPago('APP_USR-082dbfd4-6ef7-476c-8e90-5c6296ad3cb8', { locale: 'es-MX' });
@@ -150,7 +151,7 @@ async function procesarPago(e) {
   const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
   if (cart.length === 0) {
-    alert("Agrega productos al carrito primero.");
+    toast.warning("Agrega productos al carrito primero.");
     return;
   }
 
@@ -170,7 +171,7 @@ async function procesarPago(e) {
 
   } catch (err) {
     console.error("❌ Error:", err);
-    alert("Error: " + (err.message || "No se pudo conectar con Mercado Pago"));
+    toast.error("Error: " + (err.message || "No se pudo conectar con Mercado Pago"));
     btn.disabled = false;
     btn.innerHTML = 'PAGAR Y ORDENAR';
   }

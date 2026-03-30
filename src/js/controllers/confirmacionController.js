@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
+import { toast } from "../toast.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
   console.log("🚀 Iniciando validación de pedido...");
@@ -18,7 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!hasValidStatus && !hasPaymentId) {
     console.error("❌ MP no retornó datos válidos");
-    alert("Error: Mercado Pago no confirmó el pago. Intenta de nuevo.");
+    toast.error("Error: Mercado Pago no confirmó el pago. Intenta de nuevo.");
     window.location.href = "/store/carrito.html";
     return;
   }
@@ -67,6 +68,6 @@ async function procesarOrdenExitosa() {
     console.error("❌ ERROR DEL BACKEND:", error.response?.data || error);
     
     // Esta alerta te dirá el motivo exacto, ej: "No tienes un carrito activo" o "No hay stock"
-    alert(`El backend rechazó el pago. Motivo exacto: "${mensajeBackend}"`);
+    toast.error(`El backend rechazó el pago. Motivo exacto: "${mensajeBackend}"`);
   }
 }

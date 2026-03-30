@@ -1,4 +1,5 @@
 import { apiService } from "../../services/apiservices.js";
+import { toast } from "../toast.js"
 
 // La hacemos global conectándola a "window"
 window.marcarPedidoListo = async (orderId) => {
@@ -9,7 +10,7 @@ window.marcarPedidoListo = async (orderId) => {
     // 2. Refresca la pantalla inmediatamente (el pedido desaparecerá de aquí)
     cargarPedidosCocina(); 
   } catch (error) {
-    alert("Hubo un error al marcar la orden.");
+    toast.error("Hubo un error al marcar la orden.");
     console.error(error);
   }
 };

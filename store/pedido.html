@@ -23,6 +23,9 @@
       initTheme();
     </script>
     <script src="/src/js/loader.js" defer></script>
+    <script>
+      import { toast } from "../src/js/toast.js"
+    </script>
   </head>
 
   <body class="dark">
@@ -236,7 +239,7 @@
               font-size: 18px;
               font-weight: 900;
             "
-            onclick="alert('Pedido confirmado. ¡Buen provecho!')"
+            onclick="toast.success('Pedido confirmado. ¡Buen provecho!')"
           >
             CONFIRMAR PEDIDO
           </button>

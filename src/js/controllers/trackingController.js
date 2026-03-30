@@ -1,4 +1,5 @@
 import { apiService } from "../../services/apiservices.js";
+import { toast } from "../toast.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   revisarEstadoPedido();
@@ -23,7 +24,7 @@ async function revisarEstadoPedido() {
       estadoAnterior = "LISTO";
       
       // ¡AQUÍ ESTÁ LA NOTIFICACIÓN! (Puedes cambiar el alert por un modal bonito)
-      alert(`🔔 ¡TU PEDIDO #${pedidoActual._id.slice(-5).toUpperCase()} ESTÁ LISTO!\nPasa a la barra a recogerlo mostrando tu QR.`);
+      toast.success(`🔔 ¡TU PEDIDO #${pedidoActual._id.slice(-5).toUpperCase()} ESTÁ LISTO!\nPasa a la barra a recogerlo mostrando tu QR.`);
       
       // Actualizamos tu UI (Encendemos la bolita verde en tracking.html)
       // (Aquí puedes agregar la lógica para iluminar la clase .active en tu HTML)

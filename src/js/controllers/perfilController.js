@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
+import { toast } from "../toast.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const user = sessionManager.getUser();
@@ -77,10 +78,10 @@ window.subirFoto = () => {
       sessionManager.setSession(sessionManager.getToken(), user);
       renderUserData(user);
 
-      alert("¡Foto actualizada con éxito!");
+      toast.success("¡Foto actualizada con éxito!");
     } catch (error) {
       console.error("Error al subir foto:", error);
-      alert("No se pudo subir la imagen. Inténtalo de nuevo.");
+      toast.error("No se pudo subir la imagen. Inténtalo de nuevo.");
     } finally {
       const nameDisplay = document.getElementById("user-name-display");
       nameDisplay.textContent = sessionManager.getUser().nombre;

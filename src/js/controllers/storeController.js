@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
+import { toast } from "../toast.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   const user = sessionManager.getUser();
@@ -118,7 +119,7 @@ function renderProductos(productos) {
 async function agregarAlCarrito(producto) {
   const user = sessionManager.getUser();
   if (!user) {
-    alert("Debes iniciar sesión para comprar");
+    toast.info("Debes iniciar sesión para comprar");
     return;
   }
 

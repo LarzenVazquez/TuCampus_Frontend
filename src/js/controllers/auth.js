@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
+import { toast } from "../toast";
 
 document.addEventListener("DOMContentLoaded", () => {
   // --- LÓGICA DE LOGIN ---
@@ -21,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
           data.user.rol === "admin" ? "/admin/index.html" : "/store/index.html",
         );
       } catch (error) {
-        alert(error.response?.data?.message || "Error al iniciar sesión");
+        toast.error(error.response?.data?.message || "Error al iniciar sesión");
         btn.disabled = false;
         btn.innerHTML = 'Entrar <i class="fa-solid fa-right-to-bracket"></i>';
       }
@@ -41,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const btn = document.getElementById("btn-register-submit");
 
       if (password !== confirm) {
-        return alert("Las contraseñas no coinciden");
+        return toast.warning("Las contraseñas no coinciden");
       }
 
       try {
@@ -56,10 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
           matricula: email.split("@")[0], // Extrae matrícula del correo
         });
 
-        alert("Registro exitoso. Ahora puedes iniciar sesión.");
+        toast.success("Registro exitoso. Ahora puedes iniciar sesión.");
         window.location.href = "/index.html";
       } catch (error) {
-        alert(error.response?.data?.message || "Error al registrarse");
+        toast.error(error.response?.data?.message || "Error al registrarse");
         btn.disabled = false;
         btn.innerHTML = 'Crear cuenta <i class="fa-solid fa-check"></i>';
       }
