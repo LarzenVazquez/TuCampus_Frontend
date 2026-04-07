@@ -56,6 +56,18 @@ export const apiService = {
       });
       return data;
     },
+    verifyEmail: async (token) => {
+      const { data } = await api.get(`/auth/verify-email?token=${token}`);
+      return data;
+    },
+    forgotPassword: async (email) => {
+      const { data } = await api.post("/auth/forgot-password", { email });
+      return data;
+    },
+    resetPassword: async (token, newPassword) => {
+      const { data } = await api.post("/auth/reset-password", { token, newPassword });
+      return data;
+    },
 
     getProfile: async () => {
       return await api.get("/auth/profile");

@@ -50,7 +50,57 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+// --- RECUPERAR CONTRASEÑA ---
+  const forgotForm = document.getElementById("forgot-password-form");
+  if (forgotForm) {
+    forgotForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("forgot-email").value;
+      const btn = document.getElementById("btn-forgot-submit");
+      
+      try {
+        btn.disabled = true;
+        btn.innerHTML = 'Enviando... <i class="fa-solid fa-spinner fa-spin"></i>';
+        await apiService.auth.forgotPassword(email);
+        toast.success("Si el correo existe, recibirás un enlace de recuperación.");
+        setTimeout(() => window.location.href = "/index.html", 2000);
+      } catch (error) {
+        toast.error("Error al solicitar el enlace.");
+        btn.disabled = false;
+        btn.innerHTML = 'Enviar Enlace';
+      }
+    });
+  }
 
+  // --- RESTAURAR CONTRASEÑA ---
+  const resetForm = document.getElementById("reset-password-form");
+  if (resetForm) {
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("reset-password").value;
+      const confirm = document.getElementById("reset-confirm").value;
+      const btn = document.getElementById("btn-reset-submit");
+
+      // El token viene en la URL (ej. /auth/reset-password.html?token=12345)
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get("token");
+
+      if (password !== confirm) return toast.warning("Las contraseñas no coinciden");
+      if (!token) return toast.error("Token de recuperación inválido.");
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = 'Guardando... <i class="fa-solid fa-spinner fa-spin"></i>';
+        await apiService.auth.resetPassword(token, password); // Larzen tendrá que encriptar esto en backend
+        toast.success("¡Contraseña actualizada con éxito!");
+        setTimeout(() => window.location.href = "/index.html", 2000);
+      } catch (error) {
+        toast.error("El enlace expiró o es inválido.");
+        btn.disabled = false;
+        btn.innerHTML = 'Guardar Contraseña';
+      }
+    });
+  }
   // --- SECCIÓN: REGISTRO DE USUARIOS ---
   const registerForm = document.getElementById("register-form");
   if (registerForm) {
