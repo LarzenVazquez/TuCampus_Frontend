@@ -65,7 +65,10 @@ export const apiService = {
       return data;
     },
     resetPassword: async (token, newPassword) => {
-      const { data } = await api.post("/auth/reset-password", { token, newPassword });
+      const { data } = await api.post("/auth/reset-password", {
+        token,
+        newPassword,
+      });
       return data;
     },
 
@@ -179,5 +182,54 @@ export const apiService = {
       const { data } = await api.get("/orders/me");
       return data;
     },
+  },
+  market: {
+    // Ver todos los productos aprobados (Público)
+    getAll: async () => {
+      const { data } = await api.get("/market/all");
+      return data;
+    },
+
+    // Publicar un nuevo artículo (Usuario)
+    publish: async (marketData) => {
+      const { data } = await api.post("/market/publish", marketData);
+      return data;
+    },
+
+    // Obtener anuncios del usuario logueado
+    getMyItems: async () => {
+      const { data } = await api.get("/market/my-items");
+      return data;
+    },
+
+    // Editar anuncio propio
+    update: async (id, marketData) => {
+      const { data } = await api.put(`/market/edit/${id}`, marketData);
+      return data;
+    },
+
+    // Eliminar anuncio (Dueño o Admin)
+    delete: async (id) => {
+      const { data } = await api.delete(`/market/remove/${id}`);
+      return data;
+    },
+
+    // Moderación (Solo para el rol Admin)
+    moderate: async (id, estatus, motivo = "") => {
+      const { data } = await api.patch(`/market/moderate/${id}`, {
+        estatus,
+        motivoRechazo: motivo,
+      });
+      return data;
+    },
+    getPending: () =>
+      axios
+        .get(`${API_URL}/market/admin/pendientes`, getAuthHeader())
+        .then((res) => res.data),
+
+    updateStatus: (id, data) =>
+      axios
+        .put(`${API_URL}/market/admin/status/${id}`, data, getAuthHeader())
+        .then((res) => res.data),
   },
 };

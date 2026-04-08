@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus Admin - Moderación Marketplace</title>
+
+    <script src="/src/js/guard.js"></script>
+    <script src="/src/js/loader.js" defer></script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      import { marketController } from "/src/js/controllers/marketController.js";
+      import { sessionManager } from "/src/js/sessionManager.js";
+
+      window.toggleTheme = toggleTheme;
+      initTheme();
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // Cargar productos pendientes
+        marketController.loadPendingItems();
+
+        // Delegación de eventos para el Logout (Sidebar dinámico)
+        document.addEventListener("click", (e) => {
+          const logoutBtn = e.target.closest("#admin-logout-btn");
+          if (logoutBtn) {
+            e.preventDefault();
+            if (confirm("¿Seguro que quieres cerrar sesión?")) {
+              sessionManager.logout();
+            }
+          }
+        });
+
+        // Marcar link de Marketplace como activo
+        const checkSidebar = setInterval(() => {
+          const marketLink = document.getElementById("link-market");
+          if (marketLink) {
+            marketLink.classList.add("active");
+            clearInterval(checkSidebar);
+          }
+        }, 100);
+      });
+
+      // Globales para botones de acción
+      window.approveItem = (id) => marketController.handleStatus(id, "activo");
+      window.rejectItem = (id) => {
+        const motivo = prompt("Motivo del rechazo:");
+        if (motivo) marketController.handleStatus(id, "rechazado", motivo);
+      };
+    </script>
+  </head>
+
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <header
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+          "
+        >
+          <div>
+            <h1 style="font-size: 32px; font-weight: 900">Moderación</h1>
+            <p style="color: var(--text-secondary)">
+              Revisa y autoriza las publicaciones del Marketplace.
+            </p>
+          </div>
+        </header>
+
+        <section
+          class="tc-card"
+          style="margin-bottom: 25px; border-left: 4px solid var(--accent)"
+        >
+          <p style="margin: 0; font-size: 14px">
+            <i
+              class="fa-solid fa-shield-halved"
+              style="color: var(--accent); margin-right: 8px"
+            ></i>
+            Los productos aprobados serán visibles inmediatamente para todos los
+            alumnos.
+          </p>
+        </section>
+
+        <div id="admin-market-container" style="display: grid; gap: 15px">
+          <p style="text-align: center; opacity: 0.5; padding: 40px">
+            Cargando anuncios pendientes...
+          </p>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

@@ -24,7 +24,7 @@
   <a href="/admin/menu.html" class="admin-nav-link" id="link-menu">
     <i class="fa-solid fa-utensils"></i> Gestionar Menú
   </a>
-  <a href="/store/marketplace.html" class="admin-nav-link" id="link-market">
+  <a href="/admin/market-admin.html" class="admin-nav-link" id="link-market">
     <i class="fa-solid fa-store"></i> Marketplace
   </a>
   <a href="/admin/users.html" class="admin-nav-link" id="link-users">
@@ -71,9 +71,6 @@
 
   const initSidebar = () => {
     const user = sessionManager.getUser();
-
-    // IMPORTANTE: Verifica cómo viene el rol.
-    // Si en tu DB es un string, forzamos limpieza.
     const rol = user && user.rol ? String(user.rol).trim() : null;
 
     const links = {
@@ -84,37 +81,28 @@
       users: document.getElementById("link-users"),
     };
 
-    // --- REGLAS DE VISIBILIDAD ---
-
+    // --- REGLAS DE VISIBILIDAD BASADAS EN ROL ---
     if (rol === "A_C") {
-      // ADMIN CAFETERÍA: Solo ve Dashboard, KDS y Menú.
+      // ADMIN CAFETERÍA: Ocultamos gestión de mercado y usuarios
       if (links.market) links.market.remove();
       if (links.users) links.users.remove();
     } else if (rol === "A") {
-      // ADMIN GENERAL: Ve todo, pero limitamos gestión operativa de productos si es necesario
-      // Si quieres que el Admin General NO gestione menú, mantén esto:
-      /*
-      if (links.menu) {
-        links.menu.style.opacity = "0.5";
-        links.menu.style.pointerEvents = "none";
-        links.menu.title = "Acceso restringido a personal de cafetería";
-      }
-      */
+      // ADMIN GENERAL: Tiene acceso a todo.
+      // Si quisieras bloquearle el menú de cocina, podrías hacerlo aquí.
     } else {
-      // SI NO ES ADMIN (Alumno o Invitado): No debería estar aquí, lo sacamos
       console.warn("Acceso no autorizado al panel administrativo.");
     }
 
-    // --- MARCAR LINK ACTIVO (Lógica mejorada) ---
+    // --- MARCAR LINK ACTIVO ---
     const currentPath = window.location.pathname;
     document.querySelectorAll(".admin-nav-link").forEach((link) => {
       const href = link.getAttribute("href");
-      if (href && currentPath.includes(href)) {
+      if (href && (currentPath === href || currentPath.includes(href))) {
         link.classList.add("active");
       }
     });
 
-    // --- LOGOUT ---
+    // --- LÓGICA DE LOGOUT ---
     const logoutBtn = document.getElementById("admin-logout-btn");
     if (logoutBtn) {
       logoutBtn.onclick = (e) => {
@@ -126,7 +114,7 @@
     }
   };
 
-  // Usamos un intervalo corto para asegurar que el sidebar esté inyectado
+  // Reintento para asegurar que el DOM esté listo tras la inyección del loader
   const retryInit = setInterval(() => {
     if (document.getElementById("admin-nav-container")) {
       initSidebar();

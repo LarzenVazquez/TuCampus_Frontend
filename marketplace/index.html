@@ -24,7 +24,31 @@
     <script src="/src/js/loader.js" defer></script>
   </head>
   <body class="dark">
-    <header class="store-header" id="main-header"></header>
+    <header class="store-header" id="main-header">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
+          padding: 0 20px;
+        "
+      >
+        <h1
+          style="
+            font-family: &quot;Inter&quot;, sans-serif;
+            font-weight: 900;
+            letter-spacing: -1px;
+          "
+        >
+          TUCAMPUS
+        </h1>
+        <i
+          class="fa-solid fa-circle-user"
+          style="font-size: 24px; opacity: 0.8"
+        ></i>
+      </div>
+    </header>
 
     <main class="tc-main-layout">
       <div
@@ -47,56 +71,45 @@
 
       <div class="tc-search-bar" style="margin-bottom: 20px">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" placeholder="Buscar libros, batas, material..." />
+        <input
+          type="text"
+          id="market-search"
+          placeholder="Buscar libros, batas, material..."
+        />
       </div>
 
-      <div class="menu-grid">
-        <article class="menu-card">
-          <div
-            style="
-              height: 120px;
-              background: var(--elevated);
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              border-radius: 12px 12px 0 0;
-            "
-          >
-            <i
-              class="fa-solid fa-book-open"
-              style="font-size: 40px; color: var(--accent)"
-            ></i>
-          </div>
-          <div class="menu-info" style="padding: 15px">
-            <h4 style="margin: 0">Libro Cálculo Diferencial</h4>
-            <p style="font-size: 12px; color: var(--text-secondary)">
-              Vendedor: Andrea Vasquez
-            </p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-top: 10px;
-              "
-            >
-              <span style="font-weight: 900; color: var(--accent)"
-                >$150.00</span
-              >
-              <button
-                class="tc-btn-main"
-                style="width: auto; padding: 8px 12px"
-                onclick="window.location.href = 'https://wa.me/524421234567'"
-              >
-                <i class="fa-brands fa-whatsapp"></i>
-              </button>
-            </div>
-          </div>
-        </article>
+      <div class="menu-grid" id="market-grid">
+        <p style="grid-column: 1/-1; text-align: center; opacity: 0.5">
+          Cargando productos...
+        </p>
       </div>
     </main>
 
-    <nav id="main-nav" class="bottom-nav"></nav>
-    <script type="module" src="/src/main.js"></script>
+    <nav id="main-nav" class="bottom-nav">
+      <a href="/index.html"><i class="fa-solid fa-house"></i></a>
+      <a href="/marketplace/index.html" class="active"
+        ><i class="fa-solid fa-store"></i
+      ></a>
+      <a href="/marketplace/mis-anuncios.html"
+        ><i class="fa-solid fa-boxes-stacked"></i
+      ></a>
+      <a href="/perfil.html"><i class="fa-solid fa-user"></i></a>
+    </nav>
+
+    <script type="module">
+      import { marketController } from "/src/js/controllers/marketController.js";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // 1. Inicializar Marketplace
+        marketController.initMarketplace();
+
+        // 2. Escuchar búsquedas (Opcional: puedes implementar filterProducts en el controller)
+        const searchInput = document.getElementById("market-search");
+        searchInput.addEventListener("input", (e) => {
+          // Aquí podrías filtrar localmente los productos cargados
+          console.log("Buscando:", e.target.value);
+        });
+      });
+    </script>
   </body>
 </html>

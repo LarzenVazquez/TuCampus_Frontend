@@ -47,11 +47,15 @@
                       ? "Vendedor"
                       : "Alumno";
 
+              const fechaRegistro = user.created_at
+                ? new Date(user.created_at).toLocaleDateString()
+                : "N/A";
+
               return `
               <tr>
                 <td>
                   <div style="display: flex; align-items: center; gap: 12px;">
-                    <div class="user-avatar-circle" style="width: 35px; height: 35px; font-size: 14px;">
+                    <div class="user-avatar-circle" style="width: 35px; height: 35px; font-size: 14px; background: var(--accent); color: white;">
                       ${user.nombre.charAt(0)}
                     </div>
                     <div style="display: flex; flex-direction: column;">
@@ -66,18 +70,18 @@
                     ${isVerified ? "Verificado" : "Pendiente"}
                   </span>
                 </td>
-                <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                <td style="font-size: 13px; color: var(--text-secondary);">${fechaRegistro}</td>
                 <td class="actions-cell">
                   ${
                     !isVerified && user.rol === "Al"
                       ? `
-                    <button class="add-btn-small" onclick="verifySeller('${user._id}')" title="Verificar como Vendedor" style="background: var(--success); color: white;">
+                    <button class="add-btn-small" onclick="verifySeller('${user.id}')" title="Verificar como Vendedor" style="background: var(--success); color: white; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px;">
                       <i class="fa-solid fa-user-check"></i>
                     </button>
                   `
                       : ""
                   }
-                  <button class="add-btn-small" onclick="deleteUser('${user._id}')" title="Eliminar Usuario" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
+                  <button class="add-btn-small" onclick="deleteUser('${user.id}')" title="Eliminar Usuario" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px; margin-left: 5px;">
                     <i class="fa-solid fa-user-minus"></i>
                   </button>
                 </td>
@@ -88,17 +92,16 @@
         } catch (error) {
           console.error("Error al cargar usuarios:", error);
           tbody.innerHTML =
-            '<tr><td colspan="5" style="text-align:center; padding:40px; color: #ef4444;">No tienes permisos para ver esta sección.</td></tr>';
+            '<tr><td colspan="5" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
         }
       }
 
-      // Función para promover a Alumno Vendedor (A_V)
+      // --- FUNCIONES GLOBALES ---
       window.verifySeller = async (id) => {
         if (
           confirm("¿Deseas verificar a este usuario como vendedor oficial?")
         ) {
           try {
-            // Llama a PATCH /admin/verify-seller/:id
             await apiService.admin.verifySeller(id);
             alert("Usuario verificado como vendedor (A_V)");
             loadUsers();
@@ -126,7 +129,7 @@
       document.addEventListener("DOMContentLoaded", () => {
         loadUsers();
 
-        // Lógica de Logout para Sidebar
+        // Lógica de Logout para Sidebar dinámico
         document.addEventListener("click", async (e) => {
           const logoutBtn = e.target.closest("#admin-logout-btn");
           if (logoutBtn) {
@@ -137,7 +140,7 @@
           }
         });
 
-        // Marcar link activo
+        // Marcar link activo en el sidebar
         const checkSidebar = setInterval(() => {
           const userLink = document.getElementById("link-users");
           if (userLink) {
@@ -180,7 +183,7 @@
                 <th>Usuario</th>
                 <th>Rol</th>
                 <th>Verificación</th>
-                <th>Registro</th>
+                <th>Desde</th>
                 <th>Acciones</th>
               </tr>
             </thead>
