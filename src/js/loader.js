@@ -11,6 +11,7 @@ async function loadComponent(elementId, path) {
     if (!response.ok) throw new Error(`Fallo al cargar ${path}`);
 
     const html = await response.text();
+    console.log(`Contenido de ${path}:`, html.substring(0, 50));
     container.innerHTML = html;
 
     updateGlobalBadge();
@@ -94,7 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // IMPORTANTE: Esperamos a que el sidebar cargue para aplicar la lógica
   const sidebarCargado = await loadComponent(
     "admin-sidebar",
-    "/src/components/admin-sidebar.html",
+    "/components/admin-sidebar.html",
   );
 
   if (sidebarCargado) {
