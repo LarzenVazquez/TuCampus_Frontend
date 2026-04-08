@@ -88,8 +88,8 @@ function updateGlobalBadge() {
 // --- INICIALIZACIÓN SECUENCIAL ---
 document.addEventListener("DOMContentLoaded", async () => {
   // Cargamos componentes uno por uno con await
-  await loadComponent("main-header", "/src/components/header.html");
-  await loadComponent("main-nav", "/src/components/bottom-nav.html");
+  await loadComponent("main-header", "/components/header.html");
+  await loadComponent("main-nav", "/components/bottom-nav.html");
 
   // IMPORTANTE: Esperamos a que el sidebar cargue para aplicar la lógica
   const sidebarCargado = await loadComponent(
