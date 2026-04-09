@@ -11,7 +11,6 @@ async function loadComponent(elementId, path) {
     if (!response.ok) throw new Error(`Fallo al cargar ${path}`);
 
     const html = await response.text();
-    console.log(`Contenido de ${path}:`, html.substring(0, 50));
     container.innerHTML = html;
 
     updateGlobalBadge();
