@@ -19,20 +19,14 @@
       crossorigin="anonymous"
     ></script>
 
-    <script type="module" src="/src/js/loader.js" defer></script>
+ <script type="module" src="/src/js/loader.js"></script>
+    
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
-      import { loadComponents } from "/src/js/loader.js";
 
       // Exponemos toggleTheme globalmente por si la Navbar lo usa mediante onclick
       window.toggleTheme = toggleTheme;
       initTheme();
-
-      document.addEventListener("DOMContentLoaded", () => {
-        if (typeof loadComponents === "function") {
-          loadComponents();
-        }
-      });
     </script>
   </head>
 
