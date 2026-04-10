@@ -25,11 +25,17 @@ export const sessionManager = {
   getToken: () => localStorage.getItem("token"),
 
   // Limpia la sesion y redirige al inicio
-  logout: () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    // Nota: El carrito se mantiene por email para que no se pierda al re-loguear
-    window.location.replace("/index.html");
+  logout: async () => {
+    try {
+      // Solo la petición al servidor
+      await apiService.auth.logout();
+    } catch (error) {
+      console.error("Error en logout server:", error);
+    } finally {
+      // Limpieza de datos
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    }
   },
 
   /**

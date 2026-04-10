@@ -86,13 +86,25 @@ function renderProductos(productos) {
   if (!contenedor) return;
   contenedor.innerHTML = "";
 
-  if (!productos || productos.length === 0) {
+  // 1. Filtrar la lista antes de empezar a crear el HTML
+  // Solo pasan productos con stock > 0 y estado 'DISPONIBLE' (o 'activo' según tu DB)
+  const productosVisibles = productos.filter((prod) => {
+    const tieneStock = prod.stock > 0;
+    // Ajusta 'DISPONIBLE' por 'activo' si así lo guardas en la base de datos
+    const estaActivo = prod.estado === "DISPONIBLE" || prod.estado === "activo";
+
+    return tieneStock && estaActivo;
+  });
+
+  // 2. Si después de filtrar no queda nada, mostrar mensaje
+  if (!productosVisibles || productosVisibles.length === 0) {
     contenedor.innerHTML =
-      '<p style="grid-column: 1/-1; text-align: center; opacity: 0.6;">No se encontraron productos disponibles.</p>';
+      '<p style="grid-column: 1/-1; text-align: center; opacity: 0.6;">No hay productos disponibles por el momento.</p>';
     return;
   }
 
-  productos.forEach((prod) => {
+  // 3. Renderizar solo los productos que pasaron el filtro
+  productosVisibles.forEach((prod) => {
     const card = document.createElement("div");
     card.className = "menu-card";
     card.innerHTML = `
@@ -103,7 +115,10 @@ function renderProductos(productos) {
                 <h4 style="font-weight: 700; margin-bottom: 5px;">${prod.nombre}</h4>
                 <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; height: 32px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${prod.descripcion || ""}</p>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
+                        <span style="font-size: 10px; color: var(--text-secondary);">Stock: ${prod.stock}</span>
+                    </div>
                     <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
                         <i class="fa-solid fa-plus"></i>
                     </button>

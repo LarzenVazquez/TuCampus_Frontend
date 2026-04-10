@@ -68,6 +68,7 @@
 
 <script type="module">
   import { sessionManager } from "/src/js/sessionManager.js";
+  import { toast } from "/src/js/toast.js";
 
   const initSidebar = () => {
     const user = sessionManager.getUser();
@@ -105,10 +106,13 @@
     // --- LÓGICA DE LOGOUT ---
     const logoutBtn = document.getElementById("admin-logout-btn");
     if (logoutBtn) {
-      logoutBtn.onclick = (e) => {
+      logoutBtn.onclick = async (e) => {
         e.preventDefault();
         if (confirm("¿Cerrar sesión administrativa?")) {
-          sessionManager.logout();
+          toast.info("Saliendo del panel...");
+          await sessionManager.logout();
+          toast.success("Panel cerrado");
+          setTimeout(() => window.location.replace("/index.html"), 800);
         }
       };
     }

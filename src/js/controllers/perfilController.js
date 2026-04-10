@@ -30,10 +30,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const logoutBtn = document.getElementById("btn-logout");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      // Sustituimos el confirm por una estética más integrada si es necesario,
-      // pero mantenemos la lógica funcional
-      if (confirm("¿Seguro que quieres cerrar sesion?")) {
-        await apiService.auth.logout();
+      if (confirm("¿Seguro que quieres cerrar sesión?")) {
+        try {
+          // 1. UI Feedback inmediato
+          toast.info("Cerrando sesión...");
+
+          // 2. Ejecutar lógica de limpieza
+          await sessionManager.logout();
+
+          // 3. UI Feedback de éxito
+          toast.success("¡Adiós!");
+
+          // 4. Redirección controlada
+          setTimeout(() => {
+            window.location.replace("/index.html");
+          }, 800);
+        } catch (error) {
+          toast.error("Hubo un problema al salir");
+          // Aun con error, redirigimos por seguridad
+          setTimeout(() => window.location.replace("/index.html"), 1500);
+        }
       }
     });
   }
