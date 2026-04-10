@@ -1,6 +1,8 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 import { toast } from "../toast.js";
+import Swal from "sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const user = sessionManager.getUser();
@@ -28,27 +30,44 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // 3. Manejo del cierre de sesión (Logout)
   const logoutBtn = document.getElementById("btn-logout");
+
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      if (confirm("¿Seguro que quieres cerrar sesión?")) {
+    // Usamos onclick o addEventListener, pero asegúrate de que sea ASYNC
+    logoutBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+
+      // Lanzamos SweetAlert2
+      const result = await Swal.fire({
+        title: "¿Cerrar sesión?",
+        text: "Tendrás que volver a ingresar para realizar pedidos.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, salir",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#ff4d4d",
+        cancelButtonColor: "#3085d6",
+        background: "#1a1a1a",
+        color: "#ffffff",
+      });
+
+      // Si el usuario confirmó en el modal bonito
+      if (result.isConfirmed) {
         try {
-          // 1. UI Feedback inmediato
           toast.info("Cerrando sesión...");
 
-          // 2. Ejecutar lógica de limpieza
+          // ESTO ES LO QUE LLAMA A LA API (Si el sessionManager está bien importado)
           await sessionManager.logout();
 
-          // 3. UI Feedback de éxito
           toast.success("¡Adiós!");
 
-          // 4. Redirección controlada
           setTimeout(() => {
             window.location.replace("/index.html");
           }, 800);
         } catch (error) {
-          toast.error("Hubo un problema al salir");
-          // Aun con error, redirigimos por seguridad
-          setTimeout(() => window.location.replace("/index.html"), 1500);
+          console.error("Error en logout:", error);
+          // Salida de emergencia
+          localStorage.clear();
+          window.location.replace("/index.html");
         }
       }
     });

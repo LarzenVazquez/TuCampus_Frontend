@@ -2,6 +2,7 @@
  * sessionManager.js
  * Centraliza la persistencia de datos de usuario, tokens y carritos.
  */
+import { apiService } from "../services/apiservices";
 
 export const sessionManager = {
   // Guarda los datos tras un Login o Registro exitoso
