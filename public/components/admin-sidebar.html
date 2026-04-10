@@ -68,7 +68,6 @@
 
 <script type="module">
   import { sessionManager } from "/src/js/sessionManager.js";
-  import { toast } from "/src/js/toast.js";
 
   const initSidebar = () => {
     const user = sessionManager.getUser();
@@ -84,14 +83,8 @@
 
     // --- REGLAS DE VISIBILIDAD BASADAS EN ROL ---
     if (rol === "A_C") {
-      // ADMIN CAFETERÍA: Ocultamos gestión de mercado y usuarios
       if (links.market) links.market.remove();
       if (links.users) links.users.remove();
-    } else if (rol === "A") {
-      // ADMIN GENERAL: Tiene acceso a todo.
-      // Si quisieras bloquearle el menú de cocina, podrías hacerlo aquí.
-    } else {
-      console.warn("Acceso no autorizado al panel administrativo.");
     }
 
     // --- MARCAR LINK ACTIVO ---
@@ -103,22 +96,10 @@
       }
     });
 
-    // --- LÓGICA DE LOGOUT ---
-    const logoutBtn = document.getElementById("admin-logout-btn");
-    if (logoutBtn) {
-      logoutBtn.onclick = async (e) => {
-        e.preventDefault();
-        if (confirm("¿Cerrar sesión administrativa?")) {
-          toast.info("Saliendo del panel...");
-          await sessionManager.logout();
-          toast.success("Panel cerrado");
-          setTimeout(() => window.location.replace("/index.html"), 800);
-        }
-      };
-    }
+    // NOTA: La lógica de logout se maneja mediante delegación en el index.html
+    // para evitar conflictos de múltiples scripts intentando hacer lo mismo.
   };
 
-  // Reintento para asegurar que el DOM esté listo tras la inyección del loader
   const retryInit = setInterval(() => {
     if (document.getElementById("admin-nav-container")) {
       initSidebar();
