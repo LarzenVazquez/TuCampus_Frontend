@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Chat</title>
+
+    <script type="module" src="/src/js/guard.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+
+    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+
+    <script type="module" src="/src/js/loader.js"></script>
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
+    
+    <link rel="stylesheet" href="/src/css/chat.css" />
+
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main class="tc-main-layout" style="padding-top: 30px; padding-bottom: 100px; display: flex; justify-content: center;">
+      
+      <div style="width: 100%; max-width: 600px;">
+        
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: var(--bg-secondary); padding: 15px; border-radius: 16px; border: 1px solid var(--border);">
+          <a href="javascript:history.back()" style="color: var(--text-primary); text-decoration: none; font-size: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <div class="user-avatar-circle" style="width: 45px; height: 45px; background: var(--elevated); color: var(--accent); display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold;">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <h2 id="chat-title" style="margin: 0; font-size: 16px;">Cargando...</h2>
+            <p id="chat-subtitle" style="margin: 0; font-size: 12px; color: var(--text-secondary);">Marketplace</p>
+          </div>
+        </div>
+
+        <div class="chat-container" id="chat-box">
+          </div>
+
+        <form id="chat-form" style="display: flex; gap: 10px; margin-top: 15px;">
+          <input type="text" id="chat-input" required placeholder="Escribe un mensaje..." style="flex-grow: 1; padding: 14px 20px; border-radius: 24px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 14px; outline: none;">
+          <button type="submit" id="btn-send" style="background: var(--accent); color: white; border: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="main-nav"></nav>
+
+   <script type="module">
+      import { apiService } from "/src/services/apiservices.js";
+      import { toast } from "/src/js/toast.js";
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const chatBox = document.getElementById("chat-box");
+        const chatForm = document.getElementById("chat-form");
+        const chatInput = document.getElementById("chat-input");
+        const btnSend = document.getElementById("btn-send");
+        const chatTitle = document.getElementById("chat-title");
+        const chatSubtitle = document.getElementById("chat-subtitle");
+
+        // 1. OBTENER DATOS DE LA SESIÓN Y LA URL
+        const userRaw = localStorage.getItem("user");
+        const myUserId = userRaw ? JSON.parse(userRaw).id : null;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const vendedor_id = urlParams.get("vendedor_id");
+        const producto_id = urlParams.get("producto_id");
+
+        let currentChatId = null; // Aquí guardaremos el ID del chat una vez que el backend lo devuelva
+
+        if (!vendedor_id || !producto_id) {
+          toast.error("Faltan datos del producto o vendedor.");
+          chatBox.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Enlace de chat no válido.</p>';
+          chatInput.disabled = true;
+          return;
+        }
+
+        // 2. INICIALIZAR EL CHAT (Endpoint POST /open)
+        async function initChat() {
+          try {
+            // NOTA: Ajusta '/chat/open' si Larzen le puso otro prefijo en su server.js (ej. '/api/chats/open')
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/chat/open`, {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}` 
+              },
+              body: JSON.stringify({ vendedor_id, producto_id })
+            });
+
+            if (!response.ok) {
+              const err = await response.json();
+              throw new Error(err.message || "Error al abrir chat");
+            }
+            
+            const chatData = await response.json();
+            currentChatId = chatData._id; // Guardamos el ID real de Mongo para poder enviar mensajes
+            
+            // Actualizamos la cabecera usando el populate de Larzen
+            if (chatData.producto_id) {
+              chatTitle.textContent = chatData.producto_id.titulo || "Producto";
+              chatSubtitle.textContent = `Precio: $${chatData.producto_id.precio || "0.00"}`;
+            }
+
+            // Renderizar mensajes existentes
+            chatBox.innerHTML = ""; 
+            if (chatData.messages && chatData.messages.length > 0) {
+              chatData.messages.forEach(msg => {
+                appendMessage(msg.text, msg.sender_id == myUserId, msg.created_at);
+              });
+              scrollToBottom();
+            } else {
+              chatBox.innerHTML = '<p style="text-align: center; color: var(--text-secondary); margin-top: 20px;" id="empty-chat-msg">No hay mensajes aún. ¡Escribe el primero!</p>';
+            }
+
+          } catch (error) {
+            console.error(error);
+            toast.error(error.message);
+          }
+        }
+
+        // 3. ENVIAR NUEVO MENSAJE (Endpoint POST /send)
+        chatForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const text = chatInput.value.trim();
+          if (!text || !currentChatId) return;
+
+          chatInput.disabled = true;
+          btnSend.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+          try {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/chat/send`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              },
+              body: JSON.stringify({ chat_id: currentChatId, text: text })
+            });
+
+            if (!response.ok) throw new Error("No se pudo enviar el mensaje");
+
+            const sentMsg = await response.json();
+
+            // Quitamos el texto de "No hay mensajes" si es el primer mensaje
+            const emptyMsg = document.getElementById("empty-chat-msg");
+            if (emptyMsg) emptyMsg.remove();
+
+            // Dibujamos la burbuja usando los datos exactos que devolvió el backend
+            appendMessage(sentMsg.text, sentMsg.sender_id == myUserId, sentMsg.created_at);
+            
+            chatInput.value = "";
+            scrollToBottom();
+
+          } catch (error) {
+            console.error(error);
+            toast.error("Error al enviar el mensaje.");
+          } finally {
+            chatInput.disabled = false;
+            chatInput.focus();
+            btnSend.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+          }
+        });
+
+        // FUNCIONES AUXILIARES
+        function appendMessage(text, isMine, timestamp) {
+          const timeString = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const bubbleClass = isMine ? 'message-mine' : 'message-theirs';
+          
+          const msgHTML = `
+            <div class="message-bubble ${bubbleClass}">
+              ${text}
+              <span class="message-time">${timeString}</span>
+            </div>
+          `;
+          chatBox.insertAdjacentHTML('beforeend', msgHTML);
+        }
+
+        function scrollToBottom() {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Disparamos la carga inicial
+        initChat();
+      });
+    </script>
+  </body>
+</html>

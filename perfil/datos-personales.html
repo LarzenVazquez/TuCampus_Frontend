@@ -81,10 +81,10 @@
 
     <nav class="bottom-nav" id="main-nav"></nav>
 
-    <script type="module">
-      // Importamos tus servicios y alertas (Ajusta la ruta si es diferente en tu proyecto)
+<script type="module">
+      // Importamos tus servicios y el sistema de Toasts
       import { apiService } from "/src/services/apiservices.js";
-      // Si tienes un sistema de Toasts configurado, impórtalo. Si no, usaremos alert() por ahora.
+      import { toast } from "/src/js/toast.js"; // <-- ¡Aquí está la magia del Toast!
 
       document.addEventListener("DOMContentLoaded", () => {
         const userRaw = localStorage.getItem("user");
@@ -123,13 +123,12 @@
               telefono: inputTelefono.value.trim()
             };
 
-            // Mandamos la petición al backend de Larzen (Ajusta la ruta según tu apiService)
-            // Asumimos que tienes algo como apiService.users.updateProfile(payload) o usas fetch directo
+            // Mandamos la petición al backend
             const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profile`, {
               method: 'PUT',
               headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('token')}` // Asumiendo que guardas el token así
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
               },
               body: JSON.stringify(payload)
             });
@@ -137,18 +136,18 @@
             if (!response.ok) throw new Error("Fallo al actualizar en el servidor");
 
             // 3. ACTUALIZAR SESIÓN LOCAL
-            // Si el backend responde bien, actualizamos el localStorage para que el header y otras vistas se enteren
             const user = JSON.parse(userRaw);
             user.nombre = payload.nombre;
             user.telefono = payload.telefono;
             localStorage.setItem("user", JSON.stringify(user));
 
-            // Notificamos éxito
-            alert("¡Cambios guardados con éxito!");
+            // Notificamos éxito con TU Toast 😎
+            toast.success("¡Datos actualizados correctamente!");
 
           } catch (error) {
             console.error("Error al guardar:", error);
-            alert("Hubo un problema al guardar los cambios.");
+            // Notificamos error con TU Toast 🚨
+            toast.error("Hubo un problema al guardar los cambios.");
           } finally {
             // Restauramos el botón
             btnGuardar.innerHTML = originalText;
