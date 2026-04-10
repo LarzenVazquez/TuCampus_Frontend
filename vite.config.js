@@ -30,6 +30,7 @@ export default defineConfig({
         // Perfil
         perfil: resolve(__dirname, 'perfil/index.html'),
         perfil_historial: resolve(__dirname, 'perfil/historial.html'),
+        perfil_datos: resolve(__dirname, 'perfil/datos-personales.html'),
 
         // Store
         store: resolve(__dirname, 'store/index.html'),
