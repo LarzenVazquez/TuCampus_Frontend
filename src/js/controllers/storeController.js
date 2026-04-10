@@ -117,7 +117,6 @@ function renderProductos(productos) {
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; flex-direction: column;">
                         <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
-                        <span style="font-size: 10px; color: var(--text-secondary);">Stock: ${prod.stock}</span>
                     </div>
                     <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
                         <i class="fa-solid fa-plus"></i>
