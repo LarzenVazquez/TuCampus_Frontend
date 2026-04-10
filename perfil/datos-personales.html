@@ -82,30 +82,79 @@
     <nav class="bottom-nav" id="main-nav"></nav>
 
     <script type="module">
+      // Importamos tus servicios y alertas (Ajusta la ruta si es diferente en tu proyecto)
+      import { apiService } from "/src/js/services/apiservices.js";
+      // Si tienes un sistema de Toasts configurado, impórtalo. Si no, usaremos alert() por ahora.
+
       document.addEventListener("DOMContentLoaded", () => {
-        // 1. Leemos la sesión guardada del usuario
         const userRaw = localStorage.getItem("user");
+        const form = document.getElementById("form-datos-personales");
+        const btnGuardar = form.querySelector("button[type='submit']");
         
+        const inputNombre = document.getElementById("nombreCompleto");
+        const inputCorreo = document.getElementById("correoInstitucional");
+        const inputTelefono = document.getElementById("telefono");
+
+        // 1. CARGAR DATOS AL INICIO
         if (userRaw) {
           try {
             const user = JSON.parse(userRaw);
-            
-            // 2. Buscamos los inputs en la pantalla
-            const inputNombre = document.getElementById("nombreCompleto");
-            const inputCorreo = document.getElementById("correoInstitucional");
-            const inputTelefono = document.getElementById("telefono");
-
-            // 3. Inyectamos los valores reales (asumiendo que los campos en tu DB se llaman "nombre" y "email")
             if (inputNombre && user.nombre) inputNombre.value = user.nombre;
             if (inputCorreo && user.email) inputCorreo.value = user.email;
-            
-            // Si el usuario ya tiene teléfono guardado en la DB, también lo mostramos
             if (inputTelefono && user.telefono) inputTelefono.value = user.telefono;
-            
           } catch (error) {
-            console.error("Error al decodificar los datos del usuario:", error);
+            console.error("Error al decodificar los datos:", error);
           }
         }
+
+        // 2. GUARDAR LOS CAMBIOS
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault(); // Evita que la página parpadee o se recargue
+
+          // Cambiamos el estado del botón para que el usuario sepa que está cargando
+          const originalText = btnGuardar.innerText;
+          btnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+          btnGuardar.disabled = true;
+
+          try {
+            // Preparamos los datos a enviar
+            const payload = {
+              nombre: inputNombre.value.trim(),
+              telefono: inputTelefono.value.trim()
+            };
+
+            // Mandamos la petición al backend de Larzen (Ajusta la ruta según tu apiService)
+            // Asumimos que tienes algo como apiService.users.updateProfile(payload) o usas fetch directo
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/users/profile`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}` // Asumiendo que guardas el token así
+              },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error("Fallo al actualizar en el servidor");
+
+            // 3. ACTUALIZAR SESIÓN LOCAL
+            // Si el backend responde bien, actualizamos el localStorage para que el header y otras vistas se enteren
+            const user = JSON.parse(userRaw);
+            user.nombre = payload.nombre;
+            user.telefono = payload.telefono;
+            localStorage.setItem("user", JSON.stringify(user));
+
+            // Notificamos éxito
+            alert("¡Cambios guardados con éxito!");
+
+          } catch (error) {
+            console.error("Error al guardar:", error);
+            alert("Hubo un problema al guardar los cambios.");
+          } finally {
+            // Restauramos el botón
+            btnGuardar.innerHTML = originalText;
+            btnGuardar.disabled = false;
+          }
+        });
       });
     </script>
   </body>
