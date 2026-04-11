@@ -71,16 +71,18 @@
         const chatTitle = document.getElementById("chat-title");
         const chatSubtitle = document.getElementById("chat-subtitle");
 
-        // 👇 1. OBTENER MI SESIÓN (Asegurándonos de que sea un número) 👇
-        const userRaw = localStorage.getItem("user");
+        // 👇 1. LA SOLUCIÓN: EXTRAER EL ID DIRECTO DEL TOKEN 👇
         let myUserId = null;
+        const token = localStorage.getItem("token");
         
-        if (userRaw) {
+        if (token) {
           try {
-            // Aseguramos la conversión a Número para que la comparación sea exacta
-            myUserId = Number(JSON.parse(userRaw).id); 
+            // Desencriptamos la "llave maestra" para leer los datos de tu sesión
+            const payloadBase64 = token.split('.')[1];
+            const decodedPayload = JSON.parse(atob(payloadBase64));
+            myUserId = Number(decodedPayload.id); // ¡Ahora sí tenemos tu ID real infalible!
           } catch (e) {
-            console.error("Error leyendo sesión:", e);
+            console.error("Error desencriptando el token:", e);
           }
         }
 
@@ -101,8 +103,9 @@
           return;
         }
 
+        // Si después de revisar el token seguimos sin ID, entonces sí hay un problema
         if (!myUserId) {
-          toast.error("Sesión no iniciada.");
+          toast.error("Sesión inválida o expirada.");
           chatInput.disabled = true;
           return;
         }
@@ -113,18 +116,16 @@
             let response;
             
             if (chat_id_param) {
-              // Viene del INBOX
               response = await fetch(`${import.meta.env.VITE_API_URL}/chat/${chat_id_param}`, {
                 method: 'GET',
-                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                headers: { 'Authorization': `Bearer ${token}` }
               });
             } else {
-              // Viene del MARKETPLACE
               response = await fetch(`${import.meta.env.VITE_API_URL}/chat/open`, {
                 method: 'POST',
                 headers: { 
                   'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${localStorage.getItem('token')}` 
+                  'Authorization': `Bearer ${token}` 
                 },
                 body: JSON.stringify({ vendedor_id, producto_id })
               });
@@ -138,24 +139,18 @@
             const chatData = await response.json();
             currentChatId = chatData._id; 
             
-            // Actualizamos la cabecera
             if (chatData.producto_id) {
               chatTitle.textContent = chatData.producto_id.titulo || "Producto";
               chatSubtitle.textContent = `Precio: $${chatData.producto_id.precio || "0.00"}`;
             }
 
-            // 👇 BUENAS PRÁCTICAS: REINICIAMOS EL CHAT Y EL RASTREADOR DE FECHAS 👇
             chatBox.innerHTML = ""; 
             lastDateString = null; 
 
             if (chatData.messages && chatData.messages.length > 0) {
               chatData.messages.forEach(msg => {
-                // 👇 COMPARA ESTO CON EL TUYO (Buscamos la alineación exacta) 👇
-                // Convertimos el sender_id a Número por si acaso el backend lo manda como string
+                // Ahora myUserId sí tiene tu ID real, así que la alineación será perfecta
                 const isMine = Number(msg.sender_id) === myUserId; 
-                
-                // console.log(`Msg: ${msg.text}, isMine? ${isMine}`); // Descomenta esto para debuggear
-
                 appendMessage(msg.text, isMine, msg.created_at);
               });
               scrollToBottom();
@@ -184,7 +179,7 @@
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
+                'Authorization': `Bearer ${token}`
               },
               body: JSON.stringify({ chat_id: currentChatId, text: text })
             });
@@ -196,7 +191,6 @@
             const emptyMsg = document.getElementById("empty-chat-msg");
             if (emptyMsg) emptyMsg.remove();
 
-            // Dibujamos el nuevo mensaje (este siempre es isMine=true)
             appendMessage(sentMsg.text, true, sentMsg.created_at);
             
             chatInput.value = "";
@@ -215,16 +209,14 @@
         // FUNCIONES AUXILIARES
         function appendMessage(text, isMine, timestamp) {
           const dateObj = new Date(timestamp);
-
-          // A. LÓGICA DEL SEPARADOR DE FECHAS
           const currentDateString = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+          
           if (currentDateString !== lastDateString) {
             const dateHTML = `<div class="date-separator">${currentDateString}</div>`;
             chatBox.insertAdjacentHTML('beforeend', dateHTML);
             lastDateString = currentDateString; 
           }
 
-          // B. LÓGICA DE LA BURBUJA (Telegram Design)
           const timeString = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           const bubbleClass = isMine ? 'message-mine' : 'message-theirs';
           
@@ -241,7 +233,6 @@
           chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        // INICIAR CARGA
         initChat();
       });
     </script>
