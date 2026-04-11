@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Mensajes</title>
+
+    <script type="module" src="/src/js/guard.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+
+    <script type="module" src="/src/js/loader.js"></script>
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main class="tc-main-layout" style="padding-top: 30px; padding-bottom: 100px; display: flex; justify-content: center;">
+      <div style="width: 100%; max-width: 600px;">
+        
+        <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 15px;">
+          <a href="/marketplace/mis-anuncios.html" class="tc-back-link" style="color: var(--accent); text-decoration: none; font-size: 20px;">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <h2 class="section-title" style="margin: 0;">Bandeja de Mensajes</h2>
+        </div>
+
+        <div id="inbox-container" style="display: flex; flex-direction: column; gap: 10px;">
+          <p style="text-align: center; color: var(--text-secondary);">Cargando tus chats... <i class="fa-solid fa-spinner fa-spin"></i></p>
+        </div>
+
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="main-nav"></nav>
+
+    <script type="module">
+      import { toast } from "/src/js/toast.js";
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const container = document.getElementById("inbox-container");
+        const userRaw = localStorage.getItem("user");
+        const myUserId = userRaw ? JSON.parse(userRaw).id : null;
+
+        try {
+          // Llamamos al endpoint de Larzen que trae todos tus chats
+          const response = await fetch(`${import.meta.env.VITE_API_URL}/chat/my-inbox`, {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+          });
+
+          if (!response.ok) throw new Error("Error al cargar la bandeja");
+          const chats = await response.json();
+
+          if (!chats || chats.length === 0) {
+            container.innerHTML = `
+              <div class="tc-card" style="text-align: center; padding: 40px;">
+                <i class="fa-regular fa-comments" style="font-size: 40px; color: var(--border); margin-bottom: 15px;"></i>
+                <p style="color: var(--text-secondary);">Aún no tienes mensajes.</p>
+              </div>`;
+            return;
+          }
+
+          container.innerHTML = chats.map(chat => {
+            // Extraemos info del producto (Larzen usó populate)
+            const producto = chat.producto_id || {};
+            const img = (producto.imagenes && producto.imagenes.length > 0) ? producto.imagenes[0] : "https://via.placeholder.com/50";
+            const titulo = producto.titulo || "Producto eliminado";
+            
+            // Extraemos el último mensaje para la vista previa
+            const lastMsg = (chat.messages && chat.messages.length > 0) ? chat.messages[chat.messages.length - 1] : { text: "Chat iniciado" };
+            const isMe = lastMsg.sender_id == myUserId;
+            const prefix = isMe ? "Tú: " : "";
+
+            // Rol en este chat: ¿Soy el comprador o el vendedor?
+            const miRol = (chat.vendedor_id == myUserId) ? "Vendedor" : "Comprador";
+            const badgeColor = miRol === "Vendedor" ? "#5a4a1a" : "#1a2e1a";
+            const badgeText = miRol === "Vendedor" ? "#e0b840" : "#7ec87e";
+
+            // Al darle clic, pasaremos el ID del chat directamente por la URL
+            return `
+              <a href="/marketplace/chat.html?chat_id=${chat._id}" style="text-decoration: none; color: inherit;">
+                <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; transition: 0.2s; cursor: pointer;">
+                  <img src="${img}" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                  <div style="flex-grow: 1; overflow: hidden;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                      <h4 style="margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${titulo}</h4>
+                      <span style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: ${badgeColor}; color: ${badgeText}; font-weight: bold;">
+                        Como ${miRol}
+                      </span>
+                    </div>
+                    <p style="margin: 0; font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      ${prefix}${lastMsg.text}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            `;
+          }).join("");
+
+        } catch (error) {
+          console.error(error);
+          toast.error("No se pudo cargar la bandeja de entrada.");
+          container.innerHTML = '<p style="text-align: center; color: var(--error);">Ocurrió un error al cargar.</p>';
+        }
+      });
+    </script>
+  </body>
+</html>

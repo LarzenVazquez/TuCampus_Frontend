@@ -27,6 +27,7 @@ export default defineConfig({
         marketplace_mis_anuncios: resolve(__dirname, 'marketplace/mis-anuncios.html'),
         marketplace_vender: resolve(__dirname, 'marketplace/vender.html'),
         marketplace_chat: resolve(__dirname, 'marketplace/chat.html'),
+        marketplace_inbox: resolve(__dirname, 'marketplace/inbox.html'),
 
         // Perfil
         perfil: resolve(__dirname, 'perfil/index.html'),
