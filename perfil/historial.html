@@ -37,45 +37,17 @@
       class="tc-main-layout"
       style="padding-top: 20px; padding-bottom: 100px"
     >
-      <div
-        class="tc-card"
-        style="
-          max-width: 100%;
-          margin-bottom: 24px;
-          display: flex;
-          align-items: center;
-          gap: 20px;
-        "
-      >
-        <div
-          class="user-avatar-circle"
-          style="
-            width: 60px;
-            height: 60px;
-            font-size: 24px;
-            background: var(--accent);
-            color: white;
-          "
-        >
-          AV
+<div class="tc-card" style="max-width: 100%; margin-bottom: 24px; display: flex; align-items: center; gap: 20px;">
+        <div id="user-avatar-circle" class="user-avatar-circle" style="width: 60px; height: 60px; font-size: 24px; background: var(--accent); color: white; display: flex; justify-content: center; align-items: center;">
+          --
         </div>
         <div style="flex-grow: 1">
-          <h2 style="margin: 0; font-size: 22px">Andrea Vasquez</h2>
-          <p style="color: var(--text-secondary); margin: 4px 0">
-            andrea@uteq.edu.mx
-          </p>
-          <span
-            class="status-pill"
-            style="background: rgba(99, 102, 241, 0.1); color: var(--accent)"
-          >
-            Vendedor Verificado
-          </span>
-        </div>
+          <h2 id="user-name-display" style="margin: 0; font-size: 22px">Cargando...</h2>
+          <p id="user-email-display" style="color: var(--text-secondary); margin: 4px 0">...</p>
+          </div>
       </div>
 
-      <h3 class="section-title" style="margin-bottom: 16px">
-        Historial de Pedidos
-      </h3>
+      <h3 class="section-title" style="margin-bottom: 16px">Historial de Pedidos</h3>
 
       <div class="tc-table-container">
         <table>
@@ -87,46 +59,103 @@
               <th>Estado</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>
-                <strong>ORD-402</strong><br />
-                <span style="font-size: 12px; color: var(--text-secondary)"
-                  >Cafetería</span
-                >
-              </td>
-              <td>04 Mar, 10:30 AM</td>
-              <td style="font-weight: bold">$105.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
-            </tr>
-            <tr>
-              <td>
-                <strong>ORD-399</strong><br />
-                <span style="font-size: 12px; color: var(--text-secondary)"
-                  >Marketplace</span
-                >
-              </td>
-              <td>28 Feb, 12:15 PM</td>
-              <td style="font-weight: bold">$350.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
-            </tr>
-            <tr>
-              <td>
-                <strong>ORD-380</strong><br />
-                <span style="font-size: 12px; color: var(--text-secondary)"
-                  >Cafetería</span
-                >
-              </td>
-              <td>24 Feb, 09:00 AM</td>
-              <td style="font-weight: bold">$45.00</td>
-              <td><span class="status-pill status-success">ENTREGADA</span></td>
-            </tr>
-          </tbody>
+          <tbody id="historial-tbody">
+            </tbody>
         </table>
       </div>
     </main>
 
     <nav class="bottom-nav" id="main-nav"></nav>
+
+    <script type="module">
+      import { toast } from "/src/js/toast.js";
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const tbody = document.getElementById("historial-tbody");
+        const token = localStorage.getItem("token");
+        const userRaw = localStorage.getItem("user");
+
+        // 1. PINTAR DATOS DEL USUARIO EN EL HEADER
+        if (userRaw) {
+          try {
+            const user = JSON.parse(userRaw);
+            document.getElementById("user-name-display").textContent = user.nombre || "Usuario";
+            document.getElementById("user-email-display").textContent = user.email || "";
+            
+            // Generamos las iniciales para el circulito (Ej. "Andrea Vasquez" -> "AV")
+            if(user.nombre) {
+              const iniciales = user.nombre.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+              document.getElementById("user-avatar-circle").textContent = iniciales;
+            }
+          } catch (e) {
+            console.error("Error al leer sesión:", e);
+          }
+        }
+
+        // 2. TRAER EL HISTORIAL DE PEDIDOS DEL BACKEND
+        try {
+          // Mostrar mensaje de carga
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">Cargando historial... <i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
+          
+          const response = await fetch(`${import.meta.env.VITE_API_URL}/orders/me`, {
+            method: 'GET',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+
+          if (!response.ok) throw new Error("No se pudieron cargar los pedidos");
+          const orders = await response.json();
+
+          // Si no hay pedidos
+          if (!orders || orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; opacity: 0.6; padding: 20px;">Aún no tienes pedidos registrados.</td></tr>';
+            return;
+          }
+
+          // Diccionario de colores según el status (basado en orderModel.js)
+          const statusColors = {
+            "PAGADO": { bg: "rgba(59, 130, 246, 0.1)", text: "#3b82f6", border: "#3b82f6" },    // Azul
+            "LISTO": { bg: "rgba(234, 179, 8, 0.1)", text: "#eab308", border: "#eab308" },      // Amarillo
+            "ENTREGADO": { bg: "rgba(34, 197, 94, 0.1)", text: "#22c55e", border: "#22c55e" },  // Verde
+            "CANCELADO": { bg: "rgba(239, 68, 68, 0.1)", text: "#ef4444", border: "#ef4444" }   // Rojo
+          };
+
+          // Dibujamos cada fila de la tabla
+          tbody.innerHTML = orders.map(order => {
+            // Formatear la fecha (Ej. "04 Mar, 10:30 AM")
+            const dateObj = new Date(order.fecha);
+            const fechaStr = dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+            const horaStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            // Extraer el color y el ID visual (los últimos 5 caracteres del _id de Mongo)
+            const color = statusColors[order.status] || { bg: "#333", text: "#fff", border: "#fff" };
+            const orderIdVisual = order._id.slice(-5).toUpperCase();
+            
+            return `
+              <tr>
+                <td>
+                  <strong>ORD-${orderIdVisual}</strong><br />
+                  <span style="font-size: 12px; color: var(--text-secondary)">
+                    ${order.items.length} artículo(s)
+                  </span>
+                </td>
+                <td>${fechaStr}, ${horaStr}</td>
+                <td style="font-weight: bold; color: var(--accent);">$${order.total.toFixed(2)}</td>
+                <td>
+                  <span class="status-pill" style="background: ${color.bg}; color: ${color.text}; border: 1px solid ${color.border}; font-weight: bold; font-size: 10px;">
+                    ${order.status}
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+        } catch (error) {
+          console.error(error);
+          toast.error("Error al cargar el historial.");
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--error); padding: 20px;">Ocurrió un error al cargar.</td></tr>';
+        }
+      });
+    </script>
 
   </body>
 </html>
