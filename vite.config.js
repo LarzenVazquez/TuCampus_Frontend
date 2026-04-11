@@ -22,6 +22,9 @@ export default defineConfig({
         auth_register: resolve(__dirname, 'auth/register.html'),
         auth_reset: resolve(__dirname, 'auth/reset-password.html'),
 
+        //IA/Neurona
+        ia_neurona: resolve(__dirname, 'ia/neurona.html'), 
+
         // Marketplace
         marketplace: resolve(__dirname, 'marketplace/index.html'),
         marketplace_mis_anuncios: resolve(__dirname, 'marketplace/mis-anuncios.html'),

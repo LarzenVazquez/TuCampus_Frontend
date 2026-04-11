@@ -38,11 +38,110 @@
         padding-bottom: 120px;
       "
     >
-      <section class="hero-card" style="margin-top: 20px">
+      <section class="hero-card" style="margin-top: 20px; position: relative; overflow: hidden;">
         <div class="hero-info">
           <h1>¡Hola, <span id="user-name-home">Estudiante</span>! 👋</h1>
           <p>Tu universidad en la palma de tu mano.</p>
         </div>
+
+        <div class="flip-mascot">
+          <div class="mascot-body">
+            <div class="mascot-eyes">
+              <div class="eye left"></div>
+              <div class="eye right"></div>
+            </div>
+            <div class="mascot-blush"></div>
+          </div>
+          <div class="mascot-shadow"></div>
+        </div>
+
+        <style>
+          /* Animación y posicionamiento de la mascota */
+          .flip-mascot {
+            position: absolute;
+            right: 5%; 
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none; /* Evita que la mascota bloquee clics */
+          }
+
+          /* El vasito de Matcha */
+          .mascot-body {
+            width: 55px;
+            height: 65px;
+            background: #a7f3d0; 
+            border-radius: 12px 12px 25px 25px; 
+            position: relative;
+            animation: float 3s ease-in-out infinite; 
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.1), 0 10px 15px rgba(0,0,0,0.1);
+          }
+
+          /* Los ojitos */
+          .mascot-eyes {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+          }
+
+          .eye {
+            width: 7px;
+            height: 7px;
+            background: #1f2937;
+            border-radius: 50%;
+            animation: blink 4s infinite; 
+          }
+
+          /* Las chapitas (sonrojo) */
+          .mascot-blush {
+            position: absolute;
+            top: 32px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+          }
+
+          .mascot-blush::before, .mascot-blush::after {
+            content: '';
+            width: 10px;
+            height: 4px;
+            background: rgba(244, 114, 182, 0.5); 
+            border-radius: 50%;
+          }
+
+          /* Sombra en el suelo para dar efecto 3D */
+          .mascot-shadow {
+            width: 35px;
+            height: 6px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 50%;
+            margin-top: 15px;
+            animation: shadow 3s ease-in-out infinite;
+          }
+
+          /* --- LOS KEYFRAMES (La magia del movimiento) --- */
+          @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+          }
+          
+          @keyframes shadow {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(0.7); opacity: 0.2; }
+          }
+          
+          @keyframes blink {
+            0%, 92%, 98%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); } 
+          }
+        </style>
       </section>
 
       <div class="search-container" style="margin: 25px 0">
