@@ -20,127 +20,7 @@
       initTheme();
     </script>
     
-    <style>
-        
-      :root {
-        --msg-in-bg: #212d3b; /* Received message background */
-        --msg-out-bg: #2b5278; /* Sent message background */
-        --msg-text: #f5f6f7;
-        --msg-meta: #7f91a4; /* Time and checkmarks */
-      }
-
-      /* Chat container that groups date pills and message blocks */
-      .chat-container {
-        display: flex;
-        flex-direction: column;
-        height: 70vh;
-        overflow-y: auto;
-        padding: 20px 10px;
-        gap: 8px; /* Tight vertical gap between messages */
-        background: #17212b; /* Slightly darker main background */
-        border-radius: 16px;
-        border: 1px solid var(--border);
-      }
-
-      /* Date pill separator */
-      .date-separator {
-        align-self: center;
-        background: rgba(127, 145, 164, 0.15); /* Translucent gray */
-        color: #7f91a4;
-        padding: 5px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        margin: 10px 0;
-      }
-
-      /* Base message bubble styles */
-      .message-bubble {
-        max-width: 80%; /* Slightly wider */
-        padding: 8px 12px; /* Uniform padding */
-        position: relative;
-        word-wrap: break-word;
-        font-size: 14.5px;
-        line-height: 1.5;
-        border-radius: 12px; /* Softer, uniform corners */
-      }
-
-      /* "Mine" (Out) Messages: Bottom Right Tail */
-      .message-mine {
-        align-self: flex-end;
-        background: var(--msg-out-bg);
-        color: var(--msg-text);
-        border-bottom-right-radius: 4px; /* Distinctive curve */
-      }
-
-      /* "Theirs" (In) Messages: Bottom Left Tail */
-      .message-theirs {
-        align-self: flex-start;
-        background: var(--msg-in-bg);
-        color: var(--msg-text);
-        border-bottom-left-radius: 4px; /* Distinctive curve */
-        border: 1px solid rgba(127, 145, 164, 0.2);
-      }
-
-      /* Metadata container (Time) inside the bubble */
-      .message-meta {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 4px;
-        font-size: 11px;
-        color: var(--msg-meta);
-        margin-top: 2px;
-        margin-right: -4px; /* Move slightly into the padding */
-      }
-
-      /* Input Area Styling */
-      #chat-form {
-        display: flex;
-        gap: 8px;
-        margin-top: 15px;
-        padding: 5px;
-        background: var(--bg-secondary);
-        border-radius: 28px;
-        border: 1px solid var(--border);
-        align-items: center;
-      }
-
-      #chat-input {
-        flex-grow: 1;
-        padding: 12px 18px;
-        border-radius: 24px;
-        border: none; /* Clean input field */
-        background: transparent; /* Match the form container */
-        color: var(--text-primary);
-        font-family: 'Inter', sans-serif;
-        font-size: 14px;
-        outline: none;
-      }
-
-      /* Send Button: Minimalist paper plane */
-      #btn-send {
-        background: transparent; /* Minimalist design */
-        color: var(--accent);
-        border: none;
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: 0.2s;
-        font-size: 18px;
-      }
-      #btn-send:hover {
-        background: rgba(99, 102, 241, 0.1);
-      }
-
-      /* Scrollbar: Invisible */
-      .chat-container::-webkit-scrollbar { width: 6px; }
-      .chat-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-    </style>
+    <link rel="stylesheet" href="/src/css/chat.css" />
 
   </head>
 
@@ -190,19 +70,30 @@
         const btnSend = document.getElementById("btn-send");
         const chatTitle = document.getElementById("chat-title");
         const chatSubtitle = document.getElementById("chat-subtitle");
-        let lastDateString = null;
-        // 1. OBTENER DATOS DE LA SESIÓN Y LA URL
-        const userRaw = localStorage.getItem("user");
-        const myUserId = userRaw ? JSON.parse(userRaw).id : null;
 
+        // 👇 1. OBTENER MI SESIÓN (Asegurándonos de que sea un número) 👇
+        const userRaw = localStorage.getItem("user");
+        let myUserId = null;
+        
+        if (userRaw) {
+          try {
+            // Aseguramos la conversión a Número para que la comparación sea exacta
+            myUserId = Number(JSON.parse(userRaw).id); 
+          } catch (e) {
+            console.error("Error leyendo sesión:", e);
+          }
+        }
+
+        // 2. OBTENER DATOS DE LA URL
         const urlParams = new URLSearchParams(window.location.search);
         const vendedor_id = urlParams.get("vendedor_id");
         const producto_id = urlParams.get("producto_id");
-        const chat_id_param = urlParams.get("chat_id"); // <-- Ahora también buscamos el chat_id
+        const chat_id_param = urlParams.get("chat_id"); 
 
         let currentChatId = chat_id_param || null;
+        let lastDateString = null; // Rastrear fechas
 
-        // Validamos que por lo menos venga un chat_id, o la pareja vendedor/producto
+        // Validamos parámetros
         if (!chat_id_param && (!vendedor_id || !producto_id)) {
           toast.error("Faltan datos del chat.");
           chatBox.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Enlace de chat no válido.</p>';
@@ -210,19 +101,25 @@
           return;
         }
 
-        // 2. INICIALIZAR EL CHAT (Inteligente: GET o POST dependiendo de la URL)
+        if (!myUserId) {
+          toast.error("Sesión no iniciada.");
+          chatInput.disabled = true;
+          return;
+        }
+
+        // 3. INICIALIZAR EL CHAT (Inteligente: GET o POST)
         async function initChat() {
           try {
             let response;
             
             if (chat_id_param) {
-              // Si venimos del INBOX (tenemos chat_id)
+              // Viene del INBOX
               response = await fetch(`${import.meta.env.VITE_API_URL}/chat/${chat_id_param}`, {
                 method: 'GET',
                 headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
               });
             } else {
-              // Si venimos del MARKETPLACE (tenemos vendedor y producto)
+              // Viene del MARKETPLACE
               response = await fetch(`${import.meta.env.VITE_API_URL}/chat/open`, {
                 method: 'POST',
                 headers: { 
@@ -239,19 +136,27 @@
             }
             
             const chatData = await response.json();
-            currentChatId = chatData._id; // Guardamos el ID final
+            currentChatId = chatData._id; 
             
             // Actualizamos la cabecera
             if (chatData.producto_id) {
               chatTitle.textContent = chatData.producto_id.titulo || "Producto";
               chatSubtitle.textContent = `Precio: $${chatData.producto_id.precio || "0.00"}`;
             }
+
+            // 👇 BUENAS PRÁCTICAS: REINICIAMOS EL CHAT Y EL RASTREADOR DE FECHAS 👇
             chatBox.innerHTML = ""; 
-            lastDateString = null;
-    
+            lastDateString = null; 
+
             if (chatData.messages && chatData.messages.length > 0) {
               chatData.messages.forEach(msg => {
-                appendMessage(msg.text, msg.sender_id == myUserId, msg.created_at);
+                // 👇 COMPARA ESTO CON EL TUYO (Buscamos la alineación exacta) 👇
+                // Convertimos el sender_id a Número por si acaso el backend lo manda como string
+                const isMine = Number(msg.sender_id) === myUserId; 
+                
+                // console.log(`Msg: ${msg.text}, isMine? ${isMine}`); // Descomenta esto para debuggear
+
+                appendMessage(msg.text, isMine, msg.created_at);
               });
               scrollToBottom();
             } else {
@@ -265,7 +170,7 @@
           }
         }
 
-        // 3. ENVIAR NUEVO MENSAJE
+        // 4. ENVIAR NUEVO MENSAJE
         chatForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const text = chatInput.value.trim();
@@ -291,7 +196,8 @@
             const emptyMsg = document.getElementById("empty-chat-msg");
             if (emptyMsg) emptyMsg.remove();
 
-            appendMessage(sentMsg.text, sentMsg.sender_id == myUserId, sentMsg.created_at);
+            // Dibujamos el nuevo mensaje (este siempre es isMine=true)
+            appendMessage(sentMsg.text, true, sentMsg.created_at);
             
             chatInput.value = "";
             scrollToBottom();
@@ -307,28 +213,21 @@
         });
 
         // FUNCIONES AUXILIARES
-// FUNCIONES AUXILIARES
         function appendMessage(text, isMine, timestamp) {
           const dateObj = new Date(timestamp);
 
-          // 1. LÓGICA DEL SEPARADOR DE FECHAS
-          // Convertimos la fecha a un texto bonito (Ej. "10 de abril")
+          // A. LÓGICA DEL SEPARADOR DE FECHAS
           const currentDateString = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-
-          // Si este mensaje es de un día diferente al anterior, dibujamos la píldora
           if (currentDateString !== lastDateString) {
             const dateHTML = `<div class="date-separator">${currentDateString}</div>`;
             chatBox.insertAdjacentHTML('beforeend', dateHTML);
-            
-            // Actualizamos el rastreador para los siguientes mensajes
             lastDateString = currentDateString; 
           }
 
-          // 2. LÓGICA DE LA BURBUJA NORMAL
+          // B. LÓGICA DE LA BURBUJA (Telegram Design)
           const timeString = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           const bubbleClass = isMine ? 'message-mine' : 'message-theirs';
           
-          // Fíjate que ahora la hora usa el div "message-meta" que metimos en el CSS
           const msgHTML = `
             <div class="message-bubble ${bubbleClass}">
               ${text}
@@ -342,6 +241,7 @@
           chatBox.scrollTop = chatBox.scrollHeight;
         }
 
+        // INICIAR CARGA
         initChat();
       });
     </script>
