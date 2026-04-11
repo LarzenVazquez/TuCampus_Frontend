@@ -70,7 +70,7 @@
         const btnSend = document.getElementById("btn-send");
         const chatTitle = document.getElementById("chat-title");
         const chatSubtitle = document.getElementById("chat-subtitle");
-
+        let lastDateString = null;
         // 1. OBTENER DATOS DE LA SESIÓN Y LA URL
         const userRaw = localStorage.getItem("user");
         const myUserId = userRaw ? JSON.parse(userRaw).id : null;
@@ -126,9 +126,9 @@
               chatTitle.textContent = chatData.producto_id.titulo || "Producto";
               chatSubtitle.textContent = `Precio: $${chatData.producto_id.precio || "0.00"}`;
             }
-
-            // Renderizar mensajes
             chatBox.innerHTML = ""; 
+            lastDateString = null;
+    
             if (chatData.messages && chatData.messages.length > 0) {
               chatData.messages.forEach(msg => {
                 appendMessage(msg.text, msg.sender_id == myUserId, msg.created_at);
@@ -187,14 +187,32 @@
         });
 
         // FUNCIONES AUXILIARES
+// FUNCIONES AUXILIARES
         function appendMessage(text, isMine, timestamp) {
-          const timeString = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const dateObj = new Date(timestamp);
+
+          // 1. LÓGICA DEL SEPARADOR DE FECHAS
+          // Convertimos la fecha a un texto bonito (Ej. "10 de abril")
+          const currentDateString = dateObj.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+
+          // Si este mensaje es de un día diferente al anterior, dibujamos la píldora
+          if (currentDateString !== lastDateString) {
+            const dateHTML = `<div class="date-separator">${currentDateString}</div>`;
+            chatBox.insertAdjacentHTML('beforeend', dateHTML);
+            
+            // Actualizamos el rastreador para los siguientes mensajes
+            lastDateString = currentDateString; 
+          }
+
+          // 2. LÓGICA DE LA BURBUJA NORMAL
+          const timeString = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           const bubbleClass = isMine ? 'message-mine' : 'message-theirs';
           
+          // Fíjate que ahora la hora usa el div "message-meta" que metimos en el CSS
           const msgHTML = `
             <div class="message-bubble ${bubbleClass}">
               ${text}
-              <span class="message-time">${timeString}</span>
+              <div class="message-meta">${timeString}</div>
             </div>
           `;
           chatBox.insertAdjacentHTML('beforeend', msgHTML);

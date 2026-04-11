@@ -1,43 +1,119 @@
 
+      :root {
+        --msg-in-bg: #212d3b; /* Received message background */
+        --msg-out-bg: #2b5278; /* Sent message background */
+        --msg-text: #f5f6f7;
+        --msg-meta: #7f91a4; /* Time and checkmarks */
+      }
+
+      /* Chat container that groups date pills and message blocks */
       .chat-container {
         display: flex;
         flex-direction: column;
-        height: 65vh;
+        height: 70vh;
         overflow-y: auto;
-        padding: 15px;
-        gap: 12px;
-        background: var(--bg-primary);
-        border-radius: 12px;
+        padding: 20px 10px;
+        gap: 8px; /* Tight vertical gap between messages */
+        background: #17212b; /* Slightly darker main background */
+        border-radius: 16px;
         border: 1px solid var(--border);
       }
-      .message-bubble {
-        max-width: 75%;
-        padding: 12px 16px;
-        border-radius: 16px;
-        font-size: 14px;
-        line-height: 1.4;
-        word-wrap: break-word;
+
+      /* Date pill separator */
+      .date-separator {
+        align-self: center;
+        background: rgba(127, 145, 164, 0.15); /* Translucent gray */
+        color: #7f91a4;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 10px 0;
       }
+
+      /* Base message bubble styles */
+      .message-bubble {
+        max-width: 80%; /* Slightly wider */
+        padding: 8px 12px; /* Uniform padding */
+        position: relative;
+        word-wrap: break-word;
+        font-size: 14.5px;
+        line-height: 1.5;
+        border-radius: 12px; /* Softer, uniform corners */
+      }
+
+      /* "Mine" (Out) Messages: Bottom Right Tail */
       .message-mine {
         align-self: flex-end;
-        background: var(--accent);
-        color: white;
-        border-bottom-right-radius: 4px;
+        background: var(--msg-out-bg);
+        color: var(--msg-text);
+        border-bottom-right-radius: 4px; /* Distinctive curve */
       }
+
+      /* "Theirs" (In) Messages: Bottom Left Tail */
       .message-theirs {
         align-self: flex-start;
+        background: var(--msg-in-bg);
+        color: var(--msg-text);
+        border-bottom-left-radius: 4px; /* Distinctive curve */
+        border: 1px solid rgba(127, 145, 164, 0.2);
+      }
+
+      /* Metadata container (Time) inside the bubble */
+      .message-meta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px;
+        font-size: 11px;
+        color: var(--msg-meta);
+        margin-top: 2px;
+        margin-right: -4px; /* Move slightly into the padding */
+      }
+
+      /* Input Area Styling */
+      #chat-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 15px;
+        padding: 5px;
         background: var(--bg-secondary);
-        color: var(--text-primary);
-        border-bottom-left-radius: 4px;
+        border-radius: 28px;
         border: 1px solid var(--border);
+        align-items: center;
       }
-      .message-time {
-        font-size: 10px;
-        opacity: 0.7;
-        margin-top: 4px;
-        text-align: right;
-        display: block;
+
+      #chat-input {
+        flex-grow: 1;
+        padding: 12px 18px;
+        border-radius: 24px;
+        border: none; /* Clean input field */
+        background: transparent; /* Match the form container */
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        outline: none;
       }
-      /* Scrollbar invisible para que se vea limpio */
+
+      /* Send Button: Minimalist paper plane */
+      #btn-send {
+        background: transparent; /* Minimalist design */
+        color: var(--accent);
+        border: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 18px;
+      }
+      #btn-send:hover {
+        background: rgba(99, 102, 241, 0.1);
+      }
+
+      /* Scrollbar: Invisible */
       .chat-container::-webkit-scrollbar { width: 6px; }
       .chat-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
