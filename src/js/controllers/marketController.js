@@ -187,10 +187,10 @@ export const marketController = {
           <p style="font-size: 12px; color: var(--text-secondary)">Vendedor: ${prod.nombreVendedor || "Usuario"}</p>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
             <span style="font-weight: 900; color: var(--accent)">$${prod.precio.toFixed(2)}</span>
-            <button class="tc-btn-main" style="width: auto; padding: 8px 12px"
-              onclick="window.open('https://wa.me/${prod.telefonoVendedor || ""}?text=Hola, me interesa: ${encodeURIComponent(prod.titulo)}', '_blank')">
-              <i class="fa-brands fa-whatsapp"></i>
-            </button>
+            <a href="/marketplace/chat.html?vendedor_id=${prod.vendedorId}&producto_id=${prod._id}" 
+               style="background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;">
+              <i class="fa-solid fa-comment-dots"></i>
+            </a>
           </div>
         </div>
       </article>
