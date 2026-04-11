@@ -126,9 +126,8 @@
             // Animación de carga mientras la IA piensa
             container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 30px;">La Neurona está analizando la red... <br><br><i class="fa-solid fa-brain fa-bounce" style="font-size: 30px; color: var(--accent);"></i></p>';
 
-            // OJO: Asumiendo que el server de IA de Larzen corre en el puerto 3000 de forma local
             // Si en Vercel/Railway tienen otra URL, reemplaza esta variable
-            const iaUrl = "http://localhost:3000/api/ia/quick-buy"; 
+            const iaUrl = `${import.meta.env.VITE_API_URL}/ia/quick-buy`;
             
             const response = await fetch(iaUrl);
             if (!response.ok) throw new Error("Error al conectar con la Neurona");
