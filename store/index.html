@@ -40,11 +40,12 @@
     >
       <section class="hero-card" style="margin-top: 20px; position: relative; overflow: hidden;">
         <div class="hero-info">
-          <h1>¡Hola, <span id="user-name-home">Estudiante</span>! 👋</h1>
+          <h1>¡Hola, <span id="user-name-home">Estudiante</span>!</h1>
           <p>Tu universidad en la palma de tu mano.</p>
         </div>
 
-        <div class="flip-mascot">
+       <a href="/ia/neurona.html" class="flip-mascot">
+          <div class="mascot-tooltip">¡Pregúntale a la Neurona! 🧠</div>
           <div class="mascot-body">
             <div class="mascot-eyes">
               <div class="eye left"></div>
@@ -53,10 +54,10 @@
             <div class="mascot-blush"></div>
           </div>
           <div class="mascot-shadow"></div>
-        </div>
+        </a>
 
         <style>
-          /* Animación y posicionamiento de la mascota */
+          /* Animación y posicionamiento de la mascota interactiva */
           .flip-mascot {
             position: absolute;
             right: 5%; 
@@ -66,7 +67,39 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            pointer-events: none; /* Evita que la mascota bloquee clics */
+            text-decoration: none; /* Quitamos subrayado del enlace */
+            cursor: pointer; /* Manita de clic */
+            transition: 0.3s;
+          }
+
+          /* Efecto al pasar el mouse (crece un poquito) */
+          .flip-mascot:hover {
+            transform: translateY(-50%) scale(1.1);
+          }
+
+          /* El globito de texto oculto */
+          .mascot-tooltip {
+            position: absolute;
+            top: -35px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+          }
+
+          /* Muestra el globito al hacer hover */
+          .flip-mascot:hover .mascot-tooltip {
+            opacity: 1;
+            transform: translateY(0);
           }
 
           /* El vasito de Matcha */
@@ -126,7 +159,7 @@
             animation: shadow 3s ease-in-out infinite;
           }
 
-          /* --- LOS KEYFRAMES (La magia del movimiento) --- */
+          /* --- LOS KEYFRAMES --- */
           @keyframes float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-12px); }
