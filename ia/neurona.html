@@ -113,14 +113,68 @@
 
     <nav class="bottom-nav" id="main-nav"></nav>
 
-    <script type="module">
+<script type="module">
       import { toast } from "/src/js/toast.js";
 
       document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById("recomendaciones-container");
         const form = document.getElementById("neurona-form");
         const input = document.getElementById("neurona-input");
 
-        // Simulamos una respuesta de la IA cuando el usuario le pregunte algo
+        async function loadRecommendations() {
+          try {
+            // Animación de carga mientras la IA piensa
+            container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 30px;">La Neurona está analizando la red... <br><br><i class="fa-solid fa-brain fa-bounce" style="font-size: 30px; color: var(--accent);"></i></p>';
+
+            // OJO: Asumiendo que el server de IA de Larzen corre en el puerto 3000 de forma local
+            // Si en Vercel/Railway tienen otra URL, reemplaza esta variable
+            const iaUrl = "http://localhost:3000/api/ia/quick-buy"; 
+            
+            const response = await fetch(iaUrl);
+            if (!response.ok) throw new Error("Error al conectar con la Neurona");
+            
+            const data = await response.json();
+
+            // Si la IA dice que no hay nada viable
+            if (data.message || !data.sugerencias || data.sugerencias.length === 0) {
+               container.innerHTML = `<p style="text-align: center; opacity: 0.6; padding: 20px;">${data.message || "No hay recomendaciones en este momento."}</p>`;
+               return;
+            }
+
+            // Pintar las tarjetas con los datos reales
+            container.innerHTML = data.sugerencias.map(item => {
+              
+              // Lógica de colores: Verde si es > 90%, Morado por defecto, Naranja si baja de 70%
+              const matchValue = parseInt(item.match);
+              let badgeStyle = "background: linear-gradient(45deg, #8b5cf6, #d946ef);"; 
+              if (matchValue > 90) badgeStyle = "background: #10b981; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);"; 
+              else if (matchValue < 70) badgeStyle = "background: #f59e0b;";
+
+              const imagenSegura = item.imagenUrl || 'https://via.placeholder.com/70';
+
+              return `
+                <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; position: relative; border: 1px solid rgba(139, 92, 246, 0.2);">
+                  <div class="match-badge" style="${badgeStyle}">${item.match} Match</div>
+                  <img src="${imagenSegura}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
+                  <div style="flex-grow: 1;">
+                    <h4 style="margin: 0; font-size: 16px;">${item.producto}</h4>
+                    <p style="margin: 5px 0; font-size: 12px; color: var(--text-secondary);">${item.categoria}</p>
+                    <p style="margin: 0; font-size: 15px; font-weight: 900; color: var(--accent);">$${Number(item.precio).toFixed(2)}</p>
+                  </div>
+                  <button class="tc-btn-main" onclick="alert('En la Fase 3 conectaremos esto al carrito. ID: ${item.id}')" style="width: 40px; height: 40px; padding: 0; border-radius: 10px;">
+                    <i class="fa-solid fa-cart-plus"></i>
+                  </button>
+                </div>
+              `;
+            }).join("");
+
+          } catch (error) {
+            console.error("Error Neurona:", error);
+            container.innerHTML = '<p style="text-align: center; color: var(--error); padding: 20px;">La Neurona está desconectada. Revisa que el servidor puerto 3000 esté corriendo.</p>';
+          }
+        }
+
+        // Lógica del buscador de antojos
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (!input.value.trim()) return;
@@ -131,16 +185,20 @@
           btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
           input.disabled = true;
 
-          // Simulamos que la Neurona está "pensando" por 1.5 segundos
+          // Simulamos la respuesta mientras Larzen desarrolla el endpoint de texto libre
           setTimeout(() => {
-            toast.success("¡La Neurona está analizando tu petición!");
+            toast.success("¡La Neurona ha re-calculado el ranking según tu antojo!");
             input.value = "";
             input.disabled = false;
             btn.innerHTML = oldIcon;
             
-            // Aquí en Fase 2 inyectaremos la respuesta real del backend
+            // Volvemos a consultar la API
+            loadRecommendations(); 
           }, 1500);
         });
+
+        // 🚀 ¡Disparar la consulta al abrir la página!
+        loadRecommendations();
       });
     </script>
   </body>
