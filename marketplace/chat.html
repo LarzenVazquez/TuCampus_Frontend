@@ -59,7 +59,7 @@
 
     <nav class="bottom-nav" id="main-nav"></nav>
 
-   <script type="module">
+<script type="module">
       import { apiService } from "/src/services/apiservices.js";
       import { toast } from "/src/js/toast.js";
 
@@ -78,44 +78,56 @@
         const urlParams = new URLSearchParams(window.location.search);
         const vendedor_id = urlParams.get("vendedor_id");
         const producto_id = urlParams.get("producto_id");
+        const chat_id_param = urlParams.get("chat_id"); // <-- Ahora también buscamos el chat_id
 
-        let currentChatId = null; // Aquí guardaremos el ID del chat una vez que el backend lo devuelva
+        let currentChatId = chat_id_param || null;
 
-        if (!vendedor_id || !producto_id) {
-          toast.error("Faltan datos del producto o vendedor.");
+        // Validamos que por lo menos venga un chat_id, o la pareja vendedor/producto
+        if (!chat_id_param && (!vendedor_id || !producto_id)) {
+          toast.error("Faltan datos del chat.");
           chatBox.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Enlace de chat no válido.</p>';
           chatInput.disabled = true;
           return;
         }
 
-        // 2. INICIALIZAR EL CHAT (Endpoint POST /open)
+        // 2. INICIALIZAR EL CHAT (Inteligente: GET o POST dependiendo de la URL)
         async function initChat() {
           try {
-            // NOTA: Ajusta '/chat/open' si Larzen le puso otro prefijo en su server.js (ej. '/api/chats/open')
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/chat/open`, {
-              method: 'POST',
-              headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('token')}` 
-              },
-              body: JSON.stringify({ vendedor_id, producto_id })
-            });
+            let response;
+            
+            if (chat_id_param) {
+              // Si venimos del INBOX (tenemos chat_id)
+              response = await fetch(`${import.meta.env.VITE_API_URL}/chat/${chat_id_param}`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+              });
+            } else {
+              // Si venimos del MARKETPLACE (tenemos vendedor y producto)
+              response = await fetch(`${import.meta.env.VITE_API_URL}/chat/open`, {
+                method: 'POST',
+                headers: { 
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${localStorage.getItem('token')}` 
+                },
+                body: JSON.stringify({ vendedor_id, producto_id })
+              });
+            }
 
             if (!response.ok) {
               const err = await response.json();
-              throw new Error(err.message || "Error al abrir chat");
+              throw new Error(err.message || "Error al cargar el chat");
             }
             
             const chatData = await response.json();
-            currentChatId = chatData._id; // Guardamos el ID real de Mongo para poder enviar mensajes
+            currentChatId = chatData._id; // Guardamos el ID final
             
-            // Actualizamos la cabecera usando el populate de Larzen
+            // Actualizamos la cabecera
             if (chatData.producto_id) {
               chatTitle.textContent = chatData.producto_id.titulo || "Producto";
               chatSubtitle.textContent = `Precio: $${chatData.producto_id.precio || "0.00"}`;
             }
 
-            // Renderizar mensajes existentes
+            // Renderizar mensajes
             chatBox.innerHTML = ""; 
             if (chatData.messages && chatData.messages.length > 0) {
               chatData.messages.forEach(msg => {
@@ -129,10 +141,11 @@
           } catch (error) {
             console.error(error);
             toast.error(error.message);
+            chatInput.disabled = true;
           }
         }
 
-        // 3. ENVIAR NUEVO MENSAJE (Endpoint POST /send)
+        // 3. ENVIAR NUEVO MENSAJE
         chatForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const text = chatInput.value.trim();
@@ -155,11 +168,9 @@
 
             const sentMsg = await response.json();
 
-            // Quitamos el texto de "No hay mensajes" si es el primer mensaje
             const emptyMsg = document.getElementById("empty-chat-msg");
             if (emptyMsg) emptyMsg.remove();
 
-            // Dibujamos la burbuja usando los datos exactos que devolvió el backend
             appendMessage(sentMsg.text, sentMsg.sender_id == myUserId, sentMsg.created_at);
             
             chatInput.value = "";
@@ -193,7 +204,6 @@
           chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        // Disparamos la carga inicial
         initChat();
       });
     </script>
