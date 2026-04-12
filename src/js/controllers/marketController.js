@@ -1,4 +1,4 @@
-import { apiService } from "../../services/apiservices.js";
+import { apiService } from "../../services/apiServices.js"; // Corregida la 'S' mayúscula
 import { toast } from "../toast.js";
 
 export const marketController = {
@@ -14,6 +14,14 @@ export const marketController = {
     try {
       grid.innerHTML =
         '<p style="grid-column: 1/-1; text-align: center;">Buscando tesoros...</p>';
+
+      // Validamos que el servicio exista antes de llamar
+      if (!apiService.market || !apiService.market.getAll) {
+        throw new Error(
+          "El servicio de Market no está definido en apiServices.js",
+        );
+      }
+
       const productos = await apiService.market.getAll();
 
       if (!productos || productos.length === 0) {
@@ -127,18 +135,18 @@ export const marketController = {
             <div style="flex-grow: 1;">
                 <h4 style="margin: 0;">${item.titulo}</h4>
                 <p style="margin: 5px 0; font-size: 13px; color: var(--text-secondary);">
-                    Vendedor: <b>${item.nombreVendedor}</b> | $${item.precio.toFixed(2)}
+                    Vendedor: <b>${item.nombreVendedor}</b> | $${Number(item.precio).toFixed(2)}
                 </p>
                 <p style="font-size: 12px; margin: 0; opacity: 0.8;">${item.descripcion}</p>
             </div>
 
             <div style="display: flex; gap: 8px;">
                 <button onclick="approveItem('${item._id}')" class="tc-btn-main" 
-                        style="background: #22c55e; width: 40px; height: 40px; padding: 0;">
+                        style="background: #22c55e; width: 40px; height: 40px; padding: 0; border: none; color: white; cursor: pointer;">
                     <i class="fa-solid fa-check"></i>
                 </button>
                 <button onclick="rejectItem('${item._id}')" class="tc-btn-main" 
-                        style="background: #ef4444; width: 40px; height: 40px; padding: 0;">
+                        style="background: #ef4444; width: 40px; height: 40px; padding: 0; border: none; color: white; cursor: pointer;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -153,10 +161,8 @@ export const marketController = {
 
   async handleStatus(id, status, motivo = "") {
     try {
-      await apiService.market.updateStatus(id, {
-        estatus: status,
-        motivoRechazo: motivo,
-      });
+      // Usamos moderate o updateStatus según como lo tengas en apiServices
+      await apiService.market.moderate(id, status, motivo);
       toast.success(
         status === "activo" ? "Anuncio aprobado" : "Anuncio rechazado",
       );
@@ -186,9 +192,9 @@ export const marketController = {
           <h4 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${prod.titulo}</h4>
           <p style="font-size: 12px; color: var(--text-secondary)">Vendedor: ${prod.nombreVendedor || "Usuario"}</p>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-            <span style="font-weight: 900; color: var(--accent)">$${prod.precio.toFixed(2)}</span>
+            <span style="font-weight: 900; color: var(--accent)">$${Number(prod.precio).toFixed(2)}</span>
             <a href="/marketplace/chat.html?vendedor_id=${prod.vendedorId}&producto_id=${prod._id}" 
-               style="background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;">
+               style="background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none;">
               <i class="fa-solid fa-comment-dots"></i>
             </a>
           </div>
@@ -228,7 +234,7 @@ export const marketController = {
                 ${item.estatus}
               </span>
             </div>
-            <p style="margin: 5px 0; color: #22c55e; font-weight: 800">$${item.precio.toFixed(2)}</p>
+            <p style="margin: 5px 0; color: #22c55e; font-weight: 800">$${Number(item.precio).toFixed(2)}</p>
             ${item.motivoRechazo ? `<p style="font-size: 11px; color: #e07070; margin: 0;">Nota: ${item.motivoRechazo}</p>` : ""}
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px">
@@ -241,3 +247,22 @@ export const marketController = {
       .join("");
   },
 };
+
+// --- IMPORTANTE: EXPOSICIÓN GLOBAL ---
+window.marketController = marketController;
+window.deleteAnuncio = (id) => marketController.deleteAnuncio(id);
+window.approveItem = (id) => marketController.handleStatus(id, "activo");
+window.rejectItem = (id) => {
+  const motivo = prompt("Motivo del rechazo (opcional):") || "";
+  marketController.handleStatus(id, "rechazado", motivo);
+};
+
+// Inicialización automática si grid existe
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("market-grid"))
+    marketController.initMarketplace();
+  if (document.getElementById("mis-anuncios-container"))
+    marketController.loadMyAnuncios("mis-anuncios-container");
+  if (document.getElementById("admin-market-container"))
+    marketController.loadPendingItems();
+});

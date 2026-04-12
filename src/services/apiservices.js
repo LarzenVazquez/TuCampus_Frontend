@@ -183,38 +183,72 @@ export const apiService = {
       return data;
     },
   },
+  ia: {
+    getQuickBuy: async () => {
+      const { data } = await api.get("/ia/quick-buy");
+      return data;
+    },
+    ask: async (prompt) => {
+      const { data } = await api.get(
+        `/ia/ask?prompt=${encodeURIComponent(prompt)}`,
+      );
+      return data;
+    },
+    registerFeedback: async (id, accion) => {
+      const { data } = await api.post("/ia/feedback", { id, accion });
+      return data;
+    },
+    getStatus: async () => {
+      const { data } = await api.get("/ia/status");
+      return data;
+    },
+    train: async () => {
+      const { data } = await api.post("/ia/train");
+      return data;
+    },
+  },
+  chat: {
+    openChat: async (vendedorId, productoId) => {
+      const { data } = await api.post("/chat/open", {
+        vendedorId,
+        productoId,
+      });
+      return data;
+    },
+    getMyInbox: async () => {
+      const { data } = await api.get("/chat/my-inbox");
+      return data;
+    },
+    getMessages: async (chatId) => {
+      const { data } = await api.get(`/chat/${chatId}`);
+      return data;
+    },
+    sendMessage: async (chatId, contenido) => {
+      const { data } = await api.post("/chat/send", { chatId, contenido });
+      return data;
+    },
+  },
   market: {
-    // Ver todos los productos aprobados (Público)
     getAll: async () => {
       const { data } = await api.get("/market/all");
       return data;
     },
-
-    // Publicar un nuevo artículo (Usuario)
     publish: async (marketData) => {
       const { data } = await api.post("/market/publish", marketData);
       return data;
     },
-
-    // Obtener anuncios del usuario logueado
     getMyItems: async () => {
       const { data } = await api.get("/market/my-items");
       return data;
     },
-
-    // Editar anuncio propio
     update: async (id, marketData) => {
       const { data } = await api.put(`/market/edit/${id}`, marketData);
       return data;
     },
-
-    // Eliminar anuncio (Dueño o Admin)
     delete: async (id) => {
       const { data } = await api.delete(`/market/remove/${id}`);
       return data;
     },
-
-    // Moderación (Solo para el rol Admin)
     moderate: async (id, estatus, motivo = "") => {
       const { data } = await api.patch(`/market/moderate/${id}`, {
         estatus,
@@ -222,33 +256,9 @@ export const apiService = {
       });
       return data;
     },
-    ia: {
-      getQuickBuy: async () => {
-        const { data } = await api.get("/ia/quick-buy");
-        return data;
-      },
-      ask: async (prompt) => {
-        const { data } = await api.get(
-          `/ia/ask?prompt=${encodeURIComponent(prompt)}`,
-        );
-        return data;
-      },
-      registerFeedback: async (id, accion) => {
-        const { data } = await api.post("/ia/feedback", { id, accion });
-        return data;
-      },
-      train: async () => {
-        const { data } = await api.post("/ia/train");
-        return data;
-      },
-      getStatus: async () => {
-        const { data } = await api.get("/ia/status");
-        return data;
-      },
-      reset: async () => {
-        const { data } = await api.delete("/ia/reset");
-        return data;
-      },
+    getPending: async () => {
+      const { data } = await api.get("/market/admin/pendientes");
+      return data;
     },
   },
 };

@@ -6,7 +6,11 @@ export const IaController = {
   form: null,
   input: null,
   statusBadge: null,
-  debounceTimer: null, // Propiedad para el control de tiempo
+  debounceTimer: null,
+
+  // Imagen de respaldo definitiva si todo falla (Unsplash es más confiable que placeholder)
+  FALLBACK_IMG:
+    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80",
 
   async init() {
     this.container = document.getElementById("recomendaciones-container");
@@ -16,17 +20,14 @@ export const IaController = {
 
     if (!this.container || !this.form) return;
 
-    // Escuchador para el envío manual (Botón Enter o Click en flecha)
     this.form.addEventListener("submit", (e) => this.handleSearch(e));
 
-    // Lógica de Debounce para búsqueda en tiempo real
     this.input.addEventListener("input", (e) => {
       clearTimeout(this.debounceTimer);
       const query = e.target.value.trim();
 
       if (query.length > 2) {
         this.debounceTimer = setTimeout(() => {
-          // Llamamos a la misma lógica de búsqueda pero sin resetear el input
           this.executeLiveSearch(query);
         }, 500);
       }
@@ -36,7 +37,6 @@ export const IaController = {
     this.loadRecommendations();
   },
 
-  // Nueva función para búsqueda "en vivo" (sin bloquear el input)
   async executeLiveSearch(prompt) {
     try {
       const data = await apiService.ia.ask(prompt);
@@ -50,7 +50,9 @@ export const IaController = {
 
   async loadStatus() {
     try {
-      const { datos } = await apiService.ia.getStatus();
+      const response = await apiService.ia.getStatus();
+      const datos = response.datos || response; // Manejo por si viene anidado o directo
+
       if (this.statusBadge && datos.ultimaActualizacion) {
         const fecha = new Date(datos.ultimaActualizacion);
         const ahora = new Date();
@@ -58,8 +60,9 @@ export const IaController = {
 
         let textoTime =
           diffMinutos < 1 ? "hace un momento" : `hace ${diffMinutos} min`;
-        if (diffMinutos >= 60)
+        if (diffMinutos >= 60) {
           textoTime = `a las ${fecha.getHours()}:${fecha.getMinutes().toString().padStart(2, "0")}`;
+        }
 
         this.statusBadge.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i> Actualizado ${textoTime}`;
       }
@@ -109,7 +112,6 @@ export const IaController = {
       btn.innerHTML = originalIcon;
       btn.disabled = false;
       this.input.disabled = false;
-      // No reseteamos el input para que el usuario vea qué buscó
     }
   },
 
@@ -137,12 +139,17 @@ export const IaController = {
         if (matchScore > 90) badgeColor = "#10b981";
         if (matchScore < 75) badgeColor = "#f59e0b";
 
+        // Usamos una imagen de comida de Unsplash por defecto si no hay imagenUrl
+        const imgUrl =
+          item.imagenUrl ||
+          "https://images.unsplash.com/photo-1567620985035-62a58dbbd71b?w=200&q=80";
+
         return `
         <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; position: relative; border: 1px solid rgba(139, 92, 246, 0.2);">
           <div class="match-badge" style="background: ${badgeColor}">${Math.round(matchScore)}% Match</div>
-          <img src="${item.imagenUrl || "https://images.unsplash.com/photo-1509042239860-f550ce710b93"}" 
+          <img src="${imgUrl}" 
                style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;" 
-               onerror="this.src='https://via.placeholder.com/70?text=Food'">
+               onerror="this.onerror=null;this.src='${this.FALLBACK_IMG}';">
           <div style="flex-grow: 1;">
             <h4 style="margin: 0; font-size: 16px;">${item.nombre_producto || item.producto}</h4>
             <p style="margin: 5px 0; font-size: 12px; color: var(--text-secondary);">${item.categoria}</p>
@@ -170,8 +177,12 @@ export const IaController = {
 
   async buyItem(id) {
     try {
-      await apiService.ia.registerFeedback(id, "venta");
-      toast.success("¡Agregado al carrito!");
+      // Registro de Feedback para que la IA aprenda qué se vende más
+      await apiService.ia.registerFeedback(id, "click");
+      toast.success("¡Interés registrado!");
+
+      // Aquí podrías agregar la lógica para añadir al carrito real de la tienda
+      console.log("Producto interesado:", id);
     } catch (error) {
       console.error("Error al registrar feedback");
     }
