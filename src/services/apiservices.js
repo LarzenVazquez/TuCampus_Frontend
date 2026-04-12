@@ -222,14 +222,33 @@ export const apiService = {
       });
       return data;
     },
-    getPending: () =>
-      axios
-        .get(`${API_URL}/market/admin/pendientes`, getAuthHeader())
-        .then((res) => res.data),
-
-    updateStatus: (id, data) =>
-      axios
-        .put(`${API_URL}/market/admin/status/${id}`, data, getAuthHeader())
-        .then((res) => res.data),
+    ia: {
+      getQuickBuy: async () => {
+        const { data } = await api.get("/ia/quick-buy");
+        return data;
+      },
+      ask: async (prompt) => {
+        const { data } = await api.get(
+          `/ia/ask?prompt=${encodeURIComponent(prompt)}`,
+        );
+        return data;
+      },
+      registerFeedback: async (id, accion) => {
+        const { data } = await api.post("/ia/feedback", { id, accion });
+        return data;
+      },
+      train: async () => {
+        const { data } = await api.post("/ia/train");
+        return data;
+      },
+      getStatus: async () => {
+        const { data } = await api.get("/ia/status");
+        return data;
+      },
+      reset: async () => {
+        const { data } = await api.delete("/ia/reset");
+        return data;
+      },
+    },
   },
 };

@@ -6,11 +6,17 @@
     <title>TuCampus - La Neurona</title>
 
     <script type="module" src="/src/js/guard.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/src/css/variables.css" />
     <link rel="stylesheet" href="/src/css/components.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
-    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
 
     <script type="module" src="/src/js/loader.js"></script>
     <script type="module">
@@ -20,11 +26,21 @@
     </script>
 
     <style>
-      /* Efecto de latido y brillo para la Neurona */
       @keyframes pulse-glow {
-        0% { text-shadow: 0 0 10px var(--accent); transform: scale(1); }
-        50% { text-shadow: 0 0 30px var(--accent), 0 0 40px #b026ff; transform: scale(1.05); }
-        100% { text-shadow: 0 0 10px var(--accent); transform: scale(1); }
+        0% {
+          text-shadow: 0 0 10px var(--accent);
+          transform: scale(1);
+        }
+        50% {
+          text-shadow:
+            0 0 30px var(--accent),
+            0 0 40px #b026ff;
+          transform: scale(1.05);
+        }
+        100% {
+          text-shadow: 0 0 10px var(--accent);
+          transform: scale(1);
+        }
       }
       .neurona-icon {
         font-size: 70px;
@@ -32,19 +48,17 @@
         animation: pulse-glow 2.5s infinite ease-in-out;
         margin-bottom: 15px;
       }
-      
-      /* Insignia de Match (Compatibilidad) */
       .match-badge {
         position: absolute;
         top: -10px;
         right: -10px;
-        background: linear-gradient(45deg, #8b5cf6, #d946ef);
         color: white;
         font-size: 11px;
         font-weight: 900;
-        padding: 5px 10px;
+        padding: 5px 12px;
         border-radius: 20px;
-        box-shadow: 0 4px 10px rgba(217, 70, 239, 0.4);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        z-index: 10;
       }
     </style>
   </head>
@@ -52,152 +66,125 @@
   <body class="dark">
     <header class="store-header" id="main-header"></header>
 
-    <main class="tc-main-layout" style="padding-top: 30px; padding-bottom: 100px; display: flex; justify-content: center;">
-      <div style="width: 100%; max-width: 600px;">
-        
-        <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: var(--bg-secondary); border-radius: 24px; border: 1px solid var(--border);">
+    <main
+      class="tc-main-layout"
+      style="
+        padding-top: 30px;
+        padding-bottom: 100px;
+        display: flex;
+        justify-content: center;
+      "
+    >
+      <div style="width: 100%; max-width: 600px; padding: 0 15px">
+        <div
+          style="
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+          "
+        >
           <i class="fa-solid fa-brain neurona-icon"></i>
-          <h2 style="margin: 0; font-size: 28px; font-weight: 900;">La Neurona</h2>
-          <p style="color: var(--text-secondary); margin: 5px 0 15px; font-size: 14px;">Tu asistente inteligente de antojos</p>
-          
-          <span style="font-size: 11px; padding: 4px 10px; background: rgba(34, 197, 94, 0.1); color: #22c55e; border-radius: 12px; font-weight: bold;">
-            <i class="fa-solid fa-clock-rotate-left"></i> Actualizado hace 5 min
+          <h2 style="margin: 0; font-size: 32px; font-weight: 900">
+            La Neurona
+          </h2>
+          <p
+            style="
+              color: var(--text-secondary);
+              margin: 8px 0 20px;
+              font-size: 15px;
+            "
+          >
+            Tu asistente inteligente de antojos
+          </p>
+
+          <span
+            id="ia-status-badge"
+            style="
+              font-size: 11px;
+              padding: 6px 14px;
+              background: rgba(34, 197, 94, 0.1);
+              color: #22c55e;
+              border-radius: 20px;
+              font-weight: bold;
+              border: 1px solid rgba(34, 197, 94, 0.2);
+            "
+          >
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Sincronizando...
           </span>
         </div>
 
-        <div style="margin-bottom: 30px;">
-          <form id="neurona-form" style="display: flex; gap: 10px;">
-            <input type="text" id="neurona-input" placeholder="Ej. Tengo $50 y quiero algo dulce..." style="flex-grow: 1; padding: 16px 20px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 14px; outline: none;">
-            <button type="submit" style="background: var(--accent); color: white; border: none; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; font-size: 18px;">
+        <div style="margin-bottom: 35px">
+          <form
+            id="neurona-form"
+            style="
+              display: flex;
+              gap: 10px;
+              background: var(--bg-secondary);
+              padding: 8px;
+              border-radius: 25px;
+              border: 1px solid var(--border);
+            "
+          >
+            <input
+              type="text"
+              id="neurona-input"
+              placeholder="Ej. Tengo $50 y quiero algo dulce..."
+              required
+              style="
+                flex-grow: 1;
+                padding: 10px 15px;
+                border: none;
+                background: transparent;
+                color: var(--text-primary);
+                outline: none;
+              "
+            />
+            <button
+              type="submit"
+              style="
+                background: var(--accent);
+                color: white;
+                border: none;
+                width: 45px;
+                height: 45px;
+                border-radius: 50%;
+                cursor: pointer;
+              "
+            >
               <i class="fa-solid fa-sparkles"></i>
             </button>
           </form>
         </div>
 
-        <h3 style="margin-bottom: 15px; font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <h3
+          style="
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 800;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+          "
+        >
           🔥 Tendencias de esta hora
         </h3>
 
-        <div id="recomendaciones-container" style="display: grid; grid-template-columns: 1fr; gap: 15px;">
-          
-          <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; position: relative; border: 1px solid rgba(139, 92, 246, 0.3);">
-            <div class="match-badge">98% Match</div>
-            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
-            <div style="flex-grow: 1;">
-              <h4 style="margin: 0; font-size: 16px;">Pizza Individual de Pepperoni</h4>
-              <p style="margin: 5px 0; font-size: 12px; color: var(--text-secondary);">Cafetería Central</p>
-              <p style="margin: 0; font-size: 15px; font-weight: 900; color: var(--accent);">$45.00</p>
-            </div>
-            <button class="tc-btn-main" style="width: 40px; height: 40px; padding: 0; border-radius: 10px;">
-              <i class="fa-solid fa-cart-plus"></i>
-            </button>
-          </div>
-
-          <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; position: relative;">
-            <div class="match-badge" style="background: #10b981; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);">92% Match</div>
-            <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?w=500" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
-            <div style="flex-grow: 1;">
-              <h4 style="margin: 0; font-size: 16px;">Frappé de Matcha</h4>
-              <p style="margin: 5px 0; font-size: 12px; color: var(--text-secondary);">Marketplace (Vendedor: Juan)</p>
-              <p style="margin: 0; font-size: 15px; font-weight: 900; color: var(--accent);">$55.00</p>
-            </div>
-            <button class="tc-btn-main" style="width: 40px; height: 40px; padding: 0; border-radius: 10px;">
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-
-        </div>
-
+        <div
+          id="recomendaciones-container"
+          style="display: grid; grid-template-columns: 1fr; gap: 16px"
+        ></div>
       </div>
     </main>
 
     <nav class="bottom-nav" id="main-nav"></nav>
 
-<script type="module">
-      import { toast } from "/src/js/toast.js";
+    <script type="module">
+      import { IaController } from "/src/js/controllers/IaController.js";
 
       document.addEventListener("DOMContentLoaded", () => {
-        const container = document.getElementById("recomendaciones-container");
-        const form = document.getElementById("neurona-form");
-        const input = document.getElementById("neurona-input");
-
-        async function loadRecommendations() {
-          try {
-            // Animación de carga mientras la IA piensa
-            container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 30px;">La Neurona está analizando la red... <br><br><i class="fa-solid fa-brain fa-bounce" style="font-size: 30px; color: var(--accent);"></i></p>';
-
-            // Si en Vercel/Railway tienen otra URL, reemplaza esta variable
-            const iaUrl = `${import.meta.env.VITE_API_URL}/ia/quick-buy`;
-            
-            const response = await fetch(iaUrl);
-            if (!response.ok) throw new Error("Error al conectar con la Neurona");
-            
-            const data = await response.json();
-
-            // Si la IA dice que no hay nada viable
-            if (data.message || !data.sugerencias || data.sugerencias.length === 0) {
-               container.innerHTML = `<p style="text-align: center; opacity: 0.6; padding: 20px;">${data.message || "No hay recomendaciones en este momento."}</p>`;
-               return;
-            }
-
-            // Pintar las tarjetas con los datos reales
-            container.innerHTML = data.sugerencias.map(item => {
-              
-              // Lógica de colores: Verde si es > 90%, Morado por defecto, Naranja si baja de 70%
-              const matchValue = parseInt(item.match);
-              let badgeStyle = "background: linear-gradient(45deg, #8b5cf6, #d946ef);"; 
-              if (matchValue > 90) badgeStyle = "background: #10b981; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);"; 
-              else if (matchValue < 70) badgeStyle = "background: #f59e0b;";
-
-              const imagenSegura = item.imagenUrl || 'https://via.placeholder.com/70';
-
-              return `
-                <div class="tc-card" style="display: flex; gap: 15px; align-items: center; padding: 15px; position: relative; border: 1px solid rgba(139, 92, 246, 0.2);">
-                  <div class="match-badge" style="${badgeStyle}">${item.match} Match</div>
-                  <img src="${imagenSegura}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
-                  <div style="flex-grow: 1;">
-                    <h4 style="margin: 0; font-size: 16px;">${item.producto}</h4>
-                    <p style="margin: 5px 0; font-size: 12px; color: var(--text-secondary);">${item.categoria}</p>
-                    <p style="margin: 0; font-size: 15px; font-weight: 900; color: var(--accent);">$${Number(item.precio).toFixed(2)}</p>
-                  </div>
-                  <button class="tc-btn-main" onclick="alert('En la Fase 3 conectaremos esto al carrito. ID: ${item.id}')" style="width: 40px; height: 40px; padding: 0; border-radius: 10px;">
-                    <i class="fa-solid fa-cart-plus"></i>
-                  </button>
-                </div>
-              `;
-            }).join("");
-
-          } catch (error) {
-            console.error("Error Neurona:", error);
-            container.innerHTML = '<p style="text-align: center; color: var(--error); padding: 20px;">La Neurona está desconectada. Revisa que el servidor puerto 3000 esté corriendo.</p>';
-          }
-        }
-
-        // Lógica del buscador de antojos
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          if (!input.value.trim()) return;
-
-          const btn = form.querySelector('button');
-          const oldIcon = btn.innerHTML;
-          
-          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-          input.disabled = true;
-
-          // Simulamos la respuesta mientras Larzen desarrolla el endpoint de texto libre
-          setTimeout(() => {
-            toast.success("¡La Neurona ha re-calculado el ranking según tu antojo!");
-            input.value = "";
-            input.disabled = false;
-            btn.innerHTML = oldIcon;
-            
-            // Volvemos a consultar la API
-            loadRecommendations(); 
-          }, 1500);
-        });
-
-        // 🚀 ¡Disparar la consulta al abrir la página!
-        loadRecommendations();
+        IaController.init();
       });
     </script>
   </body>
