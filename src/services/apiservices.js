@@ -121,6 +121,10 @@ export const apiService = {
   },
 
   admin: {
+    getStats: async () => {
+      const { data } = await api.get("/admin/stats");
+      return data;
+    },
     getUsers: async () => {
       const { data } = await api.get("/admin/users");
       return data;
@@ -149,6 +153,10 @@ export const apiService = {
   orders: {
     saveCart: async (items, total) => {
       const { data } = await api.post("/orders/cart", { items, total });
+      return data;
+    },
+    getGlobalStats: async () => {
+      const { data } = await api.get("/orders/stats");
       return data;
     },
     getCart: async () => {

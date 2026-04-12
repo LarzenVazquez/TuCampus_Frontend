@@ -20,20 +20,20 @@
       src="https://kit.fontawesome.com/1f47fb468a.js"
       crossorigin="anonymous"
     ></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { sessionManager } from "/src/js/sessionManager.js";
+      import { adminController } from "/src/js/controllers/adminController.js";
       import { toast } from "/src/js/toast.js";
-      import Swal from "sweetalert2";
-      import "sweetalert2/dist/sweetalert2.min.css";
 
       // Globales para el tema
       window.toggleTheme = toggleTheme;
       initTheme();
 
       document.addEventListener("DOMContentLoaded", () => {
-        // 1. Cargar datos del Admin en el Header
+        // 1. Cargar datos del usuario en el Header
         const user = sessionManager.getUser();
         if (user) {
           document.getElementById("admin-name").textContent = user.nombre;
@@ -41,11 +41,12 @@
             `Bienvenido, ${user.nombre.split(" ")[0]}`;
         }
 
-        // 2. DELEGACIÓN DE EVENTOS (Logout Unificado)
-        document.addEventListener("click", async (e) => {
-          // Detectamos si el click es en el botón de logout del sidebar dinámico
-          const logoutBtn = e.target.closest("#admin-logout-btn");
+        // 2. Inicializar el controlador (Maneja Roles y Datos)
+        adminController.init();
 
+        // 3. DELEGACIÓN DE EVENTOS PARA LOGOUT (Captura el click en el sidebar dinámico)
+        document.addEventListener("click", async (e) => {
+          const logoutBtn = e.target.closest("#admin-logout-btn");
           if (logoutBtn) {
             e.preventDefault();
 
@@ -65,16 +66,9 @@
 
             if (result.isConfirmed) {
               try {
-                toast.info("Saliendo del panel...");
-
-                // Esta llamada activa el POST /api/auth/logout en tu backend
+                toast.info("Cerrando sesión...");
                 await sessionManager.logout();
-
-                toast.success("Panel cerrado");
-
-                setTimeout(() => {
-                  window.location.replace("/index.html");
-                }, 800);
+                window.location.replace("/index.html");
               } catch (error) {
                 console.error("Error en logout:", error);
                 localStorage.clear();
@@ -84,7 +78,7 @@
           }
         });
 
-        // 3. Iluminar link activo
+        // 4. Iluminar link activo en el sidebar
         const checkSidebar = setInterval(() => {
           const dashboardLink = document.getElementById("link-dashboard");
           if (dashboardLink) {
@@ -139,7 +133,7 @@
             </div>
             <div
               class="user-avatar-circle"
-              style="border-color: var(--accent); cursor: pointer"
+              style="border: 2px solid var(--accent); cursor: pointer"
               onclick="window.location.href = '/perfil/index.html'"
             >
               <i class="fa-solid fa-user-tie"></i>
@@ -147,7 +141,7 @@
           </div>
         </header>
 
-        <section class="stats-grid">
+        <section class="stats-grid" id="admin-stats-container">
           <div class="stat-card">
             <div style="display: flex; justify-content: space-between">
               <span class="stat-label">Ventas Totales</span>
@@ -156,8 +150,9 @@
                 style="color: var(--success)"
               ></i>
             </div>
-            <p class="stat-value">$12,450.00</p>
+            <p class="stat-value" id="stat-sales">$0.00</p>
           </div>
+
           <div class="stat-card">
             <div style="display: flex; justify-content: space-between">
               <span class="stat-label">Pedidos Hoy</span>
@@ -166,50 +161,76 @@
                 style="color: var(--accent)"
               ></i>
             </div>
-            <p class="stat-value">42</p>
+            <p class="stat-value" id="stat-orders">0</p>
           </div>
+
           <div class="stat-card">
             <div style="display: flex; justify-content: space-between">
-              <span class="stat-label">Stock Alerta</span>
+              <span class="stat-label">Stock Crítico</span>
               <i
                 class="fa-solid fa-triangle-exclamation"
                 style="color: #f59e0b"
               ></i>
             </div>
-            <p class="stat-value">3 Items</p>
+            <p class="stat-value" id="stat-stock">0 Items</p>
+          </div>
+
+          <div class="stat-card" id="community-stats-section">
+            <div style="display: flex; justify-content: space-between">
+              <span class="stat-label">Comunidad</span>
+              <i class="fa-solid fa-users" style="color: var(--accent)"></i>
+            </div>
+            <p class="stat-value" id="stat-users">0</p>
           </div>
         </section>
 
-        <h2 style="font-weight: 800; margin-bottom: 20px">Pedidos Recientes</h2>
+        <h2 id="table-title" style="font-weight: 800; margin-bottom: 20px">
+          Pedidos Recientes
+        </h2>
+
         <div class="tc-table-container">
-          <table>
+          <table id="kitchen-table">
             <thead>
               <tr>
                 <th>Orden</th>
-                <th>Cliente</th>
-                <th>Tipo</th>
+                <th>Detalle</th>
+                <th>Estado</th>
                 <th>Hora</th>
                 <th>Total</th>
                 <th>Acción</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td style="font-weight: 700; color: var(--accent)">#1024</td>
-                <td>Marcos Ruiz</td>
-                <td>Cafetería</td>
-                <td>12:45 PM</td>
-                <td>$140.00</td>
-                <td>
-                  <button class="add-btn-small">
-                    <i class="fa-solid fa-check"></i>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+            <tbody></tbody>
           </table>
         </div>
       </main>
     </div>
+
+    <style>
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      .action-ready-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .action-ready-btn:hover {
+        background: var(--success);
+        transform: scale(1.05);
+      }
+      #link-dashboard.active {
+        background: var(--accent-alpha);
+        color: var(--accent);
+        border-right: 3px solid var(--accent);
+      }
+    </style>
   </body>
 </html>
