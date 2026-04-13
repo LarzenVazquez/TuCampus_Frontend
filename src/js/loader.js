@@ -1,18 +1,31 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
 
-// --- RECONEXIÓN SEGURA DEL SOCKET ---
-const userRaw = localStorage.getItem("user");
-if (userRaw) {
-  const user = JSON.parse(userRaw);
-  // Obligamos al socket a unirse a la sala del usuario en cada cambio de página
-  socket.emit("join_user_room", user.id);
+// --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
+// Esperamos a que la línea esté abierta antes de unirnos a la sala
+socket.on("connect", () => {
+  unirmeAMiSala();
+});
+
+// Si por alguna razón cargamos la página y el socket ya estaba conectado:
+if (socket.connected) {
+  unirmeAMiSala();
 }
 
-// ---  ESCUCHAR EVENTOS EN TIEMPO REAL ---
+function unirmeAMiSala() {
+  const userRaw = localStorage.getItem("user");
+  if (userRaw) {
+    const user = JSON.parse(userRaw);
+    socket.emit("join_user_room", user.id);
+    console.log("✅ WebSocket conectado y escuchando en la sala:", user.id);
+  }
+}
+
+// --- 🔔 2. ESCUCHAR EVENTOS EN TIEMPO REAL ---
 
 // A. Cuando la comida está lista
 socket.on("orden_lista", (data) => {
+  console.log("¡Recibí una alerta de la cocina!", data);
   toast.success(data.mensaje || "¡Tu pedido está listo!");
   reproducirSonido();
   guardarNotificacion("🍔 " + (data.mensaje || "Tu pedido de la cafetería está listo para recoger."));
@@ -38,7 +51,7 @@ function reproducirSonido() {
     // Manejar el bloqueo de autoplay de Google Chrome
     if (playPromise !== undefined) {
       playPromise.catch(error => {
-        console.warn("Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas.");
+        console.warn("Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas automáticas.");
       });
     }
   } catch(e) {
@@ -76,24 +89,26 @@ function actualizarCampana() {
 // Lógica de clics de la campana
 function configurarBotonesHeader() {
   const btnNotif = document.getElementById("btn-notifications");
-  if (btnNotif) {
+  
+  // ✅ CORRECCIÓN: Evitamos que el evento del clic se duplique al cambiar de páginas
+  if (btnNotif && !btnNotif.dataset.listenerAttached) {
+    btnNotif.dataset.listenerAttached = "true";
+    
     btnNotif.addEventListener("click", () => {
-      // Por ahora, al hacer clic, las marcamos todas como leídas y mostramos un alert
-      // ¡Aquí puedes abrir un modal bonito después!
       const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
       if (notifs.length === 0) {
         toast.info("No tienes notificaciones nuevas.");
       } else {
         const noLeidas = notifs.filter(n => !n.leida);
         if (noLeidas.length > 0) {
-          // Mostrar la última notificación como ejemplo
+          // Mostrar la última notificación
           toast.success(noLeidas[0].mensaje);
         }
         
         // Marcar todas como leídas
         const marcadas = notifs.map(n => ({...n, leida: true}));
         localStorage.setItem("notificaciones", JSON.stringify(marcadas));
-        actualizarCampana();
+        actualizarCampana(); // El puntito rojo desaparece
       }
     });
   }
