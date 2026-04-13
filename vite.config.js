@@ -21,6 +21,7 @@ export default defineConfig({
         auth_forgot: resolve(__dirname, 'auth/forgot-password.html'),
         auth_register: resolve(__dirname, 'auth/register.html'),
         auth_reset: resolve(__dirname, 'auth/reset-password.html'),
+        auth_verifyEmail: resolve(__dirname, 'auth/verify-email.html'),
 
         //IA/Neurona
         ia_neurona: resolve(__dirname, 'ia/neurona.html'), 
