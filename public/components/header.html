@@ -7,22 +7,32 @@
       <a href="/perfil/index.html">Perfil</a>
     </nav>
   </div>
-  <div class="header-actions">
-    <button class="icon-btn" onclick="toggleTheme()">
+  
+  <div class="header-actions" style="display: flex; gap: 15px; align-items: center;">
+    
+    <button class="icon-btn" onclick="toggleTheme()" style="background: transparent; border: none; cursor: pointer; color: inherit;">
       <i class="fa-solid fa-circle-half-stroke"></i>
     </button>
 
-    <a href="/store/carrito.html" style="text-decoration: none; color: inherit">
-      <div class="cart-icon-wrapper">
+    <button id="btn-notifications" class="icon-btn" style="position: relative; background: transparent; border: none; cursor: pointer; color: inherit;">
+      <i class="fa-solid fa-bell"></i>
+      <span id="notif-badge" class="badge" style="display: none; position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; justify-content: center; align-items: center;">
+        0
+      </span>
+    </button>
+
+    <a href="/store/carrito.html" style="text-decoration: none; color: inherit;">
+      <div class="cart-icon-wrapper" style="position: relative;">
         <i class="fa-solid fa-cart-shopping"></i>
         <span id="cart-badge" class="badge">0</span>
       </div>
     </a>
 
-    <a href="/perfil/index.html" style="text-decoration: none; color: inherit">
+    <a href="/perfil/index.html" style="text-decoration: none; color: inherit;">
       <div class="user-avatar-circle">
         <i class="fa-solid fa-user"></i>
       </div>
     </a>
+    
   </div>
 </div>

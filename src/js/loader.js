@@ -1,20 +1,105 @@
-import { socket } from "../services/socketService.js";
-import { toast } from "../js/toast.js";
+import { socket } from "../../services/socketService.js";
+import { toast } from "../toast.js";
 
-// --- ESCUCHAR ALERTAS DE LA CAFETERÍA ---
+// --- RECONEXIÓN SEGURA DEL SOCKET ---
+const userRaw = localStorage.getItem("user");
+if (userRaw) {
+  const user = JSON.parse(userRaw);
+  // Obligamos al socket a unirse a la sala del usuario en cada cambio de página
+  socket.emit("join_user_room", user.id);
+}
+
+// ---  ESCUCHAR EVENTOS EN TIEMPO REAL ---
+
+// A. Cuando la comida está lista
 socket.on("orden_lista", (data) => {
-  // Notificación visual de éxito (dura un poco más en pantalla)
   toast.success(data.mensaje || "¡Tu pedido está listo!");
+  reproducirSonido();
+  guardarNotificacion("🍔 " + (data.mensaje || "Tu pedido de la cafetería está listo para recoger."));
+});
 
-  try {
-    const audio = new Audio('../../assets/sounds/bell.mp3'); 
-    audio.play();
-  } catch(e) {
-    console.log("No se pudo reproducir el sonido de la campana");
+// B. Cuando llega un mensaje del chat (Marketplace)
+socket.on("receive_message", (data) => {
+  // Solo notificamos si el mensaje NO lo enviamos nosotros mismos
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  if (data.senderId !== user.id) {
+    toast.info("💬 Nuevo mensaje en el Marketplace");
+    reproducirSonido();
+    guardarNotificacion("💬 Tienes un nuevo mensaje sobre un producto.");
   }
 });
 
-//roles
+// --- 🔊 3. REPRODUCTOR DE SONIDO ANTIBLOQUEO ---
+function reproducirSonido() {
+  try {
+    const audio = new Audio('/assets/sounds/bell.mp3'); // Asegúrate de que esta ruta exista
+    const playPromise = audio.play();
+    
+    // Manejar el bloqueo de autoplay de Google Chrome
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.warn("Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas.");
+      });
+    }
+  } catch(e) {
+    console.error("Error al reproducir audio");
+  }
+}
+
+// --- 📩 4. SISTEMA DE NOTIFICACIONES EN MEMORIA ---
+function guardarNotificacion(mensaje) {
+  const notificaciones = JSON.parse(localStorage.getItem("notificaciones") || "[]");
+  // Agregamos la nueva al principio
+  notificaciones.unshift({ mensaje, fecha: new Date(), leida: false });
+  localStorage.setItem("notificaciones", JSON.stringify(notificaciones));
+  actualizarCampana();
+}
+
+function actualizarCampana() {
+  const notificaciones = JSON.parse(localStorage.getItem("notificaciones") || "[]");
+  const noLeidas = notificaciones.filter(n => !n.leida).length;
+  
+  const badge = document.getElementById("notif-badge");
+  if (badge) {
+    if (noLeidas > 0) {
+      badge.textContent = noLeidas > 99 ? "99+" : noLeidas;
+      badge.style.display = "flex";
+      // Efecto visual de rebote
+      badge.style.transform = "scale(1.2)";
+      setTimeout(() => badge.style.transform = "scale(1)", 200);
+    } else {
+      badge.style.display = "none";
+    }
+  }
+}
+
+// Lógica de clics de la campana
+function configurarBotonesHeader() {
+  const btnNotif = document.getElementById("btn-notifications");
+  if (btnNotif) {
+    btnNotif.addEventListener("click", () => {
+      // Por ahora, al hacer clic, las marcamos todas como leídas y mostramos un alert
+      // ¡Aquí puedes abrir un modal bonito después!
+      const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
+      if (notifs.length === 0) {
+        toast.info("No tienes notificaciones nuevas.");
+      } else {
+        const noLeidas = notifs.filter(n => !n.leida);
+        if (noLeidas.length > 0) {
+          // Mostrar la última notificación como ejemplo
+          toast.success(noLeidas[0].mensaje);
+        }
+        
+        // Marcar todas como leídas
+        const marcadas = notifs.map(n => ({...n, leida: true}));
+        localStorage.setItem("notificaciones", JSON.stringify(marcadas));
+        actualizarCampana();
+      }
+    });
+  }
+}
+
+// --- FUNCIONES ORIGINALES DE LOADER.JS ---
 async function loadComponent(elementId, path) {
   const container = document.getElementById(elementId);
   if (!container) return;
@@ -27,12 +112,10 @@ async function loadComponent(elementId, path) {
     container.innerHTML = html;
 
     updateGlobalBadge();
+    actualizarCampana();
+    configurarBotonesHeader(); 
 
-    window.dispatchEvent(
-      new CustomEvent("component-loaded", { detail: elementId }),
-    );
-
-    console.log(`Componente cargado: ${elementId}`);
+    window.dispatchEvent(new CustomEvent("component-loaded", { detail: elementId }));
     return true; 
   } catch (err) {
     console.error(`Error cargando componente en ${path}:`, err);
@@ -40,15 +123,11 @@ async function loadComponent(elementId, path) {
   }
 }
 
-// --- FUNCIÓN DE PROTECCIÓN DE SIDEBAR ---
 function protegerSidebar() {
   const userRaw = localStorage.getItem("user");
   if (!userRaw) return;
-
   const user = JSON.parse(userRaw);
   const rol = user.rol ? user.rol.trim() : "";
-
-  console.log("Aplicando reglas de seguridad para el rol:", rol);
 
   const links = {
     menu: document.getElementById("link-menu"),
@@ -76,10 +155,7 @@ function updateGlobalBadge() {
     const user = JSON.parse(userRaw);
     const cartKey = `cart_${user.email}`;
     const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
-    const totalItems = cart.reduce(
-      (acc, item) => acc + (item.cantidad || 0),
-      0,
-    );
+    const totalItems = cart.reduce((acc, item) => acc + (item.cantidad || 0), 0);
     const badges = document.querySelectorAll("#cart-badge, .cart-badge");
     badges.forEach((badge) => {
       if (totalItems > 0) {
@@ -94,23 +170,15 @@ function updateGlobalBadge() {
   }
 }
 
-// --- INICIALIZACIÓN SECUENCIAL ---
 document.addEventListener("DOMContentLoaded", async () => {
   await loadComponent("main-header", "/components/header.html");
   await loadComponent("main-nav", "/components/bottom-nav.html");
 
-  const sidebarCargado = await loadComponent(
-    "admin-sidebar",
-    "/components/admin-sidebar.html",
-  );
-
-  if (sidebarCargado) {
-    protegerSidebar();
-  }
+  const sidebarCargado = await loadComponent("admin-sidebar", "/components/admin-sidebar.html");
+  if (sidebarCargado) protegerSidebar();
 
   updateGlobalBadge();
+  actualizarCampana();
 });
 
-window.addEventListener("cart-updated", () => {
-  updateGlobalBadge();
-});
+window.addEventListener("cart-updated", updateGlobalBadge);
