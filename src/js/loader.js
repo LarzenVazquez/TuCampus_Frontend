@@ -1,5 +1,5 @@
 import { socket } from "../services/socketService.js";
-import { toast } from "../toast.js";
+import { toast } from "../js/toast.js";
 
 // --- RECONEXIÓN SEGURA DEL SOCKET ---
 const userRaw = localStorage.getItem("user");
