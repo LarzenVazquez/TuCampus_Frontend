@@ -1,4 +1,4 @@
-import { apiService } from "../../services/apiServices.js";
+import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../../js/sessionManager.js";
 import { toast } from "../toast.js";
 
