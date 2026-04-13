@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verificando Correo - TuCampus</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+    
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
+
+    <style>
+      body {
+        margin: 0; padding: 0; background-color: var(--bg-primary); display: flex; flex-direction: column; min-height: 100vh; font-family: 'Inter', sans-serif;
+      }
+      .full-screen-container {
+        flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px;
+        background: radial-gradient(circle at top, rgba(16, 185, 129, 0.05), transparent 50%);
+      }
+      .content-wrapper { width: 100%; max-width: 450px; text-align: center; }
+      .header-actions { position: absolute; top: 20px; right: 20px; }
+      
+      .icon-circle {
+        width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 25px; border: 1px solid rgba(16, 185, 129, 0.2);
+      }
+      h2 { color: var(--text-primary); margin-bottom: 10px; font-weight: 900; }
+      p { color: var(--text-secondary); margin-bottom: 30px; line-height: 1.5; }
+
+      @media (max-width: 480px) {
+        .full-screen-container { align-items: flex-start; padding-top: 80px; }
+        .tc-card { border: none; background: transparent; box-shadow: none; }
+      }
+    </style>
+  </head>
+  
+  <body class="dark">
+    <div class="header-actions">
+      <button onclick="window.toggleTheme()" class="tc-btn-icon" style="background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); padding: 10px; border-radius: 12px;">
+        <i class="fa-solid fa-circle-half-stroke"></i>
+      </button>
+    </div>
+
+    <div class="full-screen-container">
+      <div class="content-wrapper">
+        <div class="tc-card">
+          <div class="icon-circle" id="status-icon">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; color: var(--accent);"></i>
+          </div>
+          
+          <h2 id="status-title">Verificando tu identidad...</h2>
+          <p id="status-message">Por favor espera un momento mientras conectamos con el servidor.</p>
+          
+          <a href="/index.html" class="tc-btn-main" style="display: none; background: var(--success); border-color: var(--success); width: 100%; padding: 16px; font-weight: 900; text-decoration: none; box-sizing: border-box;" id="btn-login">
+            INICIAR SESIÓN <i class="fa-solid fa-right-to-bracket" style="margin-left: 8px;"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/js/controllers/auth.js"></script>
+  </body>
+</html>
