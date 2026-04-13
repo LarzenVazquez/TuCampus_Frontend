@@ -1,4 +1,4 @@
-import { apiService } from "../../services/apiServices.js"; // Corregida la 'S' mayúscula
+import { apiService } from "../../services/apiservices.js"; 
 import { toast } from "../toast.js";
 
 export const marketController = {
