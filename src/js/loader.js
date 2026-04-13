@@ -1,4 +1,4 @@
-import { socket } from "./services/socketService.js";
+import { socket } from "../services/socketService.js";
 import { toast } from "../toast.js";
 
 // --- ESCUCHAR ALERTAS DE LA CAFETERÍA ---
