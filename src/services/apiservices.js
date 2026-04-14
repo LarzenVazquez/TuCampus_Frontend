@@ -44,10 +44,6 @@ export const apiService = {
         iv: forge.util.bytesToHex(iv),
       });
     },
-    notifications: {
-    get: () => axios.get("/api/notifications"),
-    markAsRead: () => axios.put("/api/notifications/read"),
-  },
     register: async (userData) => {
       return await api.post("/auth/register", userData);
     },
@@ -90,7 +86,10 @@ export const apiService = {
       }
     },
   },
-
+notifications: {
+    get: () => axios.get("/api/notifications"),
+    markAsRead: () => axios.put("/api/notifications/read"),
+  },
   products: {
     // Rutas de Cafetería (Coinciden con cafeRoutes.js)
     getAll: async () => {
