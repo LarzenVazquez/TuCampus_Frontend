@@ -252,7 +252,7 @@ function updateGlobalBadge() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   await loadComponent("main-header", "/components/header.html");
-  await loadComponent("main-nav", "/components/bottom-nav.html");
+  // await loadComponent("main-nav", "/components/bottom-nav.html");
 
   const sidebarCargado = await loadComponent("admin-sidebar", "/components/admin-sidebar.html");
   if (sidebarCargado) protegerSidebar();
