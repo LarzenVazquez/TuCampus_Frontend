@@ -17,6 +17,7 @@ api.interceptors.request.use((config) => {
 });
 
 export const apiService = {
+  
   auth: {
     login: async (email, password) => {
       const {
@@ -43,7 +44,10 @@ export const apiService = {
         iv: forge.util.bytesToHex(iv),
       });
     },
-
+    notifications: {
+    get: () => axios.get("/api/notifications"),
+    markAsRead: () => axios.put("/api/notifications/read"),
+  },
     register: async (userData) => {
       return await api.post("/auth/register", userData);
     },

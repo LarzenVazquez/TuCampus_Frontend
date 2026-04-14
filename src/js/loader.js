@@ -59,18 +59,28 @@ function reproducirSonido() {
   }
 }
 
-// --- 📩 4. SISTEMA DE NOTIFICACIONES EN MEMORIA ---
-function guardarNotificacion(mensaje) {
-  const notificaciones = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-  notificaciones.unshift({ mensaje, fecha: new Date(), leida: false });
-  
-  // Guardamos máximo las últimas 20 para no saturar la memoria
-  if (notificaciones.length > 20) notificaciones.pop();
-  
-  localStorage.setItem("notificaciones", JSON.stringify(notificaciones));
+// --- 📩 4. SISTEMA DE NOTIFICACIONES CON BASE DE DATOS ---
+
+// Variable global para mantener las notificaciones en la vista actual
+let misNotificaciones = [];
+
+// Esta función se llama al cargar la página para descargar el historial del servidor
+async function cargarNotificacionesDelServidor() {
+  try {
+    const { data } = await apiService.notifications.get();
+    misNotificaciones = data;
+    actualizarCampana();
+  } catch (error) {
+    console.error("Error cargando notificaciones", error);
+  }
+}
+
+// Cuando el WebSocket avisa de una nueva, la metemos a la lista sin recargar la página
+function guardarNotificacionLocal(mensaje) {
+  // Simulamos la estructura de la base de datos para la UI instantánea
+  misNotificaciones.unshift({ mensaje, fecha: new Date(), leida: 0 });
   actualizarCampana();
 
-  // Si el usuario tiene la cajita abierta justo en este momento, la actualizamos en tiempo real
   const dropdown = document.getElementById("notif-dropdown");
   if (dropdown && dropdown.style.display === "flex") {
     renderizarNotificaciones();
@@ -78,8 +88,8 @@ function guardarNotificacion(mensaje) {
 }
 
 function actualizarCampana() {
-  const notificaciones = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-  const noLeidas = notificaciones.filter(n => !n.leida).length;
+  // En MySQL definimos 'leida' como 0 (false) y 1 (true)
+  const noLeidas = misNotificaciones.filter(n => n.leida === 0 || n.leida === false).length;
   
   const badge = document.getElementById("notif-badge");
   if (badge) {
@@ -98,23 +108,20 @@ function renderizarNotificaciones() {
   const notifList = document.getElementById("notif-list");
   if (!notifList) return;
 
-  const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-
-  if (notifs.length === 0) {
+  if (misNotificaciones.length === 0) {
     notifList.innerHTML = `
       <div style="padding: 40px 20px; text-align: center; color: var(--text-secondary);">
         <i class="fa-solid fa-bell-slash" style="font-size: 2rem; opacity: 0.3; margin-bottom: 15px;"></i>
-        <p style="margin: 0; font-size: 0.9rem;">No tienes notificaciones nuevas</p>
+        <p style="margin: 0; font-size: 0.9rem;">No tienes notificaciones</p>
       </div>`;
     return;
   }
 
-  notifList.innerHTML = notifs.map(n => {
+  notifList.innerHTML = misNotificaciones.map(n => {
     const date = new Date(n.fecha);
     const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const isUnread = !n.leida;
+    const isUnread = n.leida === 0 || n.leida === false;
     
-    // Si no está leída, le ponemos un borde izquierdo y color de texto más brillante
     const borderClass = isUnread ? 'border-left: 4px solid var(--accent);' : 'border-left: 4px solid transparent;';
     const textOpacity = isUnread ? '1' : '0.7';
 
@@ -129,47 +136,38 @@ function renderizarNotificaciones() {
   }).join("");
 }
 
-// Lógica para abrir/cerrar el dropdown
 function configurarBotonesHeader() {
   const btnNotif = document.getElementById("btn-notifications");
   const dropdown = document.getElementById("notif-dropdown");
-  const btnClear = document.getElementById("btn-clear-notifs");
   
   if (btnNotif && dropdown && !btnNotif.dataset.listenerAttached) {
     btnNotif.dataset.listenerAttached = "true";
     
-    // Al hacer clic en la campana
-    btnNotif.addEventListener("click", (e) => {
-      e.stopPropagation(); // Evita que se cierre instantáneamente
+    btnNotif.addEventListener("click", async (e) => {
+      e.stopPropagation(); 
       const isVisible = dropdown.style.display === "flex";
       
       if (!isVisible) {
-        // Abrir
         dropdown.style.display = "flex";
         renderizarNotificaciones();
         
-        // Marcar todas como leídas
-        const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-        const marcadas = notifs.map(n => ({...n, leida: true}));
-        localStorage.setItem("notificaciones", JSON.stringify(marcadas));
-        actualizarCampana(); // Apaga el puntito rojo
+        // Avisar al servidor que ya vimos las notificaciones
+        const hayNoLeidas = misNotificaciones.some(n => n.leida === 0 || n.leida === false);
+        if (hayNoLeidas) {
+          try {
+            await apiService.notifications.markAsRead();
+            // Actualizamos nuestra lista local para apagar el puntito rojo
+            misNotificaciones = misNotificaciones.map(n => ({...n, leida: 1}));
+            actualizarCampana();
+          } catch(err) {
+            console.error("Error al marcar como leídas", err);
+          }
+        }
       } else {
-        // Cerrar
         dropdown.style.display = "none";
       }
     });
 
-    // Botón de limpiar todo
-    if (btnClear) {
-      btnClear.addEventListener("click", (e) => {
-        e.stopPropagation();
-        localStorage.removeItem("notificaciones");
-        renderizarNotificaciones();
-        actualizarCampana();
-      });
-    }
-
-    // Cerrar si haces clic en cualquier otro lado de la pantalla
     document.addEventListener("click", (e) => {
       if (dropdown.style.display === "flex" && !dropdown.contains(e.target) && e.target !== btnNotif) {
         dropdown.style.display = "none";
