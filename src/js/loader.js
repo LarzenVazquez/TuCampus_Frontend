@@ -1,13 +1,11 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
 
-// --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
-// Esperamos a que la línea esté abierta antes de unirnos a la sala
 socket.on("connect", () => {
+  console.log("✅ Conectado al servidor de WebSockets con ID:", socket.id);
   unirmeAMiSala();
 });
 
-// Si por alguna razón cargamos la página y el socket ya estaba conectado:
 if (socket.connected) {
   unirmeAMiSala();
 }
@@ -17,7 +15,9 @@ function unirmeAMiSala() {
   if (userRaw) {
     const user = JSON.parse(userRaw);
     socket.emit("join_user_room", user.id);
-    console.log("✅ WebSocket conectado y escuchando en la sala:", user.id);
+    console.log("📡 Pidiendo al backend unirme a la sala del usuario:", user.id);
+  } else {
+    console.warn("No hay sesión, no me puedo unir a ninguna sala.");
   }
 }
 

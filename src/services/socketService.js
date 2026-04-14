@@ -1,18 +1,8 @@
 import { io } from "socket.io-client";
-import { sessionManager } from "../js/sessionManager"; 
 
-// Usa tu variable de entorno que apunta al backend en Railway
-const BASE_URL = import.meta.env.VITE_API_URL; 
+const baseURL = (import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "");
 
-export const socket = io(BASE_URL, {
+export const socket = io(baseURL, {
   transports: ['websocket'],
   upgrade: false
-});
-
-socket.on("connect", () => {
-  // En cuanto nos conectamos, vemos si hay un usuario logueado
-  const user = sessionManager.getUser();
-  if (user && user.id) {
-    socket.emit("join_user_room", user.id);
-  }
 });

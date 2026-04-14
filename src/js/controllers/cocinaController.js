@@ -30,20 +30,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const kdsInterval = setInterval(cargarPedidosCocina, 10000);
   window.addEventListener("unload", () => clearInterval(kdsInterval));
 
-  // --- ESCUCHAR NUEVAS ÓRDENES ---
+ // --- ESCUCHAR NUEVAS ÓRDENES ---
   socket.on("nueva_orden_kds", (nuevaOrden) => {
-    console.log("¡Llegó una orden!", nuevaOrden);
+    console.log("¡Llegó una orden a la cocina!", nuevaOrden);
     toast.info(`¡Nueva orden de ${nuevaOrden.usuario || 'un alumno'}!`);
     
+    try {
+      const audio = new Audio('/assets/sounds/bell.mp3'); 
+      audio.play().catch(e => console.warn("Haz clic en la pantalla de la cocina una vez para activar el sonido automático."));
+    } catch(e) {}
+
     const contenedor = document.getElementById("kds-container");
     if (contenedor) {
-      // Si estaba el letrero de "Cocina despejada", lo borramos
       const mensajeVacio = contenedor.querySelector("h3");
       if (mensajeVacio && mensajeVacio.textContent === "Cocina despejada") {
         contenedor.innerHTML = "";
       }
-      
-      // Dibujamos la tarjeta y la ponemos al principio (prepend)
       crearTarjetaHTML(nuevaOrden, contenedor, true);
     }
   });
