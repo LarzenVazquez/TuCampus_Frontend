@@ -105,7 +105,48 @@ function renderUserData(user) {
         `;
   }
 }
+// Abrir y cerrar el modal
+window.abrirModalPassword = () => {
+  document.getElementById("modal-password").style.display = "flex";
+};
 
+window.cerrarModalPassword = () => {
+  document.getElementById("modal-password").style.display = "none";
+  document.getElementById("form-change-password").reset(); // Limpia los campos
+};
+
+// Manejar el formulario
+document.getElementById("form-change-password")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  
+  const current = document.getElementById("current-password").value;
+  const newPass = document.getElementById("new-password").value;
+  const confirmPass = document.getElementById("confirm-password").value;
+
+  // Validaciones locales
+  if (newPass !== confirmPass) {
+    return toast.error("Las contraseñas nuevas no coinciden.");
+  }
+  if (newPass.length < 8) {
+    return toast.error("La nueva contraseña debe tener al menos 8 caracteres.");
+  }
+
+  const btn = document.getElementById("btn-submit-password");
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+  try {
+    // Llamada a la API encriptada
+    await apiService.auth.changePassword(current, newPass);
+    toast.success("¡Tu contraseña ha sido actualizada con éxito!");
+    cerrarModalPassword();
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Error al actualizar la contraseña");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Actualizar Contraseña';
+  }
+});
 /**
  * Lógica para la carga de archivos de imagen de perfil
  */

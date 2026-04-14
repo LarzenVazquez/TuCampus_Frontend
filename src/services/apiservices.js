@@ -47,7 +47,40 @@ export const apiService = {
     register: async (userData) => {
       return await api.post("/auth/register", userData);
     },
+    changePassword: async (currentPassword, newPassword) => {
+      // 1. Obtenemos la llave pública del servidor
+      const { data: { publicKey: pem } } = await api.get("/auth/public-key");
+      const publicKey = forge.pki.publicKeyFromPem(pem);
+      
+      // 2. Creamos llaves maestras temporales
+      const aesKey = forge.random.getBytesSync(16);
+      const iv = forge.random.getBytesSync(16);
 
+      // 3. Encriptamos la contraseña ACTUAL
+      const cipher1 = forge.cipher.createCipher("AES-CBC", aesKey);
+      cipher1.start({ iv });
+      cipher1.update(forge.util.createBuffer(currentPassword));
+      cipher1.finish();
+      const encryptedCurrentPassword = forge.util.encode64(cipher1.output.getBytes());
+
+      // 4. Encriptamos la NUEVA contraseña
+      const cipher2 = forge.cipher.createCipher("AES-CBC", aesKey);
+      cipher2.start({ iv });
+      cipher2.update(forge.util.createBuffer(newPassword));
+      cipher2.finish();
+      const encryptedNewPassword = forge.util.encode64(cipher2.output.getBytes());
+
+      // 5. Encriptamos la llave maestra
+      const encryptedAesKey = forge.util.encode64(publicKey.encrypt(forge.util.bytesToHex(aesKey)));
+
+      // 6. Mandamos el paquete blindado 
+      return await api.put("/auth/change-password", {
+        encryptedCurrentPassword,
+        encryptedNewPassword,
+        encryptedAesKey,
+        iv: forge.util.bytesToHex(iv),
+      });
+    },
     uploadIdentityFile: async (file) => {
       const formData = new FormData();
       formData.append("image", file);
