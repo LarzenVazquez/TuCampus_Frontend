@@ -2,6 +2,22 @@ import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 import { toast } from "../toast";
 
+// Función para mostrar/ocultar contraseñas en el Login y Registro
+window.togglePassword = (inputId, btn) => {
+  const input = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash'); // Ojito tachado
+  } else {
+    input.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye'); // Ojito normal
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   
   // --- 1. INICIO DE SESIÓN (LOGIN) ---

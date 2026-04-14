@@ -85,7 +85,7 @@
             <div class="tc-input-group">
               <label class="tc-label"
                 ><i class="fa-solid fa-lock" style="margin-right: 8px"></i>
-                Contraseña</label
+                Crea una contraseña</label
               >
               <input
                 type="password"
@@ -93,7 +93,11 @@
                 class="tc-input"
                 placeholder="Mínimo 8 caracteres"
                 required
+                style="width: 100%; padding-right: 40px; box-sizing: border-box;"
               />
+               <button type="button" onclick="togglePassword('reg-password', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem;">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
 
             <div class="tc-input-group">
@@ -107,7 +111,11 @@
                 class="tc-input"
                 placeholder="Repite tu contraseña"
                 required
+                style="width: 100%; padding-right: 40px; box-sizing: border-box;"
               />
+               <button type="button" onclick="togglePassword('reg-confirm', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem;">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
             </div>
 
             <button type="submit" class="tc-btn-main" id="btn-register-submit">
