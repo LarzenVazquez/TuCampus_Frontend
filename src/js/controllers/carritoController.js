@@ -120,6 +120,16 @@ async function actualizarCantidad(index, cambio) {
   const cartKey = `cart_${user.email}`;
   let cart = JSON.parse(localStorage.getItem(cartKey));
 
+  // ✨ VALIDACIÓN DE STOCK AL INCREMENTAR (+)
+  if (cambio > 0) {
+    // Si el producto ya estaba guardado antes de esta actualización, le ponemos 99 de límite por seguridad
+    const stockMaximo = cart[index].stock || 99; 
+    if (cart[index].cantidad >= stockMaximo) {
+      toast.warning(`Límite alcanzado. Solo nos quedan ${stockMaximo} en stock.`);
+      return;
+    }
+  }
+
   cart[index].cantidad += cambio;
   if (cart[index].cantidad <= 0) cart.splice(index, 1);
 
@@ -170,23 +180,31 @@ async function procesarPago(e) {
     btn.innerHTML =
       '<i class="fa-solid fa-circle-notch fa-spin"></i> Procesando...';
 
-    // 1. Guardar carrito final en DB antes de generar pago
     const total = cart.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
     await apiService.orders.saveCart(cart, total);
 
-    // 2. Obtener preferencia de Mercado Pago
     const response = await apiService.orders.createPreference(cart);
     const urlPago = response.url_pago || response.data?.url_pago;
 
     if (!urlPago) throw new Error("No hay URL de pago disponible");
 
-    // Redirigir al Checkout Pro
     window.location.href = urlPago;
   } catch (err) {
     console.error("Error en Pago:", err);
-    toast.error(err.message || "No se pudo conectar con la pasarela de pagos.");
-    btn.disabled = false;
-    btn.innerHTML = "PAGAR Y ORDENAR";
+    
+    // ✨ ATRAPAMOS EL ERROR DE STOCK DEL BACKEND
+    const mensajeError = err.response?.data?.message || err.message || "Error al procesar el pago.";
+    toast.error("⚠️ " + mensajeError);
+    
+    // Si el error viene del backend (ej. alguien más compró el producto), recargamos la página para actualizar
+    if (err.response) {
+      setTimeout(() => {
+        window.location.reload();
+      }, 2500);
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = "PAGAR Y ORDENAR";
+    }
   }
 }
 

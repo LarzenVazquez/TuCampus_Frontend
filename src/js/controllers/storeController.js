@@ -145,8 +145,16 @@ async function agregarAlCarrito(producto) {
 
   const index = cart.findIndex((item) => item.productId === producto._id);
 
+  // ✨ VALIDACIÓN DE STOCK AQUÍ
+  const cantidadActual = index > -1 ? cart[index].cantidad : 0;
+  if (cantidadActual >= producto.stock) {
+    toast.warning(`¡Ups! Solo nos quedan ${producto.stock} unidades de ${producto.nombre}.`);
+    return; // Cortamos la ejecución, no se agrega nada
+  }
+
   if (index > -1) {
     cart[index].cantidad += 1;
+    cart[index].stock = producto.stock; // Actualizamos el stock en memoria
   } else {
     cart.push({
       productId: producto._id,
@@ -154,6 +162,7 @@ async function agregarAlCarrito(producto) {
       precio: producto.precio,
       imagenUrl: producto.imagenUrl,
       cantidad: 1,
+      stock: producto.stock, // ✨ GUARDAMOS EL STOCK DEL PRODUCTO
     });
   }
 
