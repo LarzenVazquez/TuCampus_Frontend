@@ -1,5 +1,6 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
+import { apiService } from "../services/apiservices.js";
 
 socket.on("connect", () => {
   console.log("✅ Conectado al servidor de WebSockets con ID:", socket.id);
