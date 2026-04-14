@@ -109,12 +109,13 @@
               </div>
               <i class="fa-solid fa-chevron-right arrow"></i>
             </a>
-
-           <div onclick="abrirModalPassword()" style="cursor: pointer;" class="tu-clase-de-fila">
-  <span><i class="fa-solid fa-shield-halved"></i> Seguridad y Contraseña</span>
-  <i class="fa-solid fa-chevron-right"></i>
-</div>
-
+              <div onclick="abrirModalPassword()" class="perfil-option" style="cursor: pointer;">
+              <div class="option-info">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Seguridad y Contraseña</span>
+              </div>
+              <i class="fa-solid fa-chevron-right arrow"></i>
+            </div>
             <button
               id="btn-logout"
               class="perfil-option logout-opt"
@@ -139,39 +140,61 @@
 
     <nav id="main-nav" class="bottom-nav"></nav>
 
-    <div id="modal-password" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-  
-  <div class="tc-card" style="width: 100%; max-width: 400px; position: relative; padding: 30px;">
-    <button onclick="cerrarModalPassword()" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer;">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-
-    <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--text-primary);">Cambiar Contraseña</h3>
-
-    <form id="form-change-password" style="display: flex; flex-direction: column; gap: 15px;">
-      
-      <div class="tc-input-group">
-        <label class="tc-label">Contraseña Actual</label>
-        <input type="password" id="current-password" class="tc-input" placeholder="••••••••" required />
+    <div id="modal-password"
+      style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+    
+      <div class="tc-card" style="width: 100%; max-width: 400px; position: relative; padding: 30px;">
+        <button onclick="cerrarModalPassword()"
+          style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+    
+        <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--text-primary);">Cambiar Contraseña</h3>
+    
+        <form id="form-change-password" style="display: flex; flex-direction: column; gap: 15px;">
+    
+          <div class="tc-input-group">
+            <label class="tc-label">Contraseña Actual</label>
+            <div style="position: relative;">
+              <input type="password" id="current-password" class="tc-input" placeholder="••••••••" required
+                style="width: 100%; padding-right: 40px; box-sizing: border-box;" />
+              <button type="button" onclick="togglePassword('current-password', this)"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem;">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+    
+          <div class="tc-input-group">
+            <label class="tc-label">Nueva Contraseña</label>
+            <div style="position: relative;">
+              <input type="password" id="new-password" class="tc-input" placeholder="Mínimo 8 caracteres" required
+                minlength="8" style="width: 100%; padding-right: 40px; box-sizing: border-box;" />
+              <button type="button" onclick="togglePassword('new-password', this)"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem;">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+    
+          <div class="tc-input-group">
+            <label class="tc-label">Confirmar Nueva Contraseña</label>
+            <div style="position: relative;">
+              <input type="password" id="confirm-password" class="tc-input" placeholder="Repite la nueva contraseña"
+                required minlength="8" style="width: 100%; padding-right: 40px; box-sizing: border-box;" />
+              <button type="button" onclick="togglePassword('confirm-password', this)"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem;">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+    
+          <button type="submit" id="btn-submit-password" class="tc-btn-main" style="margin-top: 10px;">
+            Actualizar Contraseña
+          </button>
+        </form>
       </div>
-
-      <div class="tc-input-group">
-        <label class="tc-label">Nueva Contraseña</label>
-        <input type="password" id="new-password" class="tc-input" placeholder="Mínimo 8 caracteres" required minlength="8" />
-      </div>
-
-      <div class="tc-input-group">
-        <label class="tc-label">Confirmar Nueva Contraseña</label>
-        <input type="password" id="confirm-password" class="tc-input" placeholder="Repite la nueva contraseña" required minlength="8" />
-      </div>
-
-      <button type="submit" id="btn-submit-password" class="tc-btn-main" style="margin-top: 10px;">
-        Actualizar Contraseña
-      </button>
-    </form>
-  </div>
-</div>
-
+    </div>
     <script
       type="module"
       src="/src/js/controllers/perfilController.js"

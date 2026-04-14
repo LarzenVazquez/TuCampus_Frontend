@@ -115,6 +115,22 @@ window.cerrarModalPassword = () => {
   document.getElementById("form-change-password").reset(); // Limpia los campos
 };
 
+// Función para mostrar/ocultar contraseñas
+window.togglePassword = (inputId, btn) => {
+  const input = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash'); // Cambia al ícono de ojito tachado
+  } else {
+    input.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye'); // Regresa al ojito normal
+  }
+};
+
 // Manejar el formulario
 document.getElementById("form-change-password")?.addEventListener("submit", async (e) => {
   e.preventDefault();
