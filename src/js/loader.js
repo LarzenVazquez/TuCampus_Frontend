@@ -62,10 +62,19 @@ function reproducirSonido() {
 // --- 📩 4. SISTEMA DE NOTIFICACIONES EN MEMORIA ---
 function guardarNotificacion(mensaje) {
   const notificaciones = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-  // Agregamos la nueva al principio
   notificaciones.unshift({ mensaje, fecha: new Date(), leida: false });
+  
+  // Guardamos máximo las últimas 20 para no saturar la memoria
+  if (notificaciones.length > 20) notificaciones.pop();
+  
   localStorage.setItem("notificaciones", JSON.stringify(notificaciones));
   actualizarCampana();
+
+  // Si el usuario tiene la cajita abierta justo en este momento, la actualizamos en tiempo real
+  const dropdown = document.getElementById("notif-dropdown");
+  if (dropdown && dropdown.style.display === "flex") {
+    renderizarNotificaciones();
+  }
 }
 
 function actualizarCampana() {
@@ -77,7 +86,6 @@ function actualizarCampana() {
     if (noLeidas > 0) {
       badge.textContent = noLeidas > 99 ? "99+" : noLeidas;
       badge.style.display = "flex";
-      // Efecto visual de rebote
       badge.style.transform = "scale(1.2)";
       setTimeout(() => badge.style.transform = "scale(1)", 200);
     } else {
@@ -86,29 +94,86 @@ function actualizarCampana() {
   }
 }
 
-// Lógica de clics de la campana
+// ✨ NUEVO: Dibuja la lista en el Dropdown
+function renderizarNotificaciones() {
+  const notifList = document.getElementById("notif-list");
+  if (!notifList) return;
+
+  const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
+
+  if (notifs.length === 0) {
+    notifList.innerHTML = `
+      <div style="padding: 40px 20px; text-align: center; color: var(--text-secondary);">
+        <i class="fa-solid fa-bell-slash" style="font-size: 2rem; opacity: 0.3; margin-bottom: 15px;"></i>
+        <p style="margin: 0; font-size: 0.9rem;">No tienes notificaciones nuevas</p>
+      </div>`;
+    return;
+  }
+
+  notifList.innerHTML = notifs.map(n => {
+    const date = new Date(n.fecha);
+    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const isUnread = !n.leida;
+    
+    // Si no está leída, le damos un fondito sutil morado y un borde lateral
+    const bgClass = isUnread ? 'background: rgba(139, 92, 246, 0.05);' : 'background: transparent;';
+    const borderClass = isUnread ? 'border-left: 4px solid var(--accent);' : 'border-left: 4px solid transparent;';
+
+    return `
+      <div style="padding: 15px 15px 15px 11px; border-bottom: 1px solid var(--border); ${bgClass} ${borderClass} display: flex; flex-direction: column; gap: 6px; transition: 0.2s;">
+        <p style="margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.4;">${n.mensaje}</p>
+        <small style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600;">
+          <i class="fa-regular fa-clock"></i> ${timeStr}
+        </small>
+      </div>
+    `;
+  }).join("");
+}
+
+// Lógica para abrir/cerrar el dropdown
 function configurarBotonesHeader() {
   const btnNotif = document.getElementById("btn-notifications");
+  const dropdown = document.getElementById("notif-dropdown");
+  const btnClear = document.getElementById("btn-clear-notifs");
   
-  // ✅ CORRECCIÓN: Evitamos que el evento del clic se duplique al cambiar de páginas
-  if (btnNotif && !btnNotif.dataset.listenerAttached) {
+  if (btnNotif && dropdown && !btnNotif.dataset.listenerAttached) {
     btnNotif.dataset.listenerAttached = "true";
     
-    btnNotif.addEventListener("click", () => {
-      const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
-      if (notifs.length === 0) {
-        toast.info("No tienes notificaciones nuevas.");
-      } else {
-        const noLeidas = notifs.filter(n => !n.leida);
-        if (noLeidas.length > 0) {
-          // Mostrar la última notificación
-          toast.success(noLeidas[0].mensaje);
-        }
+    // Al hacer clic en la campana
+    btnNotif.addEventListener("click", (e) => {
+      e.stopPropagation(); // Evita que se cierre instantáneamente
+      const isVisible = dropdown.style.display === "flex";
+      
+      if (!isVisible) {
+        // Abrir
+        dropdown.style.display = "flex";
+        renderizarNotificaciones();
         
         // Marcar todas como leídas
+        const notifs = JSON.parse(localStorage.getItem("notificaciones") || "[]");
         const marcadas = notifs.map(n => ({...n, leida: true}));
         localStorage.setItem("notificaciones", JSON.stringify(marcadas));
-        actualizarCampana(); // El puntito rojo desaparece
+        actualizarCampana(); // Apaga el puntito rojo
+      } else {
+        // Cerrar
+        dropdown.style.display = "none";
+      }
+    });
+
+    // Botón de limpiar todo
+    if (btnClear) {
+      btnClear.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem("notificaciones");
+        renderizarNotificaciones();
+        actualizarCampana();
+      });
+    }
+
+    // Cerrar si haces clic en cualquier otro lado de la pantalla
+    document.addEventListener("click", (e) => {
+      if (dropdown.style.display === "flex" && !dropdown.contains(e.target) && e.target !== btnNotif) {
+        dropdown.style.display = "none";
       }
     });
   }

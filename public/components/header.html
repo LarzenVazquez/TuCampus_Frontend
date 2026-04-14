@@ -1,6 +1,7 @@
 <div class="header-content">
   <div class="brand-section">
     <span class="logo-txt">TuCampus</span>
+    <a href="/index.html" style="cursor: pointer; text-decoration: none; color: inherit;">
     <nav class="web-nav">
       <a href="/store/index.html">Menú</a>
       <a href="/marketplace/index.html">Marketplace</a>
@@ -14,12 +15,26 @@
       <i class="fa-solid fa-circle-half-stroke"></i>
     </button>
 
-    <button id="btn-notifications" class="icon-btn" style="position: relative; background: transparent; border: none; cursor: pointer; color: inherit;">
-      <i class="fa-solid fa-bell"></i>
-      <span id="notif-badge" class="badge" style="display: none; position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; justify-content: center; align-items: center;">
-        0
-      </span>
-    </button>
+    <div style="position: relative;" id="notif-wrapper">
+      <button id="btn-notifications" class="icon-btn" style="position: relative; background: transparent; border: none; cursor: pointer; color: inherit;">
+        <i class="fa-solid fa-bell"></i>
+        <span id="notif-badge" class="badge" style="display: none; position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 0.7rem; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; justify-content: center; align-items: center;">
+          0
+        </span>
+      </button>
+
+      <div id="notif-dropdown" style="display: none; position: absolute; top: 130%; right: -20px; width: 320px; max-width: 90vw; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; flex-direction: column; overflow: hidden;">
+        
+        <div style="padding: 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--bg-primary);">
+          <h4 style="margin: 0; color: var(--text-primary); font-size: 1rem;">Notificaciones</h4>
+          <button id="btn-clear-notifs" style="background: transparent; border: none; color: var(--text-secondary); font-size: 0.8rem; cursor: pointer; font-weight: 600;">Limpiar</button>
+        </div>
+        
+        <div id="notif-list" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column;">
+          </div>
+
+      </div>
+    </div>
 
     <a href="/store/carrito.html" style="text-decoration: none; color: inherit;">
       <div class="cart-icon-wrapper" style="position: relative;">
