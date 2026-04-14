@@ -94,7 +94,6 @@ function actualizarCampana() {
   }
 }
 
-// ✨ NUEVO: Dibuja la lista en el Dropdown
 function renderizarNotificaciones() {
   const notifList = document.getElementById("notif-list");
   if (!notifList) return;
@@ -115,13 +114,13 @@ function renderizarNotificaciones() {
     const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const isUnread = !n.leida;
     
-    // Si no está leída, le damos un fondito sutil morado y un borde lateral
-    const bgClass = isUnread ? 'background: rgba(139, 92, 246, 0.05);' : 'background: transparent;';
+    // Si no está leída, le ponemos un borde izquierdo y color de texto más brillante
     const borderClass = isUnread ? 'border-left: 4px solid var(--accent);' : 'border-left: 4px solid transparent;';
+    const textOpacity = isUnread ? '1' : '0.7';
 
     return `
-      <div style="padding: 15px 15px 15px 11px; border-bottom: 1px solid var(--border); ${bgClass} ${borderClass} display: flex; flex-direction: column; gap: 6px; transition: 0.2s;">
-        <p style="margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.4;">${n.mensaje}</p>
+      <div style="padding: 15px 15px 15px 11px; border-bottom: 1px solid var(--border); background: transparent; ${borderClass} display: flex; flex-direction: column; gap: 6px; transition: 0.2s;">
+        <p style="margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.4; opacity: ${textOpacity};">${n.mensaje}</p>
         <small style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600;">
           <i class="fa-regular fa-clock"></i> ${timeStr}
         </small>
