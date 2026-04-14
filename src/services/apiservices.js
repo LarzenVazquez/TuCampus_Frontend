@@ -88,7 +88,7 @@ export const apiService = {
   },
 notifications: {
     get: () => axios.get("/api/notifications"),
-    markAsRead: () => axios.put("/api/notifications/read"),
+    markAsRead: () => axios.put("/notifications/read"),
   },
   products: {
     // Rutas de Cafetería (Coinciden con cafeRoutes.js)
