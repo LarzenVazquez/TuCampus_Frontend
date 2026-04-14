@@ -17,7 +17,6 @@ api.interceptors.request.use((config) => {
 });
 
 export const apiService = {
-  
   auth: {
     login: async (email, password) => {
       const {
@@ -49,9 +48,11 @@ export const apiService = {
     },
     changePassword: async (currentPassword, newPassword) => {
       // 1. Obtenemos la llave pública del servidor
-      const { data: { publicKey: pem } } = await api.get("/auth/public-key");
+      const {
+        data: { publicKey: pem },
+      } = await api.get("/auth/public-key");
       const publicKey = forge.pki.publicKeyFromPem(pem);
-      
+
       // 2. Creamos llaves maestras temporales
       const aesKey = forge.random.getBytesSync(16);
       const iv = forge.random.getBytesSync(16);
@@ -61,19 +62,25 @@ export const apiService = {
       cipher1.start({ iv });
       cipher1.update(forge.util.createBuffer(currentPassword));
       cipher1.finish();
-      const encryptedCurrentPassword = forge.util.encode64(cipher1.output.getBytes());
+      const encryptedCurrentPassword = forge.util.encode64(
+        cipher1.output.getBytes(),
+      );
 
       // 4. Encriptamos la NUEVA contraseña
       const cipher2 = forge.cipher.createCipher("AES-CBC", aesKey);
       cipher2.start({ iv });
       cipher2.update(forge.util.createBuffer(newPassword));
       cipher2.finish();
-      const encryptedNewPassword = forge.util.encode64(cipher2.output.getBytes());
+      const encryptedNewPassword = forge.util.encode64(
+        cipher2.output.getBytes(),
+      );
 
       // 5. Encriptamos la llave maestra
-      const encryptedAesKey = forge.util.encode64(publicKey.encrypt(forge.util.bytesToHex(aesKey)));
+      const encryptedAesKey = forge.util.encode64(
+        publicKey.encrypt(forge.util.bytesToHex(aesKey)),
+      );
 
-      // 6. Mandamos el paquete blindado 
+      // 6. Mandamos el paquete blindado
       return await api.put("/auth/change-password", {
         encryptedCurrentPassword,
         encryptedNewPassword,
@@ -119,8 +126,8 @@ export const apiService = {
       }
     },
   },
-notifications: {
-    get: () => api.get("/notifications"), 
+  notifications: {
+    get: () => api.get("/notifications"),
     markAsRead: () => api.put("/notifications/read"),
   },
   products: {
@@ -228,26 +235,29 @@ notifications: {
     },
   },
   ia: {
-    getQuickBuy: async () => {
-      const { data } = await api.get("/ia/quick-buy");
+    // Sustituye a getQuickBuy, ahora consulta los resultados procesados (Tendencias)
+    getResults: async () => {
+      const { data } = await api.get("/ia/results");
       return data;
     },
+
+    // Consulta por lenguaje natural (A, AL, A_V)
     ask: async (prompt) => {
       const { data } = await api.get(
         `/ia/ask?prompt=${encodeURIComponent(prompt)}`,
       );
       return data;
     },
-    registerFeedback: async (id, accion) => {
-      const { data } = await api.post("/ia/feedback", { id, accion });
-      return data;
-    },
-    getStatus: async () => {
-      const { data } = await api.get("/ia/status");
-      return data;
-    },
+
+    // Entrenamiento manual (Solo A_C)
     train: async () => {
       const { data } = await api.post("/ia/train");
+      return data;
+    },
+
+    // Botón de pánico/reinicio (Solo A_C)
+    reset: async () => {
+      const { data } = await api.post("/ia/reset");
       return data;
     },
   },
