@@ -38,13 +38,14 @@
         padding-bottom: 120px;
       "
     >
-      <section class="hero-card" style="margin-top: 20px; position: relative; overflow: hidden;">
-        <div class="hero-info">
-          <h1>¡Hola, <span id="user-name-home">Estudiante</span>!</h1>
-          <p>Tu universidad en la palma de tu mano.</p>
+      <section class="hero-card" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; overflow: hidden; padding: 25px; box-sizing: border-box;">
+        
+        <div class="hero-info" style="flex: 1; min-width: 0;">
+          <h1 style="margin: 0; font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.2;">¡Hola, <span id="user-name-home">Estudiante</span>!</h1>
+          <p style="margin: 5px 0 0 0; opacity: 0.9;">Tu universidad en la palma de tu mano.</p>
         </div>
 
-       <a href="/ia/neurona.html" class="flip-mascot">
+        <a href="/ia/neurona.html" class="flip-mascot" style="flex-shrink: 0;">
           <div class="mascot-tooltip">¡Pregúntale por recomendaciones! 🧠</div>
           <div class="mascot-body">
             <div class="mascot-eyes">
@@ -59,28 +60,26 @@
         <style>
           /* Animación y posicionamiento de la mascota interactiva */
           .flip-mascot {
-            position: absolute;
-            right: 5%; 
-            top: 50%;
-            transform: translateY(-50%);
-            width: 80px;
+            width: 70px; /* Un poquitito más pequeña para que encaje perfecto en móvil */
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-decoration: none; /* Quitamos subrayado del enlace */
-            cursor: pointer; /* Manita de clic */
-            transition: 0.3s;
+            text-decoration: none;
+            cursor: pointer; 
+            transition: transform 0.3s ease;
+            position: relative;
           }
 
           /* Efecto al pasar el mouse (crece un poquito) */
           .flip-mascot:hover {
-            transform: translateY(-50%) scale(1.1);
+            transform: scale(1.1);
           }
 
           /* El globito de texto oculto */
           .mascot-tooltip {
             position: absolute;
-            top: -35px;
+            top: -45px;
+            right: 0; /* Lo alineamos a la derecha para que no se salga de la pantalla */
             background: var(--bg-secondary);
             color: var(--text-primary);
             padding: 6px 10px;
@@ -94,6 +93,7 @@
             pointer-events: none;
             border: 1px solid var(--border);
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 10;
           }
 
           /* Muestra el globito al hacer hover */

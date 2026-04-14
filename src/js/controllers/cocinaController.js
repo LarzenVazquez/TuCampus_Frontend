@@ -2,6 +2,9 @@ import { apiService } from "../../services/apiservices.js";
 import { toast } from "../toast.js";
 import { socket } from "../../services/socketService.js"; 
 
+// 1. Declaramos el audio globalmente para que no se recargue a cada rato
+const audioCampana = new Audio('/assets/sounds/bell.mp3');
+
 window.marcarPedidoListo = async (orderId) => {
   const btn = event?.currentTarget;
   try {
@@ -26,19 +29,30 @@ window.marcarPedidoListo = async (orderId) => {
 document.addEventListener("DOMContentLoaded", () => {
   cargarPedidosCocina();
 
-  // Polling como respaldo (cada 10 seg)
   const kdsInterval = setInterval(cargarPedidosCocina, 10000);
   window.addEventListener("unload", () => clearInterval(kdsInterval));
+
+  // 2. ✨ EL HACK: Desbloquear el audio con el primer clic en la pantalla
+  document.body.addEventListener('click', () => {
+    // Intentamos reproducir y pausar súper rápido en silencio para que Chrome nos dé permiso
+    audioCampana.play().then(() => {
+        audioCampana.pause();
+        audioCampana.currentTime = 0;
+    }).catch(e => {});
+  }, { once: true }); // El "once: true" hace que este evento solo se dispare 1 vez en la vida
 
  // --- ESCUCHAR NUEVAS ÓRDENES ---
   socket.on("nueva_orden_kds", (nuevaOrden) => {
     console.log("¡Llegó una orden a la cocina!", nuevaOrden);
     toast.info(`¡Nueva orden de ${nuevaOrden.usuario || 'un alumno'}!`);
     
+    // 3. Reproducir el sonido ya desbloqueado
     try {
-      const audio = new Audio('/assets/sounds/bell.mp3'); 
-      audio.play().catch(e => console.warn("Haz clic en la pantalla de la cocina una vez para activar el sonido automático."));
-    } catch(e) {}
+      audioCampana.currentTime = 0;
+      audioCampana.play();
+    } catch(e) {
+      console.warn("El navegador sigue bloqueando el sonido.");
+    }
 
     const contenedor = document.getElementById("kds-container");
     if (contenedor) {
@@ -75,7 +89,6 @@ async function cargarPedidosCocina() {
     }
 
     contenedor.innerHTML = ""; 
-    // Dibujamos cada pedido normalmente al final de la lista
     pedidos.forEach((pedido) => crearTarjetaHTML(pedido, contenedor, false));
 
   } catch (error) {
@@ -87,7 +100,6 @@ async function cargarPedidosCocina() {
   }
 }
 
-// ✨ FUNCIÓN EXTRAÍDA: Para que el KDS y el WebSocket usen el mismo diseño
 function crearTarjetaHTML(pedido, contenedor, alPrincipio = false) {
   const orderIdVisual = pedido._id.slice(-5).toUpperCase();
   const horaPedido = new Date(pedido.fecha).toLocaleTimeString([], {
@@ -131,8 +143,8 @@ function crearTarjetaHTML(pedido, contenedor, alPrincipio = false) {
   `;
 
   if (alPrincipio) {
-    contenedor.prepend(ticket); // Lo pone de primero si viene de un WebSocket
+    contenedor.prepend(ticket);
   } else {
-    contenedor.appendChild(ticket); // Lo pone de último en carga normal
+    contenedor.appendChild(ticket);
   }
 }
