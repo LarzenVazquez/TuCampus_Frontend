@@ -1,8 +1,8 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
-import { apiService } from "../services/apiservices.js";
-//
+import { apiService } from "../services/apiservices.js"; 
 
+// --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
 socket.on("connect", () => {
   console.log("✅ Conectado al servidor de WebSockets con ID:", socket.id);
   unirmeAMiSala();
@@ -30,27 +30,28 @@ socket.on("orden_lista", (data) => {
   console.log("¡Recibí una alerta de la cocina!", data);
   toast.success(data.mensaje || "¡Tu pedido está listo!");
   reproducirSonido();
-  guardarNotificacion("🍔 " + (data.mensaje || "Tu pedido de la cafetería está listo para recoger."));
+  
+  // ✅ CORRECCIÓN: Ahora usa guardarNotificacionLocal
+  guardarNotificacionLocal("🍔 " + (data.mensaje || "Tu pedido de la cafetería está listo para recoger."));
 });
 
 // B. Cuando llega un mensaje del chat (Marketplace)
 socket.on("receive_message", (data) => {
-  // Solo notificamos si el mensaje NO lo enviamos nosotros mismos
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   if (data.senderId !== user.id) {
     toast.info("💬 Nuevo mensaje en el Marketplace");
     reproducirSonido();
-    guardarNotificacion("💬 Tienes un nuevo mensaje sobre un producto.");
+    
+    // ✅ CORRECCIÓN: Ahora usa guardarNotificacionLocal
+    guardarNotificacionLocal("💬 Tienes un nuevo mensaje sobre un producto.");
   }
 });
 
 // --- 🔊 3. REPRODUCTOR DE SONIDO ANTIBLOQUEO ---
 function reproducirSonido() {
   try {
-    const audio = new Audio('/assets/sounds/bell.mp3'); // Asegúrate de que esta ruta exista
+    const audio = new Audio('/assets/sounds/bell.mp3');
     const playPromise = audio.play();
-    
-    // Manejar el bloqueo de autoplay de Google Chrome
     if (playPromise !== undefined) {
       playPromise.catch(error => {
         console.warn("Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas automáticas.");
@@ -63,10 +64,8 @@ function reproducirSonido() {
 
 // --- 📩 4. SISTEMA DE NOTIFICACIONES CON BASE DE DATOS ---
 
-// Variable global para mantener las notificaciones en la vista actual
 let misNotificaciones = [];
 
-// Esta función se llama al cargar la página para descargar el historial del servidor
 async function cargarNotificacionesDelServidor() {
   try {
     const { data } = await apiService.notifications.get();
@@ -77,9 +76,7 @@ async function cargarNotificacionesDelServidor() {
   }
 }
 
-// Cuando el WebSocket avisa de una nueva, la metemos a la lista sin recargar la página
 function guardarNotificacionLocal(mensaje) {
-  // Simulamos la estructura de la base de datos para la UI instantánea
   misNotificaciones.unshift({ mensaje, fecha: new Date(), leida: 0 });
   actualizarCampana();
 
@@ -90,7 +87,6 @@ function guardarNotificacionLocal(mensaje) {
 }
 
 function actualizarCampana() {
-  // En MySQL definimos 'leida' como 0 (false) y 1 (true)
   const noLeidas = misNotificaciones.filter(n => n.leida === 0 || n.leida === false).length;
   
   const badge = document.getElementById("notif-badge");
@@ -153,12 +149,10 @@ function configurarBotonesHeader() {
         dropdown.style.display = "flex";
         renderizarNotificaciones();
         
-        // Avisar al servidor que ya vimos las notificaciones
         const hayNoLeidas = misNotificaciones.some(n => n.leida === 0 || n.leida === false);
         if (hayNoLeidas) {
           try {
             await apiService.notifications.markAsRead();
-            // Actualizamos nuestra lista local para apagar el puntito rojo
             misNotificaciones = misNotificaciones.map(n => ({...n, leida: 1}));
             actualizarCampana();
           } catch(err) {
@@ -251,13 +245,15 @@ function updateGlobalBadge() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   await loadComponent("main-header", "/components/header.html");
-  // await loadComponent("main-nav", "/components/bottom-nav.html");
+  await loadComponent("main-nav", "/components/bottom-nav.html");
 
   const sidebarCargado = await loadComponent("admin-sidebar", "/components/admin-sidebar.html");
   if (sidebarCargado) protegerSidebar();
 
   updateGlobalBadge();
-  actualizarCampana();
+  
+  // ✅ CORRECCIÓN FINAL: ¡Aquí llamamos a la Base de Datos al iniciar!
+  await cargarNotificacionesDelServidor(); 
 });
 
 window.addEventListener("cart-updated", updateGlobalBadge);
