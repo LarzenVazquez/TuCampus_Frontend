@@ -41,6 +41,7 @@ export const apiService = {
         encryptedPassword,
         encryptedAesKey,
         iv: forge.util.bytesToHex(iv),
+        captchaToken,
       });
     },
     register: async (userData) => {

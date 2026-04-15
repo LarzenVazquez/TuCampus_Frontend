@@ -21,7 +21,7 @@ window.togglePassword = (inputId, btn) => {
 document.addEventListener("DOMContentLoaded", () => {
   
   // --- 1. INICIO DE SESIÓN (LOGIN) ---
-  const loginForm = document.getElementById("login-form");
+const loginForm = document.getElementById("login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -30,11 +30,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const password = document.getElementById("login-password").value;
       const btn = document.getElementById("btn-login-submit");
 
+      //  1. Validar Captcha localmente antes de hacer nada más
+      const captchaToken = grecaptcha.getResponse();
+      if (!captchaToken) {
+        return toast.warning("Por favor, verifica que no eres un robot.");
+      }
+
       try {
         btn.disabled = true;
         btn.innerHTML = 'Validando... <i class="fa-solid fa-spinner fa-spin"></i>';
 
-        const { data } = await apiService.auth.login(email, password);
+        //  2. Pasamos el token extra (captchaToken) a tu apiService
+        const { data } = await apiService.auth.login(email, password, captchaToken);
         sessionManager.setSession(data.token, data.user);
 
         const rol = data.user.rol;
@@ -53,6 +60,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         btn.disabled = false;
         btn.innerHTML = 'Entrar <i class="fa-solid fa-right-to-bracket"></i>';
+        
+        //3. Limpiar la palomita del Captcha para que puedan volver a intentar
+        if (typeof grecaptcha !== "undefined") {
+          grecaptcha.reset(); 
+        }
       }
     });
   }
