@@ -24,12 +24,11 @@ export const adminController = {
   },
 
   renderSidebarByRole(rol) {
-    // Si usas un componente dinámico, asegúrate de que el Admin vea todo
     const menuItems = document.getElementById("admin-menu-items");
     if (!menuItems) return;
 
     if (rol === "A") {
-      // El Admin Maestro ve todo: Usuarios, Productos, Verificaciones, IA
+      // El Admin Maestro ve todo
       menuItems.innerHTML = `
         <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
         <li id="link-users"><a href="/admin/usuarios.html"><i class="fa-solid fa-users"></i> Usuarios</a></li>
@@ -37,10 +36,11 @@ export const adminController = {
         <li id="link-verify"><a href="/admin/verificaciones.html"><i class="fa-solid fa-user-check"></i> Verificaciones</a></li>
         <li id="link-ia"><a href="/admin/ia-control.html"><i class="fa-solid fa-robot"></i> Control IA</a></li>
       `;
-    } else {
-      // El de Cocina solo ve el Dashboard operativo
+    } else if (rol === "A_C") {
+      // El de Cocina ahora también ve Gestión de Menú (Productos)
       menuItems.innerHTML = `
         <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-utensils"></i> Cocina</a></li>
+        <li id="link-products"><a href="/admin/menu.html"><i class="fa-solid fa-utensils"></i> Gestionar Menú</a></li>
       `;
     }
   },
@@ -93,15 +93,15 @@ export const adminController = {
       tbody.innerHTML = orders
         .map(
           (o) => `
-        <tr>
-          <td>#${o._id.slice(-4).toUpperCase()}</td>
-          <td>${o.items.map((i) => i.nombre).join(", ")}</td>
-          <td><span class="badge">PAGADO</span></td>
-          <td>${new Date(o.fecha).toLocaleTimeString()}</td>
-          <td>$${o.total.toFixed(2)}</td>
-          <td><button onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
-        </tr>
-      `,
+          <tr>
+            <td>#${o._id.slice(-4).toUpperCase()}</td>
+            <td>${o.items.map((i) => i.nombre).join(", ")}</td>
+            <td><span class="badge">PAGADO</span></td>
+            <td>${new Date(o.fecha).toLocaleTimeString()}</td>
+            <td>$${o.total.toFixed(2)}</td>
+            <td><button onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
+          </tr>
+        `,
         )
         .join("");
     } catch (e) {
