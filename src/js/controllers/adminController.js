@@ -8,114 +8,130 @@ export const adminController = {
     if (!user) return;
     const rol = user.rol.trim();
 
-    // 1. Configurar Visibilidad de Módulos
-    this.renderSidebarByRole(rol);
+    // 1. Limpiamos la pantalla de lo que no sirve (stats de dinero, etc)
+    this.prepareDashboard(rol);
 
-    // 2. Cargar Datos según Rol
+    // 2. Carga de datos por rol
     try {
       if (rol === "A") {
-        await this.loadAdminMasterData();
+        await this.loadMasterObjects();
       } else if (rol === "A_C") {
-        await this.loadKitchenData();
+        await this.loadKitchenAIControl();
       }
     } catch (error) {
-      console.error("Error en la carga inicial:", error);
+      console.error("Error en la carga:", error);
     }
   },
 
-  renderSidebarByRole(rol) {
-    // Si usas un componente dinámico, asegúrate de que el Admin vea todo
-    const menuItems = document.getElementById("admin-menu-items");
-    if (!menuItems) return;
+  prepareDashboard(rol) {
+    const statsContainer = document.getElementById("admin-stats-container");
+    const tableTitle = document.getElementById("table-title");
+
+    // Eliminamos el grid de stats viejo si existe
+    if (statsContainer) statsContainer.innerHTML = "";
 
     if (rol === "A") {
-      // El Admin Maestro ve todo: Usuarios, Productos, Verificaciones, IA
-      menuItems.innerHTML = `
-        <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
-        <li id="link-users"><a href="/admin/usuarios.html"><i class="fa-solid fa-users"></i> Usuarios</a></li>
-        <li id="link-products"><a href="/admin/productos.html"><i class="fa-solid fa-box"></i> Productos</a></li>
-        <li id="link-verify"><a href="/admin/verificaciones.html"><i class="fa-solid fa-user-check"></i> Verificaciones</a></li>
-        <li id="link-ia"><a href="/admin/ia-control.html"><i class="fa-solid fa-robot"></i> Control IA</a></li>
-      `;
+      tableTitle.textContent = "Control de Usuarios y Marketplace";
     } else {
-      // El de Cocina solo ve el Dashboard operativo
-      menuItems.innerHTML = `
-        <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-utensils"></i> Cocina</a></li>
-      `;
+      tableTitle.textContent = "Control de Inventario e IA";
     }
   },
 
-  async loadAdminMasterData() {
-    // Carga estadísticas de MySQL y MongoDB para el jefe
-    await this.loadOperationalStats(); // Ventas, Pedidos, Stock
-    await this.loadCommunityStats(); // Conteo de usuarios
-    await this.loadKitchenOrders(); // Tabla de pedidos
-  },
-
-  async loadKitchenData() {
-    // El de cocina solo necesita ver la tabla de pedidos
-    const statsContainer = document.getElementById("admin-stats-container");
-    if (statsContainer) statsContainer.style.display = "none";
-    await this.loadKitchenOrders();
-  },
-
-  // --- MÉTODOS DE CARGA (Asegúrate de que existan en apiService) ---
-
-  async loadOperationalStats() {
-    try {
-      const stats = await apiService.orders.getGlobalStats();
-      document.getElementById("stat-sales").textContent =
-        `$${(stats.ingresosTotales || 0).toFixed(2)}`;
-      document.getElementById("stat-orders").textContent =
-        stats.pedidosHoy || 0;
-      document.getElementById("stat-stock").textContent =
-        `${stats.stockBajo || 0} Items`;
-    } catch (e) {
-      console.warn("Error en stats");
-    }
-  },
-
-  async loadCommunityStats() {
-    try {
-      const stats = await apiService.admin.getStats();
-      document.getElementById("stat-users").textContent =
-        stats.usuariosTotal || 0;
-    } catch (e) {
-      console.warn("Error en MySQL stats");
-    }
-  },
-
-  async loadKitchenOrders() {
-    const tbody = document.querySelector("#kitchen-table tbody");
+  // --- VISTA PARA ADMIN MAESTRO ("A") ---
+  async loadMasterObjects() {
+    const tbody = document.querySelector("#kitchen-table tbody"); // Reutilizamos la tabla
     if (!tbody) return;
+
     try {
-      const orders = await apiService.orders.getKitchenOrders();
-      tbody.innerHTML = orders
+      // 1. Conseguimos usuarios y posts del market
+      const stats = await apiService.admin.getStats(); // De aquí sacamos el total de usuarios
+      const marketItems = await apiService.market.getAll();
+
+      // Renderizamos una fila para el total de usuarios y luego los posts
+      let html = `
+        <tr style="background: rgba(99, 102, 241, 0.1)">
+          <td><b>SISTEMA</b></td>
+          <td><b>Usuarios Activos en la plataforma</b></td>
+          <td><span class="badge">${stats.usuariosTotal || 0} Usuarios</span></td>
+          <td>--</td>
+          <td>--</td>
+          <td><i class="fa-solid fa-users"></i></td>
+        </tr>
+      `;
+
+      // Sumamos los objetos del marketplace
+      html += marketItems
         .map(
-          (o) => `
+          (item) => `
         <tr>
-          <td>#${o._id.slice(-4).toUpperCase()}</td>
-          <td>${o.items.map((i) => i.nombre).join(", ")}</td>
-          <td><span class="badge">PAGADO</span></td>
-          <td>${new Date(o.fecha).toLocaleTimeString()}</td>
-          <td>$${o.total.toFixed(2)}</td>
-          <td><button onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
+          <td>MARKET</td>
+          <td>${item.titulo}</td>
+          <td><span class="badge">ACTIVO</span></td>
+          <td>${item.vendedorNombre || "Usuario"}</td>
+          <td>$${item.precio}</td>
+          <td><button class="tc-btn-main" onclick="adminController.moderatePost('${item._id}')">Revisar</button></td>
         </tr>
       `,
         )
         .join("");
+
+      tbody.innerHTML = html;
     } catch (e) {
-      tbody.innerHTML = "<tr><td colspan='6'>Error</td></tr>";
+      tbody.innerHTML =
+        "<tr><td colspan='6'>Error cargando objetos maestros</td></tr>";
     }
   },
 
-  async completeOrder(id) {
+  // --- VISTA PARA COCINERO ("A_C") ---
+  async loadKitchenAIControl() {
+    const tbody = document.querySelector("#kitchen-table tbody");
+    if (!tbody) return;
+
     try {
-      await apiService.orders.markAsReady(id);
-      toast.success("Pedido listo");
-      this.init();
+      // 1. Ver productos (el GET que pediste)
+      const products = await apiService.menu.getAll(); // O el endpoint que tengas para productos
+
+      // 2. Header de control IA (Botones de Reiniciar y Entrenar)
+      let html = `
+        <tr style="background: var(--elevated)">
+          <td colspan="2"><b>SISTEMA IA:</b> <span id="ia-status">En vivo...</span></td>
+          <td colspan="4" style="text-align: right;">
+            <button class="action-ready-btn" onclick="adminController.handleIA('reiniciar')" style="background: #ef4444; margin-right: 10px;">Reiniciar IA</button>
+            <button class="action-ready-btn" onclick="adminController.handleIA('entrenar')">Entrenar IA</button>
+          </td>
+        </tr>
+      `;
+
+      // 3. Fila de productos
+      html += products
+        .map(
+          (p) => `
+        <tr>
+          <td>#${p._id.slice(-4)}</td>
+          <td>${p.nombre}</td>
+          <td>${p.categoria}</td>
+          <td><span class="qty">${p.stock || 0} disp.</span></td>
+          <td>$${p.precio}</td>
+          <td><button onclick="console.log('ver live feed')">Live Feed</button></td>
+        </tr>
+      `,
+        )
+        .join("");
+
+      tbody.innerHTML = html;
     } catch (e) {
-      toast.error("Error");
+      tbody.innerHTML =
+        "<tr><td colspan='6'>Error cargando productos/IA</td></tr>";
+    }
+  },
+
+  // --- ACCIONES IA ---
+  async handleIA(accion) {
+    try {
+      // await apiService.ia.control(accion);
+      toast.success(`Acción IA: ${accion} iniciada`);
+    } catch (e) {
+      toast.error("Error al conectar con el servidor de IA");
     }
   },
 };
