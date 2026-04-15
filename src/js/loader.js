@@ -198,43 +198,6 @@ function configurarBotonesHeader() {
   }
 }
 
-// --- 🔄 5. SISTEMA DE CARGA DINÁMICA (SPA) ---
-function configurarNavegacionSPA() {
-  document.querySelectorAll(".admin-nav-link").forEach((link) => {
-    // Evitamos duplicar eventos
-    if (link.dataset.spaAttached) return;
-    link.dataset.spaAttached = "true";
-
-    link.addEventListener("click", async (e) => {
-      const href = link.getAttribute("href");
-
-      // Solo interceptamos si es una ruta interna y no es logout
-      if (href && href.startsWith("/") && !href.includes("logout")) {
-        e.preventDefault();
-        window.history.pushState({}, "", href);
-
-        // Actualizar clase activa visualmente
-        document
-          .querySelectorAll(".admin-nav-link")
-          .forEach((l) => l.classList.remove("active"));
-        link.classList.add("active");
-
-        // Ejecutar la lógica de carga del panel sin recargar
-        if (window.adminController) {
-          await window.adminController.init();
-        }
-      }
-    });
-  });
-}
-
-// Soporte para flechas atrás/adelante del navegador
-window.addEventListener("popstate", async () => {
-  if (window.adminController) {
-    await window.adminController.init();
-  }
-});
-
 // --- FUNCIONES ORIGINALES DE LOADER.JS ---
 async function loadComponent(elementId, path) {
   const container = document.getElementById(elementId);
@@ -250,11 +213,6 @@ async function loadComponent(elementId, path) {
     updateGlobalBadge();
     actualizarCampana();
     configurarBotonesHeader();
-
-    // Si cargamos el sidebar, activamos la escucha SPA
-    if (elementId === "admin-sidebar") {
-      configurarNavegacionSPA();
-    }
 
     window.dispatchEvent(
       new CustomEvent("component-loaded", { detail: elementId }),
@@ -272,23 +230,35 @@ function protegerSidebar() {
   const user = JSON.parse(userRaw);
   const rol = user.rol ? user.rol.trim() : "";
 
-  const links = {
+  console.log("🛡️ Protegiendo Sidebar para rol:", rol);
+
+  // Mapeamos todos los IDs que existen en tu componente sidebar
+  const ui = {
+    dashboard: document.getElementById("link-dashboard"),
+    kds: document.getElementById("link-kds"),
     menu: document.getElementById("link-menu"),
     market: document.getElementById("link-market"),
     users: document.getElementById("link-users"),
   };
 
   if (rol === "A_C") {
-    if (links.market) links.market.remove();
-    if (links.users) links.users.remove();
+    // ROL COCINA: No ve Marketplace ni Usuarios
+    if (ui.market) ui.market.remove();
+    if (ui.users) ui.users.remove();
   } else if (rol === "A") {
-    if (links.menu) {
-      links.menu.style.opacity = "0.5";
-      links.menu.style.pointerEvents = "none";
-      links.menu.style.filter = "grayscale(1)";
-      links.menu.title = "Acceso restringido a Cafetería";
-    }
+    // ROL MAESTRO: No ve Monitor de Cocina ni Gestión de Menú operativo
+    if (ui.kds) ui.kds.remove();
+    if (ui.menu) ui.menu.remove();
   }
+
+  // --- GESTIÓN DE LINK ACTIVO ---
+  const currentPath = window.location.pathname;
+  document.querySelectorAll(".admin-nav-link").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (href && (currentPath === href || currentPath.includes(href))) {
+      link.classList.add("active");
+    }
+  });
 }
 
 function updateGlobalBadge() {
