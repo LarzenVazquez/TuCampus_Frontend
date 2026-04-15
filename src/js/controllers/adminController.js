@@ -3,218 +3,217 @@ import { sessionManager } from "../../js/sessionManager.js";
 import { toast } from "../toast.js";
 
 export const adminController = {
-  currentSuggestions: [], // Para guardar resultados de consulta IA
-
   async init() {
     const user = sessionManager.getUser();
     if (!user) return;
     const rol = String(user.rol).trim();
 
     const container = document.getElementById("dynamic-content");
-    container.innerHTML =
-      '<div style="text-align:center; padding:50px;"><i class="fa-solid fa-circle-notch fa-spin"></i></div>';
+    container.innerHTML = ""; // Limpieza total
 
     if (rol === "A_C") {
-      await this.renderKitchenInterface(container);
+      await this.renderCafeteriaPanel(container);
     } else if (rol === "A") {
-      await this.renderMasterInterface(container);
+      await this.renderMarketPanel(container);
     }
   },
 
-  /* ==========================================
-     VISTA A_C: CAFETERÍA (IA + PEDIDOS)
-     ========================================== */
-  async renderKitchenInterface(parent) {
+  /* ============================================================
+     PANEL A_C: ADMINISTRACIÓN DE CAFETERÍA & IA
+     ============================================================ */
+  async renderCafeteriaPanel(parent) {
     parent.innerHTML = `
-      <div class="ia-panel" style="background:var(--surface); padding:25px; border-radius:15px; border:1px solid var(--border); margin-bottom:30px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-          <h2 style="margin:0; font-size:18px;"><i class="fa-solid fa-brain" style="color:var(--accent)"></i> Gestión de IA</h2>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-primary" onclick="adminController.handleIATask('train')" style="padding:8px 15px; font-size:12px;">Entrenar</button>
-            <button class="btn-secondary" onclick="adminController.handleIATask('reset')" style="padding:8px 15px; font-size:12px;">Reset</button>
-          </div>
+      <div class="admin-header-actions" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+        <div>
+          <h1 style="margin:0; font-weight:900;">Panel Cafetería</h1>
+          <p style="color:var(--text-secondary); margin:0;">Control de IA y Tendencias</p>
         </div>
-
-        <div class="ia-search-box" style="display:flex; gap:10px; margin-bottom:15px;">
-          <input type="text" id="ia-admin-query" placeholder="Prueba la IA (ej: algo salado de $50)..." 
-                 style="flex-grow:1; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-primary); color:white;">
-          <button onclick="adminController.testIA()" style="background:var(--accent); border:none; color:white; padding:0 20px; border-radius:8px; cursor:pointer;">
-            <i class="fa-solid fa-magnifying-glass"></i>
+        <div style="display:flex; gap:12px;">
+          <button class="btn-primary" onclick="adminController.runAction('train')" style="background:#10b981; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:700;">
+            <i class="fa-solid fa-brain"></i> ENTRENAR IA
+          </button>
+          <button class="btn-secondary" onclick="adminController.runAction('reset')" style="background:#ef4444; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:700;">
+            <i class="fa-solid fa-trash-can"></i> RESETEAR IA
           </button>
         </div>
-        <div id="ia-test-results" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px;"></div>
       </div>
 
-      <div class="table-section">
-        <h2 style="margin-bottom:15px; font-weight:800;">Monitor de Pedidos</h2>
+      <div class="ia-section" style="margin-bottom:40px;">
+        <h3 style="margin-bottom:20px; font-weight:800; display:flex; align-items:center; gap:10px;">
+          <i class="fa-solid fa-fire" style="color:#f59e0b"></i> Tendencias de la Hora (Live)
+        </h3>
+        <div id="trends-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:15px;">
+           </div>
+      </div>
+
+      <div class="inventory-section">
+        <h3 style="margin-bottom:20px; font-weight:800;">Catálogo de Cafetería</h3>
         <div class="tc-table-container">
           <table>
             <thead>
-              <tr><th>Orden</th><th>Detalle</th><th>Hora</th><th>Acción</th></tr>
+              <tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th></tr>
             </thead>
-            <tbody id="kitchen-body"></tbody>
+            <tbody id="cafe-items-body"></tbody>
           </table>
         </div>
       </div>
     `;
 
-    await this.loadKitchenOrders();
+    await this.loadTrends();
+    await this.loadCafeItems();
   },
 
-  /* ==========================================
-     LÓGICA IA (A_C)
-     ========================================== */
-  async handleIATask(type) {
+  async loadTrends() {
+    const container = document.getElementById("trends-container");
     try {
-      const res =
-        type === "train"
-          ? await apiService.ia.train()
-          : await apiService.ia.reset();
-      toast.success(res.message || "Operación IA exitosa");
-    } catch (e) {
-      toast.error("Error al procesar IA");
-    }
-  },
-
-  async testIA() {
-    const query = document.getElementById("ia-admin-query").value;
-    const resultContainer = document.getElementById("ia-test-results");
-    if (!query) return;
-
-    resultContainer.innerHTML =
-      '<p style="font-size:12px; opacity:0.6;">Consultando...</p>';
-    try {
-      const data = await apiService.ia.ask(query);
+      const data = await apiService.ia.getResults(); // GET /results
       const sugerencias = data.sugerencias || [];
 
       if (sugerencias.length === 0) {
-        resultContainer.innerHTML =
-          '<p style="font-size:12px; color:var(--error);">No hay resultados.</p>';
+        container.innerHTML =
+          '<p style="opacity:0.5;">Sin tendencias calculadas. Entrena la IA para empezar.</p>';
         return;
       }
 
-      resultContainer.innerHTML = sugerencias
+      container.innerHTML = sugerencias
         .map(
           (item) => `
-        <div style="background:var(--bg-primary); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; align-items:center; gap:10px;">
-          <img src="${item.imagenUrl || "https://via.placeholder.com/40"}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+        <div class="trend-card" style="background:var(--surface); padding:15px; border-radius:12px; border:1px solid var(--border); display:flex; align-items:center; gap:15px;">
+          <div style="background:var(--accent); color:white; width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px;">
+            ${Math.round((item.score_relevancia || 0) * 100)}%
+          </div>
           <div>
-            <p style="margin:0; font-size:13px; font-weight:700;">${item.nombre_producto}</p>
-            <p style="margin:0; font-size:11px; color:var(--accent);">$${item.precio}</p>
+            <h4 style="margin:0; font-size:14px;">${item.nombre_producto}</h4>
+            <p style="margin:0; font-size:12px; color:var(--accent); font-weight:700;">$${item.precio}</p>
           </div>
         </div>
       `,
         )
         .join("");
     } catch (e) {
-      toast.error("Error en test de IA");
+      container.innerHTML = "Error al cargar tendencias.";
     }
   },
 
-  /* ==========================================
-     LÓGICA PEDIDOS (A_C)
-     ========================================== */
-  async loadKitchenOrders() {
-    const tbody = document.getElementById("kitchen-body");
+  async loadCafeItems() {
+    const tbody = document.getElementById("cafe-items-body");
     try {
-      const orders = await apiService.orders.getKitchen();
-      if (!orders.length) {
-        tbody.innerHTML =
-          '<tr><td colspan="4" style="text-align:center; padding:20px;">Sin pedidos activos</td></tr>';
-        return;
-      }
-      tbody.innerHTML = orders
+      const items = await apiService.cafe.getProducts(); // GET /items
+      tbody.innerHTML = items
         .map(
-          (o) => `
+          (i) => `
         <tr>
-          <td style="font-weight:700;">#${o._id.slice(-4).toUpperCase()}</td>
-          <td>${o.items.map((i) => `${i.cantidad}x ${i.nombre}`).join(", ")}</td>
-          <td>${new Date(o.fecha).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
-          <td><button class="btn-action" onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
+          <td style="font-weight:700;">${i.nombre}</td>
+          <td><span style="font-size:11px; background:var(--bg-primary); padding:4px 8px; border-radius:4px;">${i.categoria}</span></td>
+          <td style="color:var(--accent); font-weight:800;">$${i.precio}</td>
+          <td>${i.stock} un.</td>
         </tr>
       `,
         )
         .join("");
     } catch (e) {
-      tbody.innerHTML = '<tr><td colspan="4">Error de conexión</td></tr>';
+      tbody.innerHTML = "Error al cargar catálogo.";
     }
   },
 
-  async completeOrder(id) {
-    try {
-      await apiService.orders.markAsReady(id);
-      toast.success("Pedido listo");
-      await this.loadKitchenOrders();
-    } catch (e) {
-      toast.error("Error al actualizar");
-    }
-  },
-
-  /* ==========================================
-     VISTA A: MAESTRO (MARKETPLACE + COMUNIDAD)
-     ========================================== */
-  async renderMasterInterface(parent) {
+  /* ============================================================
+     PANEL A: ADMINISTRACIÓN MAESTRA (MARKETPLACE)
+     ============================================================ */
+  async renderMarketPanel(parent) {
     parent.innerHTML = `
-      <section class="stats-grid" style="margin-bottom:30px;">
-        <div class="stat-card">
-          <span style="color:var(--text-secondary); font-size:13px;">Comunidad</span>
-          <p id="stat-users" style="font-size:32px; font-weight:900; margin:5px 0;">--</p>
-        </div>
-      </section>
+      <div style="margin-bottom:30px;">
+        <h1 style="margin:0; font-weight:900;">Dashboard Maestro</h1>
+        <p style="color:var(--text-secondary); margin:0;">Moderación de Marketplace</p>
+      </div>
 
-      <div class="table-section">
-        <h2 style="margin-bottom:15px; font-weight:800;">Aprobaciones Market</h2>
+      <div class="stats-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:40px;">
+        <div class="stat-card" style="background:var(--surface); padding:20px; border-radius:15px; border:1px solid var(--border);">
+          <span style="font-size:12px; color:var(--text-secondary); font-weight:700;">PRODUCTOS ACTIVOS</span>
+          <p id="market-active-count" style="font-size:35px; font-weight:900; margin:10px 0; color:var(--success)">--</p>
+        </div>
+        <div class="stat-card" style="background:var(--surface); padding:20px; border-radius:15px; border:1px solid var(--border);">
+          <span style="font-size:12px; color:var(--text-secondary); font-weight:700;">POR REVISAR</span>
+          <p id="market-pending-count" style="font-size:35px; font-weight:900; margin:10px 0; color:#f59e0b">--</p>
+        </div>
+      </div>
+
+      <div class="pending-section">
+        <h3 style="margin-bottom:20px; font-weight:800;">Cola de Moderación</h3>
         <div class="tc-table-container">
           <table>
             <thead>
               <tr><th>Producto</th><th>Vendedor</th><th>Precio</th><th>Acción</th></tr>
             </thead>
-            <tbody id="pending-body"></tbody>
+            <tbody id="market-pending-body"></tbody>
           </table>
         </div>
       </div>
     `;
-    await this.loadMasterData();
+
+    await this.loadMarketData();
   },
 
-  async loadMasterData() {
+  async loadMarketData() {
     try {
-      const [stats, pending] = await Promise.all([
-        apiService.admin.getStats(),
-        apiService.market.getPending(),
-      ]);
-      document.getElementById("stat-users").textContent =
-        stats.usuariosTotal || 0;
-      const tbody = document.getElementById("pending-body");
-      if (!pending.length) {
+      const stats = await apiService.market.getStats(); // GET /admin/stats
+      const pending = await apiService.market.getPending(); // GET /admin/pendientes
+
+      document.getElementById("market-active-count").textContent =
+        stats.activos;
+      document.getElementById("market-pending-count").textContent =
+        stats.pendientes;
+
+      const tbody = document.getElementById("market-pending-body");
+      if (pending.length === 0) {
         tbody.innerHTML =
-          '<tr><td colspan="4" style="text-align:center;">Nada pendiente</td></tr>';
+          '<tr><td colspan="4" style="text-align:center; padding:30px; opacity:0.5;">No hay productos pendientes de revisión</td></tr>';
         return;
       }
+
       tbody.innerHTML = pending
         .map(
-          (item) => `
+          (p) => `
         <tr>
-          <td>${item.titulo}</td>
-          <td>${item.nombreVendedor}</td>
-          <td>$${item.precio}</td>
-          <td><button class="btn-verify" onclick="adminController.verifyItem('${item._id}')">Aprobar</button></td>
+          <td><div style="font-weight:700;">${p.titulo}</div><small style="opacity:0.6;">${p.categoria}</small></td>
+          <td>${p.nombreVendedor}</td>
+          <td style="font-weight:800; color:var(--accent);">$${p.precio}</td>
+          <td>
+            <button onclick="adminController.approveItem('${p._id}')" style="background:var(--success); color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
+              Aprobar
+            </button>
+          </td>
         </tr>
       `,
         )
         .join("");
     } catch (e) {
-      console.error(e);
+      console.error("Error cargando Marketplace", e);
     }
   },
 
-  async verifyItem(id) {
+  /* ============================================================
+     ACCIONES GLOBALES
+     ============================================================ */
+  async runAction(type) {
     try {
-      await apiService.market.moderate(id, { estatus: "activo" });
-      toast.success("Producto aprobado");
-      await this.loadMasterData();
+      const res =
+        type === "train"
+          ? await apiService.ia.train()
+          : await apiService.ia.reset();
+      toast.success(res.message || "Operación realizada");
+      if (type === "train" || type === "reset") await this.loadTrends();
     } catch (e) {
-      toast.error("Error al moderar");
+      toast.error("Error en servidor");
+    }
+  },
+
+  async approveItem(id) {
+    try {
+      await apiService.market.moderate(id, { estatus: "activo" }); // PATCH /moderate/:id
+      toast.success("Producto activado en el Marketplace");
+      await this.loadMarketData();
+    } catch (e) {
+      toast.error("Error al moderar producto");
     }
   },
 };
