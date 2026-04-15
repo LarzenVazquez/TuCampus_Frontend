@@ -107,23 +107,23 @@ function renderProductos(productos) {
   productosVisibles.forEach((prod) => {
     const card = document.createElement("div");
     card.className = "menu-card";
-    card.innerHTML = `
+card.innerHTML = `
+        <a href="/store/producto.html?id=${prod._id}" style="text-decoration: none; color: inherit; display: block;">
             <div class="card-img" style="height: 180px; background: var(--bg-secondary); overflow: hidden; border-radius: 15px 15px 0 0;">
                 <img src="${prod.imagenUrl || "/img/placeholder-food.jpg"}" alt="${prod.nombre}" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
-            <div class="card-info" style="padding: 15px;">
+            <div class="card-info" style="padding: 15px; padding-bottom: 0;">
                 <h4 style="font-weight: 700; margin-bottom: 5px;">${prod.nombre}</h4>
-                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; height: 32px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${prod.descripcion || ""}</p>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; flex-direction: column;">
-                        <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
-                    </div>
-                    <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
-                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; height: 32px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${prod.descripcion || ""}</p>
             </div>
-        `;
+        </a>
+        <div style="padding: 0 15px 15px 15px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
+            <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+    `;
 
     card.querySelector(".add-to-cart-btn").onclick = () =>
       agregarAlCarrito(prod);
