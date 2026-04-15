@@ -28,10 +28,12 @@
       import { adminController } from "/src/js/controllers/adminController.js";
       import { toast } from "/src/js/toast.js";
 
+      // Globales para el tema
       window.toggleTheme = toggleTheme;
       initTheme();
 
       document.addEventListener("DOMContentLoaded", () => {
+        // 1. Cargar datos del usuario en el Header
         const user = sessionManager.getUser();
         if (user) {
           document.getElementById("admin-name").textContent = user.nombre;
@@ -39,56 +41,58 @@
             `Bienvenido, ${user.nombre.split(" ")[0]}`;
         }
 
+        // 2. Inicializar el controlador (Maneja Roles y Datos)
         adminController.init();
 
-        // LOGOUT
+        // 3. DELEGACIÓN DE EVENTOS PARA LOGOUT (Captura el click en el sidebar dinámico)
         document.addEventListener("click", async (e) => {
           const logoutBtn = e.target.closest("#admin-logout-btn");
           if (logoutBtn) {
             e.preventDefault();
+
             const result = await Swal.fire({
-              title: "¿Cerrar sesión?",
+              title: "¿Cerrar sesión administrativa?",
+              text: "Se finalizará tu acceso al panel de control.",
               icon: "warning",
               showCancelButton: true,
               confirmButtonText: "Sí, salir",
+              cancelButtonText: "Cancelar",
               confirmButtonColor: "#ff4d4d",
-              background: "var(--bg-primary)",
-              color: "var(--text-primary)",
+              cancelButtonColor: "var(--bg-secondary, #3085d6)",
+              background: "var(--bg-primary, #1a1a1a)",
+              color: "var(--text-primary, #ffffff)",
+              heightAuto: false,
             });
 
             if (result.isConfirmed) {
-              await sessionManager.logout();
-              window.location.replace("/index.html");
+              try {
+                toast.info("Cerrando sesión...");
+                await sessionManager.logout();
+                window.location.replace("/index.html");
+              } catch (error) {
+                console.error("Error en logout:", error);
+                localStorage.clear();
+                window.location.replace("/index.html");
+              }
             }
           }
         });
+
+        // 4. Iluminar link activo en el sidebar
+        const checkSidebar = setInterval(() => {
+          const dashboardLink = document.getElementById("link-dashboard");
+          if (dashboardLink) {
+            dashboardLink.classList.add("active");
+            clearInterval(checkSidebar);
+          }
+        }, 100);
       });
     </script>
   </head>
 
   <body class="dark">
     <div class="admin-layout">
-      <aside class="admin-sidebar">
-        <div class="sidebar-logo" style="padding: 20px; text-align: center">
-          <img src="/src/img/logo.png" alt="Logo" style="width: 50px" />
-        </div>
-        <ul class="admin-menu" id="admin-menu-items"></ul>
-        <div class="sidebar-footer" style="margin-top: auto; padding: 20px">
-          <a
-            href="#"
-            id="admin-logout-btn"
-            style="
-              color: var(--error);
-              display: flex;
-              gap: 10px;
-              align-items: center;
-              text-decoration: none;
-            "
-          >
-            <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
-          </a>
-        </div>
-      </aside>
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
 
       <main class="admin-main">
         <header
@@ -104,7 +108,7 @@
               Bienvenido
             </h1>
             <p style="color: var(--text-secondary)">
-              Panel de administración centralizada.
+              Aquí está lo que está pasando hoy en el campus.
             </p>
           </div>
 
@@ -124,7 +128,7 @@
                 Cargando...
               </p>
               <p style="font-size: 12px; color: var(--text-secondary)">
-                Admin Mode
+                Panel de Control
               </p>
             </div>
             <div
@@ -139,30 +143,51 @@
 
         <section class="stats-grid" id="admin-stats-container">
           <div class="stat-card">
-            <span class="stat-label">Ventas Hoy</span>
+            <div style="display: flex; justify-content: space-between">
+              <span class="stat-label">Ventas Totales</span>
+              <i
+                class="fa-solid fa-dollar-sign"
+                style="color: var(--success)"
+              ></i>
+            </div>
             <p class="stat-value" id="stat-sales">$0.00</p>
           </div>
+
           <div class="stat-card">
-            <span class="stat-label">Pedidos Hoy</span>
+            <div style="display: flex; justify-content: space-between">
+              <span class="stat-label">Pedidos Hoy</span>
+              <i
+                class="fa-solid fa-shopping-bag"
+                style="color: var(--accent)"
+              ></i>
+            </div>
             <p class="stat-value" id="stat-orders">0</p>
           </div>
+
           <div class="stat-card">
-            <span class="stat-label">Stock Crítico</span>
+            <div style="display: flex; justify-content: space-between">
+              <span class="stat-label">Stock Crítico</span>
+              <i
+                class="fa-solid fa-triangle-exclamation"
+                style="color: #f59e0b"
+              ></i>
+            </div>
             <p class="stat-value" id="stat-stock">0 Items</p>
           </div>
+
           <div class="stat-card" id="community-stats-section">
-            <span class="stat-label">Usuarios Totales</span>
+            <div style="display: flex; justify-content: space-between">
+              <span class="stat-label">Comunidad</span>
+              <i class="fa-solid fa-users" style="color: var(--accent)"></i>
+            </div>
             <p class="stat-value" id="stat-users">0</p>
           </div>
         </section>
 
-        <div id="ia-results-container" style="margin-bottom: 30px"></div>
-
-        <div id="marketplace-admin-list" style="margin-bottom: 30px"></div>
-
         <h2 id="table-title" style="font-weight: 800; margin-bottom: 20px">
-          Gestión de Órdenes
+          Pedidos Recientes
         </h2>
+
         <div class="tc-table-container">
           <table id="kitchen-table">
             <thead>
@@ -182,63 +207,29 @@
     </div>
 
     <style>
-      .admin-layout {
-        display: flex;
-        min-height: 100vh;
-      }
-      .admin-sidebar {
-        width: 260px;
-        background: var(--surface);
-        border-right: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-      }
-      .admin-menu {
-        list-style: none;
-        padding: 20px 0;
-        margin: 0;
-      }
-      .admin-menu li a {
-        padding: 12px 25px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        color: var(--text-primary);
-        text-decoration: none;
-        transition: 0.3s;
-      }
-      .admin-menu li a:hover {
-        background: var(--bg-secondary);
-      }
-      .admin-menu li.active a {
-        background: var(--accent-alpha);
-        color: var(--accent);
-        border-right: 4px solid var(--accent);
-      }
-
       .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 20px;
         margin-bottom: 30px;
       }
-      .stat-card {
-        background: var(--surface);
-        padding: 20px;
-        border-radius: 15px;
-        border: 1px solid var(--border);
+      .action-ready-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
       }
-      .stat-label {
-        font-size: 12px;
-        color: var(--text-secondary);
-        text-transform: uppercase;
-        font-weight: 700;
+      .action-ready-btn:hover {
+        background: var(--success);
+        transform: scale(1.05);
       }
-      .stat-value {
-        font-size: 24px;
-        font-weight: 900;
-        margin-top: 5px;
-        color: var(--text-primary);
+      #link-dashboard.active {
+        background: var(--accent-alpha);
+        color: var(--accent);
+        border-right: 3px solid var(--accent);
       }
     </style>
   </body>
