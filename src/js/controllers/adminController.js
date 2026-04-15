@@ -1,156 +1,129 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../../js/sessionManager.js";
-import { toast } from "../toast.js";
 
 export const adminController = {
   async init() {
     const user = sessionManager.getUser();
     if (!user) return;
-    const rol = user.rol.trim();
+    const rol = user.rol ? String(user.rol).trim() : "";
 
-    this.renderSidebarByRole(rol);
+    // 1. Inyectar Header (Común para ambos pero con datos del user)
+    this.renderHeader(user);
 
-    try {
-      if (rol === "A") {
-        await this.loadAdminMasterData();
-      } else if (rol === "A_C") {
-        await this.loadKitchenData();
-      }
-    } catch (error) {
-      console.error("Error en la carga inicial:", error);
-    }
-  },
-
-  renderSidebarByRole(rol) {
-    const menuItems = document.getElementById("admin-menu-items");
-    if (!menuItems) return;
-
+    // 2. Inyectar Estructura según Rol
     if (rol === "A") {
-      menuItems.innerHTML = `
-        <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
-        <li id="link-users"><a href="/admin/usuarios.html"><i class="fa-solid fa-users"></i> Usuarios</a></li>
-        <li id="link-products"><a href="/admin/productos.html"><i class="fa-solid fa-box"></i> Productos</a></li>
-        <li id="link-verify"><a href="/admin/verificaciones.html"><i class="fa-solid fa-user-check"></i> Verificaciones</a></li>
-        <li id="link-ia"><a href="/admin/ia-control.html"><i class="fa-solid fa-robot"></i> Control IA</a></li>
-      `;
+      this.renderAdminLayout();
+      await this.loadAdminData();
     } else {
-      menuItems.innerHTML = `
-        <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-utensils"></i> Cocina</a></li>
-      `;
+      this.renderKitchenLayout();
+      await this.loadKitchenOrders();
     }
   },
 
-  async loadAdminMasterData() {
-    await this.loadOperationalStats();
-    await this.loadCommunityStats();
-    await this.loadKitchenOrders();
+  renderHeader(user) {
+    const header = document.getElementById("admin-header-content");
+    header.innerHTML = `
+      <div class="admin-header" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px;">
+        <div>
+          <h1 style="font-size:32px; font-weight:900;">Hola, ${user.nombre.split(" ")[0]}</h1>
+          <p style="color:var(--text-secondary)">Panel de control operativo</p>
+        </div>
+        <div class="header-user-card" style="display:flex; align-items:center; gap:15px; background:var(--surface); padding:10px 20px; border-radius:50px; border:1px solid var(--border);">
+          <div style="text-align:right">
+            <p style="font-size:14px; font-weight:700; margin:0;">${user.nombre}</p>
+            <p style="font-size:11px; color:var(--accent); margin:0;">${user.rol === "A" ? "Administrador" : "Staff Cocina"}</p>
+          </div>
+          <div class="user-avatar-circle" style="width:40px; height:40px; background:var(--bg-primary); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--accent);">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
-  async loadKitchenData() {
-    const statsContainer = document.getElementById("admin-stats-container");
-    if (statsContainer) statsContainer.style.display = "none";
-    await this.loadKitchenOrders();
+  renderAdminLayout() {
+    const container = document.getElementById("dynamic-content");
+    container.innerHTML = `
+      <section class="stats-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px; margin-bottom:30px;">
+        <div class="stat-card">${this.statTpl("Ventas Totales", "stat-sales", "fa-dollar-sign", "var(--success)")}</div>
+        <div class="stat-card">${this.statTpl("Pedidos Hoy", "stat-orders", "fa-receipt", "var(--accent)")}</div>
+        <div class="stat-card">${this.statTpl("Comunidad", "stat-users", "fa-users", "var(--accent)")}</div>
+      </section>
+      
+      <h2 style="font-weight:800; margin-bottom:20px;">Últimos Pedidos</h2>
+      <div class="tc-table-container">${this.tableTpl()}</div>
+    `;
   },
 
-  async loadOperationalStats() {
+  renderKitchenLayout() {
+    const container = document.getElementById("dynamic-content");
+    container.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <h2 style="font-weight:800; margin:0;">Monitor de Cocina</h2>
+        <span style="background:#ef4444; color:white; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:900;">LIVE</span>
+      </div>
+      <div class="tc-table-container">${this.tableTpl()}</div>
+    `;
+  },
+
+  // Templates auxiliares para no repetir código
+  statTpl(label, id, icon, color) {
+    return `
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span style="color:var(--text-secondary); font-size:13px;">${label}</span>
+        <i class="fa-solid ${icon}" style="color:${color}"></i>
+      </div>
+      <p id="${id}" style="font-size:24px; font-weight:900; margin:0;">--</p>
+    `;
+  },
+
+  tableTpl() {
+    return `
+      <table id="kitchen-table">
+        <thead>
+          <tr>
+            <th>Orden</th><th>Detalle</th><th>Estado</th><th>Hora</th><th>Acción</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    `;
+  },
+
+  async loadAdminData() {
     try {
       const stats = await apiService.orders.getGlobalStats();
-      this.updateStatElement(
-        "stat-sales",
-        `$${(stats.ingresosTotales || 0).toFixed(2)}`,
-      );
-      this.updateStatElement("stat-orders", stats.pedidosHoy || 0);
-      this.updateStatElement("stat-stock", `${stats.stockBajo || 0} Items`);
+      const comm = await apiService.admin.getStats();
+      document.getElementById("stat-sales").textContent =
+        `$${stats.ingresosTotales.toFixed(2)}`;
+      document.getElementById("stat-orders").textContent = stats.pedidosHoy;
+      document.getElementById("stat-users").textContent = comm.usuariosTotal;
+      await this.loadKitchenOrders();
     } catch (e) {
-      console.warn("Error en stats operacionales");
+      console.error(e);
     }
-  },
-
-  async loadCommunityStats() {
-    try {
-      const stats = await apiService.admin.getStats();
-      this.updateStatElement("stat-users", stats.usuariosTotal || 0);
-    } catch (e) {
-      console.warn("Error en stats de comunidad");
-    }
-  },
-
-  updateStatElement(id, value) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
   },
 
   async loadKitchenOrders() {
     const tbody = document.querySelector("#kitchen-table tbody");
     if (!tbody) return;
-
     try {
       const orders = await apiService.orders.getKitchenOrders();
-
       tbody.innerHTML = orders
-        .map((o) => {
-          // Mapeamos los items en divs separados para que no sea un "monton de chingadera"
-          const itemsHtml = o.items
-            .map(
-              (i) => `
-          <div class="order-item-row">
-            <span class="qty">${i.cantidad || 1}x</span>
-            <span class="product-name">${i.nombre}</span>
-          </div>
-        `,
-            )
-            .join("");
-
-          const timeHtml = `
-          <div class="time-container">
-            <div class="time-main">${new Date(o.fecha).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-            <div class="time-relative" style="font-size: 10px; opacity: 0.6;">Hoy</div>
-          </div>
-        `;
-
-          return `
-          <tr>
-            <td>
-              <div class="order-id">#${o._id.slice(-4).toUpperCase()}</div>
-            </td>
-            <td>
-              <div class="items-list-container">
-                ${itemsHtml}
-              </div>
-            </td>
-            <td>
-              <div class="status-wrapper">
-                <span class="badge status-paid">PAGADO</span>
-              </div>
-            </td>
-            <td>${timeHtml}</td>
-            <td>
-              <div class="price-tag">$${o.total.toFixed(2)}</div>
-            </td>
-            <td>
-              <div class="actions-container">
-                <button class="action-ready-btn" onclick="adminController.completeOrder('${o._id}')">
-                  <i class="fa-solid fa-check"></i> Listo
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-        })
+        .map(
+          (o) => `
+        <tr>
+          <td>#${o._id.slice(-4).toUpperCase()}</td>
+          <td>${o.items.map((i) => `<div>${i.cantidad}x ${i.nombre}</div>`).join("")}</td>
+          <td><span class="badge" style="background:var(--accent-alpha); color:var(--accent); padding:4px 8px; border-radius:4px; font-size:11px;">PAGADO</span></td>
+          <td>${new Date(o.fecha).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
+          <td><button class="action-ready-btn" onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
+        </tr>
+      `,
+        )
         .join("");
     } catch (e) {
-      tbody.innerHTML =
-        "<tr><td colspan='6'><div class='error-msg'>Error al cargar pedidos</div></td></tr>";
-    }
-  },
-
-  async completeOrder(id) {
-    try {
-      await apiService.orders.markAsReady(id);
-      toast.success("Pedido enviado a despacho");
-      this.loadKitchenOrders(); // Recarga solo la tabla, no todo el init
-    } catch (e) {
-      toast.error("No se pudo completar la orden");
+      tbody.innerHTML = "<tr><td colspan='5'>Sin pedidos</td></tr>";
     }
   },
 };
