@@ -315,5 +315,17 @@ export const apiService = {
       const { data } = await api.get("/market/admin/pendientes");
       return data;
     },
+    getStats: async () => {
+      const { data } = await api.get("/market/admin/stats");
+      return data;
+    },
+    getPending: async () => {
+      const { data } = await api.get("/market/admin/pendientes");
+      return data;
+    },
+    moderate: async (id, payload) => {
+      const { data } = await api.patch(`/market/moderate/${id}`, payload);
+      return data;
+    },
   },
 };

@@ -9,7 +9,8 @@ export const adminController = {
     const rol = String(user.rol).trim();
 
     const container = document.getElementById("dynamic-content");
-    container.innerHTML = ""; // Limpieza total
+    if (!container) return;
+    container.innerHTML = "";
 
     if (rol === "A_C") {
       await this.renderCafeteriaPanel(container);
@@ -43,7 +44,8 @@ export const adminController = {
           <i class="fa-solid fa-fire" style="color:#f59e0b"></i> Tendencias de la Hora (Live)
         </h3>
         <div id="trends-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:15px;">
-           </div>
+           <p style="opacity:0.5;">Cargando tendencias...</p>
+        </div>
       </div>
 
       <div class="inventory-section">
@@ -66,12 +68,13 @@ export const adminController = {
   async loadTrends() {
     const container = document.getElementById("trends-container");
     try {
-      const data = await apiService.ia.getResults(); // GET /results
+      // Cambio: apiService.ia.getResults según tu archivo de servicios
+      const data = await apiService.ia.getResults();
       const sugerencias = data.sugerencias || [];
 
       if (sugerencias.length === 0) {
         container.innerHTML =
-          '<p style="opacity:0.5;">Sin tendencias calculadas. Entrena la IA para empezar.</p>';
+          '<p style="opacity:0.5;">Sin tendencias. Entrena la IA para empezar.</p>';
         return;
       }
 
@@ -91,14 +94,16 @@ export const adminController = {
         )
         .join("");
     } catch (e) {
-      container.innerHTML = "Error al cargar tendencias.";
+      container.innerHTML =
+        "<p style='color:var(--error)'>Error al cargar tendencias.</p>";
     }
   },
 
   async loadCafeItems() {
     const tbody = document.getElementById("cafe-items-body");
     try {
-      const items = await apiService.cafe.getProducts(); // GET /items
+      // Cambio: apiService.products.getAll (así lo definiste en apiservices.js)
+      const items = await apiService.products.getAll();
       tbody.innerHTML = items
         .map(
           (i) => `
@@ -112,7 +117,8 @@ export const adminController = {
         )
         .join("");
     } catch (e) {
-      tbody.innerHTML = "Error al cargar catálogo.";
+      tbody.innerHTML =
+        "<tr><td colspan='4'>Error al cargar catálogo.</td></tr>";
     }
   },
 
@@ -155,18 +161,19 @@ export const adminController = {
 
   async loadMarketData() {
     try {
-      const stats = await apiService.market.getStats(); // GET /admin/stats
-      const pending = await apiService.market.getPending(); // GET /admin/pendientes
+      // Uso correcto de los métodos del apiService corregido
+      const stats = await apiService.market.getStats();
+      const pending = await apiService.market.getPending();
 
       document.getElementById("market-active-count").textContent =
-        stats.activos;
+        stats.activos || 0;
       document.getElementById("market-pending-count").textContent =
-        stats.pendientes;
+        stats.pendientes || 0;
 
       const tbody = document.getElementById("market-pending-body");
-      if (pending.length === 0) {
+      if (!pending || pending.length === 0) {
         tbody.innerHTML =
-          '<tr><td colspan="4" style="text-align:center; padding:30px; opacity:0.5;">No hay productos pendientes de revisión</td></tr>';
+          '<tr><td colspan="4" style="text-align:center; padding:30px; opacity:0.5;">No hay productos pendientes</td></tr>';
         return;
       }
 
@@ -175,7 +182,7 @@ export const adminController = {
           (p) => `
         <tr>
           <td><div style="font-weight:700;">${p.titulo}</div><small style="opacity:0.6;">${p.categoria}</small></td>
-          <td>${p.nombreVendedor}</td>
+          <td>${p.vendedor?.nombre || "Estudiante"}</td>
           <td style="font-weight:800; color:var(--accent);">$${p.precio}</td>
           <td>
             <button onclick="adminController.approveItem('${p._id}')" style="background:var(--success); color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
@@ -201,7 +208,7 @@ export const adminController = {
           ? await apiService.ia.train()
           : await apiService.ia.reset();
       toast.success(res.message || "Operación realizada");
-      if (type === "train" || type === "reset") await this.loadTrends();
+      await this.loadTrends();
     } catch (e) {
       toast.error("Error en servidor");
     }
@@ -209,8 +216,9 @@ export const adminController = {
 
   async approveItem(id) {
     try {
-      await apiService.market.moderate(id, { estatus: "activo" }); // PATCH /moderate/:id
-      toast.success("Producto activado en el Marketplace");
+      // Sincronizado con apiService.market.moderate(id, estatus, motivo)
+      await apiService.market.moderate(id, "activo");
+      toast.success("Producto activado");
       await this.loadMarketData();
     } catch (e) {
       toast.error("Error al moderar producto");
@@ -218,4 +226,5 @@ export const adminController = {
   },
 };
 
+// Exponer al objeto global para que funcionen los onclick del HTML dinámico
 window.adminController = adminController;
