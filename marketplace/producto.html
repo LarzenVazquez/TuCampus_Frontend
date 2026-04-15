@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Detalle del Artículo</title>
+
+    <script type="module" src="/src/js/guard.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script src="https://kit.fontawesome.com/1f47fb468a.js" crossorigin="anonymous"></script>
+    <script type="module">
+      import { initTheme } from "/src/js/theme.js";
+      initTheme();
+    </script>
+    <script type="module" src="/src/js/loader.js" defer></script>
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main class="tc-main-layout" style="max-width: 1200px; margin: 0 auto; width: 95%; padding-bottom: 120px;">
+      <div style="margin: 20px 0">
+        <a href="javascript:history.back()" style="text-decoration: none; color: var(--text-secondary); font-weight: 600;">
+          <i class="fa-solid fa-arrow-left"></i> Volver al Marketplace
+        </a>
+      </div>
+
+      <section class="product-detail-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: start;">
+        
+        <div id="mkt-img-container" style="background: var(--elevated); border-radius: 24px; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); overflow: hidden;">
+          <img id="mkt-img" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;" />
+          <i id="mkt-icon" class="fa-solid fa-spinner fa-spin" style="font-size: 80px; color: var(--accent)"></i>
+        </div>
+
+        <div class="product-info-box">
+          <span id="mkt-category" style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 1px;">
+            Cargando...
+          </span>
+          
+          <h1 id="mkt-title" style="margin: 10px 0; font-size: clamp(28px, 5vw, 40px); font-weight: 900;">
+            Cargando Artículo...
+          </h1>
+
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+            <span id="mkt-price" style="font-size: 32px; font-weight: 900; color: var(--success)">$0.00</span>
+            <span id="mkt-status" style="background: rgba(99, 102, 241, 0.1); color: var(--accent); padding: 5px 12px; border-radius: 8px; font-size: 14px; font-weight: 700;">
+              Verificando...
+            </span>
+          </div>
+
+          <div style="margin-bottom: 30px; padding: 15px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border);">
+            <p style="margin: 0; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; font-weight: bold; margin-bottom: 8px;">Descripción del vendedor</p>
+            <p id="mkt-desc" style="color: var(--text-primary); line-height: 1.6; font-size: 15px; margin: 0;">
+              Por favor espera...
+            </p>
+          </div>
+
+          <button id="btn-contact-seller" class="tc-btn-main" style="width: 100%; padding: 20px; font-size: 18px; border-radius: 16px; display: flex; justify-content: center; align-items: center; gap: 10px; background: var(--accent);">
+            <i class="fa-solid fa-comments"></i> Contactar Vendedor
+          </button>
+          
+          <p style="text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 15px;">
+            <i class="fa-solid fa-shield-halved"></i> Acuerda el pago y entrega de forma segura en el campus.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <nav id="main-nav" class="bottom-nav"></nav>
+    <script type="module" src="/src/js/controllers/marketProductoController.js"></script>
+  </body>
+</html>

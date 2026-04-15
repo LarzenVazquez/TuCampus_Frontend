@@ -176,28 +176,31 @@ export const marketController = {
    * --- RENDERIZADORES AUXILIARES ---
    */
 
-  renderProducts(productos, container) {
+renderProducts(productos, container) {
     container.innerHTML = productos
       .map(
         (prod) => `
-      <article class="menu-card" data-id="${prod._id}">
-        <div style="height: 120px; background: var(--elevated); display: flex; align-items: center; justify-content: center; border-radius: 12px 12px 0 0; overflow: hidden;">
-          ${
-            prod.imagenes?.[0]
-              ? `<img src="${prod.imagenes[0]}" style="width: 100%; height: 100%; object-fit: cover;">`
-              : `<i class="fa-solid fa-tag" style="font-size: 40px; color: var(--accent)"></i>`
-          }
-        </div>
-        <div class="menu-info" style="padding: 15px">
-          <h4 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${prod.titulo}</h4>
-          <p style="font-size: 12px; color: var(--text-secondary)">Vendedor: ${prod.nombreVendedor || "Usuario"}</p>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-            <span style="font-weight: 900; color: var(--accent)">$${Number(prod.precio).toFixed(2)}</span>
-            <a href="/marketplace/chat.html?vendedor_id=${prod.vendedorId}&producto_id=${prod._id}" 
-               style="background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none;">
-              <i class="fa-solid fa-comment-dots"></i>
-            </a>
+      <article class="menu-card" data-id="${prod._id}" style="position: relative;">
+        <a href="/marketplace/producto.html?id=${prod._id}" style="text-decoration: none; color: inherit; display: block;">
+          <div style="height: 120px; background: var(--elevated); display: flex; align-items: center; justify-content: center; border-radius: 12px 12px 0 0; overflow: hidden;">
+            ${
+              prod.imagenes?.[0]
+                ? `<img src="${prod.imagenes[0]}" style="width: 100%; height: 100%; object-fit: cover;">`
+                : `<i class="fa-solid fa-tag" style="font-size: 40px; color: var(--accent)"></i>`
+            }
           </div>
+          <div class="menu-info" style="padding: 15px; padding-bottom: 0;">
+            <h4 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${prod.titulo}</h4>
+            <p style="font-size: 12px; color: var(--text-secondary)">Vendedor: ${prod.nombreVendedor || "Usuario"}</p>
+          </div>
+        </a>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px;">
+          <span style="font-weight: 900; color: var(--accent)">$${Number(prod.precio).toFixed(2)}</span>
+          <a href="/marketplace/chat.html?vendedor_id=${prod.vendedorId}&producto_id=${prod._id}" 
+             style="background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; position: relative; z-index: 2;">
+            <i class="fa-solid fa-comment-dots"></i>
+          </a>
         </div>
       </article>
     `,
