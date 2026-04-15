@@ -3,13 +3,16 @@ import { sessionManager } from "../../js/sessionManager.js";
 import { toast } from "../toast.js";
 
 export const adminController = {
+  currentSuggestions: [], // Para guardar resultados de consulta IA
+
   async init() {
     const user = sessionManager.getUser();
     if (!user) return;
     const rol = String(user.rol).trim();
 
     const container = document.getElementById("dynamic-content");
-    container.innerHTML = '<div class="loader-admin">Cargando panel...</div>';
+    container.innerHTML =
+      '<div style="text-align:center; padding:50px;"><i class="fa-solid fa-circle-notch fa-spin"></i></div>';
 
     if (rol === "A_C") {
       await this.renderKitchenInterface(container);
@@ -23,26 +26,31 @@ export const adminController = {
      ========================================== */
   async renderKitchenInterface(parent) {
     parent.innerHTML = `
-      <div class="ia-controls" style="display:flex; gap:10px; margin-bottom:30px;">
-        <button class="btn-primary" id="btn-train-ia" style="padding:10px 20px; cursor:pointer;">
-          <i class="fa-solid fa-brain"></i> Entrenar IA
-        </button>
-        <button class="btn-secondary" id="btn-reset-ia" style="padding:10px 20px; cursor:pointer;">
-          <i class="fa-solid fa-rotate-right"></i> Resetear IA
-        </button>
+      <div class="ia-panel" style="background:var(--surface); padding:25px; border-radius:15px; border:1px solid var(--border); margin-bottom:30px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h2 style="margin:0; font-size:18px;"><i class="fa-solid fa-brain" style="color:var(--accent)"></i> Gestión de IA</h2>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-primary" onclick="adminController.handleIATask('train')" style="padding:8px 15px; font-size:12px;">Entrenar</button>
+            <button class="btn-secondary" onclick="adminController.handleIATask('reset')" style="padding:8px 15px; font-size:12px;">Reset</button>
+          </div>
+        </div>
+
+        <div class="ia-search-box" style="display:flex; gap:10px; margin-bottom:15px;">
+          <input type="text" id="ia-admin-query" placeholder="Prueba la IA (ej: algo salado de $50)..." 
+                 style="flex-grow:1; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--bg-primary); color:white;">
+          <button onclick="adminController.testIA()" style="background:var(--accent); border:none; color:white; padding:0 20px; border-radius:8px; cursor:pointer;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+        <div id="ia-test-results" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px;"></div>
       </div>
 
       <div class="table-section">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-          <h2 style="margin:0; font-weight:800;">Pedidos en Cocina</h2>
-          <span class="live-dot" style="background:#ef4444; color:white; padding:2px 8px; border-radius:4px; font-size:10px;">LIVE</span>
-        </div>
+        <h2 style="margin-bottom:15px; font-weight:800;">Monitor de Pedidos</h2>
         <div class="tc-table-container">
           <table>
             <thead>
-              <tr>
-                <th>Orden</th><th>Detalle</th><th>Hora</th><th>Acción</th>
-              </tr>
+              <tr><th>Orden</th><th>Detalle</th><th>Hora</th><th>Acción</th></tr>
             </thead>
             <tbody id="kitchen-body"></tbody>
           </table>
@@ -50,47 +58,11 @@ export const adminController = {
       </div>
     `;
 
-    document.getElementById("btn-train-ia").onclick = () =>
-      this.handleIATask("train");
-    document.getElementById("btn-reset-ia").onclick = () =>
-      this.handleIATask("reset");
-
     await this.loadKitchenOrders();
   },
 
   /* ==========================================
-     VISTA A: MAESTRO (STATS + MARKETPLACE)
-     ========================================== */
-  async renderMasterInterface(parent) {
-    parent.innerHTML = `
-      <section class="stats-grid" style="margin-bottom:30px;">
-        <div class="stat-card" style="background:var(--surface); padding:20px; border-radius:12px; border:1px solid var(--border); width:fit-content; min-width:200px;">
-          <span style="color:var(--text-secondary); font-size:13px; font-weight:600;">Comunidad</span>
-          <p id="stat-users" style="font-size:32px; font-weight:900; margin:5px 0;">--</p>
-          <small style="color:var(--accent)">Usuarios registrados</small>
-        </div>
-      </section>
-
-      <div class="table-section">
-        <h2 style="margin-bottom:15px; font-weight:800;">Verificación de Marketplace</h2>
-        <div class="tc-table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th><th>Vendedor</th><th>Precio</th><th>Estado</th><th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="pending-body"></tbody>
-          </table>
-        </div>
-      </div>
-    `;
-
-    await this.loadMasterData();
-  },
-
-  /* ==========================================
-     ACCIONES IA Y PEDIDOS (CAFETERÍA)
+     LÓGICA IA (A_C)
      ========================================== */
   async handleIATask(type) {
     try {
@@ -98,19 +70,57 @@ export const adminController = {
         type === "train"
           ? await apiService.ia.train()
           : await apiService.ia.reset();
-      toast.success(res.message || "Operación completada");
+      toast.success(res.message || "Operación IA exitosa");
     } catch (e) {
-      toast.error("Error en la IA del servidor");
+      toast.error("Error al procesar IA");
     }
   },
 
+  async testIA() {
+    const query = document.getElementById("ia-admin-query").value;
+    const resultContainer = document.getElementById("ia-test-results");
+    if (!query) return;
+
+    resultContainer.innerHTML =
+      '<p style="font-size:12px; opacity:0.6;">Consultando...</p>';
+    try {
+      const data = await apiService.ia.ask(query);
+      const sugerencias = data.sugerencias || [];
+
+      if (sugerencias.length === 0) {
+        resultContainer.innerHTML =
+          '<p style="font-size:12px; color:var(--error);">No hay resultados.</p>';
+        return;
+      }
+
+      resultContainer.innerHTML = sugerencias
+        .map(
+          (item) => `
+        <div style="background:var(--bg-primary); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; align-items:center; gap:10px;">
+          <img src="${item.imagenUrl || "https://via.placeholder.com/40"}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;">
+          <div>
+            <p style="margin:0; font-size:13px; font-weight:700;">${item.nombre_producto}</p>
+            <p style="margin:0; font-size:11px; color:var(--accent);">$${item.precio}</p>
+          </div>
+        </div>
+      `,
+        )
+        .join("");
+    } catch (e) {
+      toast.error("Error en test de IA");
+    }
+  },
+
+  /* ==========================================
+     LÓGICA PEDIDOS (A_C)
+     ========================================== */
   async loadKitchenOrders() {
     const tbody = document.getElementById("kitchen-body");
     try {
       const orders = await apiService.orders.getKitchen();
-      if (!orders || orders.length === 0) {
+      if (!orders.length) {
         tbody.innerHTML =
-          '<tr><td colspan="4" style="text-align:center; padding:20px;">No hay pedidos activos</td></tr>';
+          '<tr><td colspan="4" style="text-align:center; padding:20px;">Sin pedidos activos</td></tr>';
         return;
       }
       tbody.innerHTML = orders
@@ -118,88 +128,95 @@ export const adminController = {
           (o) => `
         <tr>
           <td style="font-weight:700;">#${o._id.slice(-4).toUpperCase()}</td>
-          <td>${o.items.map((i) => `<div style="font-size:13px;">${i.cantidad}x ${i.nombre}</div>`).join("")}</td>
+          <td>${o.items.map((i) => `${i.cantidad}x ${i.nombre}`).join(", ")}</td>
           <td>${new Date(o.fecha).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
-          <td>
-            <button class="action-ready-btn" onclick="adminController.completeOrder('${o._id}')" 
-              style="background:var(--accent); color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
-              Listo
-            </button>
-          </td>
+          <td><button class="btn-action" onclick="adminController.completeOrder('${o._id}')">Listo</button></td>
         </tr>
       `,
         )
         .join("");
     } catch (e) {
-      tbody.innerHTML =
-        '<tr><td colspan="4">Error al conectar con cocina</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4">Error de conexión</td></tr>';
     }
   },
 
   async completeOrder(id) {
     try {
       await apiService.orders.markAsReady(id);
-      toast.success("Pedido marcado como LISTO");
+      toast.success("Pedido listo");
       await this.loadKitchenOrders();
     } catch (e) {
-      toast.error("No se pudo actualizar el pedido");
+      toast.error("Error al actualizar");
     }
   },
 
   /* ==========================================
-     ACCIONES MAESTRO (MARKETPLACE)
+     VISTA A: MAESTRO (MARKETPLACE + COMUNIDAD)
      ========================================== */
+  async renderMasterInterface(parent) {
+    parent.innerHTML = `
+      <section class="stats-grid" style="margin-bottom:30px;">
+        <div class="stat-card">
+          <span style="color:var(--text-secondary); font-size:13px;">Comunidad</span>
+          <p id="stat-users" style="font-size:32px; font-weight:900; margin:5px 0;">--</p>
+        </div>
+      </section>
+
+      <div class="table-section">
+        <h2 style="margin-bottom:15px; font-weight:800;">Aprobaciones Market</h2>
+        <div class="tc-table-container">
+          <table>
+            <thead>
+              <tr><th>Producto</th><th>Vendedor</th><th>Precio</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="pending-body"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    await this.loadMasterData();
+  },
+
   async loadMasterData() {
     try {
       const [stats, pending] = await Promise.all([
         apiService.admin.getStats(),
         apiService.market.getPending(),
       ]);
-
       document.getElementById("stat-users").textContent =
         stats.usuariosTotal || 0;
-
       const tbody = document.getElementById("pending-body");
-      if (!pending || pending.length === 0) {
+      if (!pending.length) {
         tbody.innerHTML =
-          '<tr><td colspan="5" style="text-align:center; padding:20px;">Sin pendientes por revisar</td></tr>';
+          '<tr><td colspan="4" style="text-align:center;">Nada pendiente</td></tr>';
         return;
       }
-
       tbody.innerHTML = pending
         .map(
           (item) => `
         <tr>
           <td>${item.titulo}</td>
-          <td>${item.nombreVendedor || "Usuario"}</td>
+          <td>${item.nombreVendedor}</td>
           <td>$${item.precio}</td>
-          <td><span style="color:#f59e0b; font-size:12px; font-weight:700;">PENDIENTE</span></td>
-          <td>
-            <button onclick="adminController.verifyItem('${item._id}')" 
-              style="background:var(--success); color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">
-              Aprobar
-            </button>
-          </td>
+          <td><button class="btn-verify" onclick="adminController.verifyItem('${item._id}')">Aprobar</button></td>
         </tr>
       `,
         )
         .join("");
     } catch (e) {
-      console.error("Error Master Data:", e);
+      console.error(e);
     }
   },
 
   async verifyItem(id) {
     try {
-      // Usamos patch moderate/:id como está en tus rutas de market
       await apiService.market.moderate(id, { estatus: "activo" });
-      toast.success("Producto aprobado con éxito");
+      toast.success("Producto aprobado");
       await this.loadMasterData();
     } catch (e) {
-      toast.error("Error al aprobar el producto");
+      toast.error("Error al moderar");
     }
   },
 };
 
-// Exportar a window para que los onclick de los strings funcionen
 window.adminController = adminController;
