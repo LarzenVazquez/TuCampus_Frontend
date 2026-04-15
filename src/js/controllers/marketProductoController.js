@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const user = sessionManager.getUser();
       if (!user) return toast.info("Debes iniciar sesión para contactar al vendedor.");
    
-      window.location.href = `marketplace/chat/index.html?vendedor=${articulo.vendedorId}&item=${articulo.titulo}`;
+      window.location.href = `/marketplace/chat.html?vendedor_id=${articulo.vendedorId}&producto_id=${articulo._id}`;
     });
 
   } catch (error) {
