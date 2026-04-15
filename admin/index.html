@@ -28,12 +28,10 @@
       import { adminController } from "/src/js/controllers/adminController.js";
       import { toast } from "/src/js/toast.js";
 
-      // Globales para el tema
       window.toggleTheme = toggleTheme;
       initTheme();
 
       document.addEventListener("DOMContentLoaded", () => {
-        // 1. Cargar datos del usuario en el Header
         const user = sessionManager.getUser();
         if (user) {
           document.getElementById("admin-name").textContent = user.nombre;
@@ -41,44 +39,34 @@
             `Bienvenido, ${user.nombre.split(" ")[0]}`;
         }
 
-        // 2. Inicializar el controlador (Maneja Roles y Datos)
+        // Inicializa controlador de roles y datos
         adminController.init();
 
-        // 3. DELEGACIÓN DE EVENTOS PARA LOGOUT (Captura el click en el sidebar dinámico)
+        // Delegación de eventos para Logout
         document.addEventListener("click", async (e) => {
           const logoutBtn = e.target.closest("#admin-logout-btn");
           if (logoutBtn) {
             e.preventDefault();
-
             const result = await Swal.fire({
-              title: "¿Cerrar sesión administrativa?",
-              text: "Se finalizará tu acceso al panel de control.",
+              title: "¿Cerrar sesión?",
+              text: "Se finalizará tu acceso al panel.",
               icon: "warning",
               showCancelButton: true,
               confirmButtonText: "Sí, salir",
               cancelButtonText: "Cancelar",
-              confirmButtonColor: "#ff4d4d",
-              cancelButtonColor: "var(--bg-secondary, #3085d6)",
-              background: "var(--bg-primary, #1a1a1a)",
-              color: "var(--text-primary, #ffffff)",
-              heightAuto: false,
+              confirmButtonColor: "var(--accent)",
+              background: "var(--surface)",
+              color: "var(--text-primary)",
             });
 
             if (result.isConfirmed) {
-              try {
-                toast.info("Cerrando sesión...");
-                await sessionManager.logout();
-                window.location.replace("/index.html");
-              } catch (error) {
-                console.error("Error en logout:", error);
-                localStorage.clear();
-                window.location.replace("/index.html");
-              }
+              await sessionManager.logout();
+              window.location.replace("/index.html");
             }
           }
         });
 
-        // 4. Iluminar link activo en el sidebar
+        // Feedback visual de link activo
         const checkSidebar = setInterval(() => {
           const dashboardLink = document.getElementById("link-dashboard");
           if (dashboardLink) {
@@ -92,7 +80,32 @@
 
   <body class="dark">
     <div class="admin-layout">
-      <aside class="admin-sidebar" id="admin-sidebar"></aside>
+      <aside class="admin-sidebar">
+        <div
+          class="sidebar-logo"
+          style="padding: 20px; font-weight: 900; font-size: 20px"
+        >
+          TUCAMPUS <span style="color: var(--accent)">ADMIN</span>
+        </div>
+        <ul id="admin-menu-items"></ul>
+
+        <div
+          class="sidebar-footer"
+          style="position: absolute; bottom: 20px; width: 100%; padding: 0 20px"
+        >
+          <button
+            id="admin-logout-btn"
+            class="tc-btn-main"
+            style="
+              background: var(--elevated);
+              color: var(--text-primary);
+              width: 100%;
+            "
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> Salir
+          </button>
+        </div>
+      </aside>
 
       <main class="admin-main">
         <header
@@ -108,11 +121,12 @@
               Bienvenido
             </h1>
             <p style="color: var(--text-secondary)">
-              Aquí está lo que está pasando hoy en el campus.
+              Panel administrativo operativo.
             </p>
           </div>
 
           <div
+            class="admin-user-pill"
             style="
               display: flex;
               align-items: center;
@@ -128,7 +142,7 @@
                 Cargando...
               </p>
               <p style="font-size: 12px; color: var(--text-secondary)">
-                Panel de Control
+                Administrador
               </p>
             </div>
             <div
@@ -184,10 +198,12 @@
           </div>
         </section>
 
+        <div id="marketplace-admin-list" style="margin-bottom: 30px"></div>
+        <div id="ia-results-container" style="margin-bottom: 30px"></div>
+
         <h2 id="table-title" style="font-weight: 800; margin-bottom: 20px">
           Pedidos Recientes
         </h2>
-
         <div class="tc-table-container">
           <table id="kitchen-table">
             <thead>
@@ -213,23 +229,38 @@
         gap: 20px;
         margin-bottom: 30px;
       }
-      .action-ready-btn {
-        background: var(--accent);
-        color: white;
-        border: none;
-        padding: 8px 12px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: 0.3s;
+      .stat-card {
+        background: var(--surface);
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
       }
-      .action-ready-btn:hover {
-        background: var(--success);
-        transform: scale(1.05);
+      .stat-value {
+        font-size: 24px;
+        font-weight: 900;
+        margin-top: 10px;
       }
-      #link-dashboard.active {
-        background: var(--accent-alpha);
-        color: var(--accent);
-        border-right: 3px solid var(--accent);
+      .active {
+        background: rgba(99, 102, 241, 0.1) !important;
+        color: var(--accent) !important;
+        border-right: 4px solid var(--accent);
+      }
+      #admin-menu-items li {
+        list-style: none;
+        margin: 5px 15px;
+      }
+      #admin-menu-items a {
+        display: block;
+        padding: 12px 15px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-weight: 600;
+        transition: 0.2s;
+      }
+      #admin-menu-items a:hover {
+        background: var(--elevated);
+        color: var(--text-primary);
       }
     </style>
   </body>

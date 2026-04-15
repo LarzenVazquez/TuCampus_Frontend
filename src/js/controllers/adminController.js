@@ -24,12 +24,10 @@ export const adminController = {
   },
 
   renderSidebarByRole(rol) {
-    // Si usas un componente dinámico, asegúrate de que el Admin vea todo
     const menuItems = document.getElementById("admin-menu-items");
     if (!menuItems) return;
 
     if (rol === "A") {
-      // El Admin Maestro ve todo: Usuarios, Productos, Verificaciones, IA
       menuItems.innerHTML = `
         <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
         <li id="link-users"><a href="/admin/usuarios.html"><i class="fa-solid fa-users"></i> Usuarios</a></li>
@@ -38,7 +36,6 @@ export const adminController = {
         <li id="link-ia"><a href="/admin/ia-control.html"><i class="fa-solid fa-robot"></i> Control IA</a></li>
       `;
     } else {
-      // El de Cocina solo ve el Dashboard operativo
       menuItems.innerHTML = `
         <li id="link-dashboard"><a href="/admin/index.html"><i class="fa-solid fa-utensils"></i> Cocina</a></li>
       `;
@@ -46,20 +43,80 @@ export const adminController = {
   },
 
   async loadAdminMasterData() {
-    // Carga estadísticas de MySQL y MongoDB para el jefe
-    await this.loadOperationalStats(); // Ventas, Pedidos, Stock
-    await this.loadCommunityStats(); // Conteo de usuarios
-    await this.loadKitchenOrders(); // Tabla de pedidos
+    await this.loadOperationalStats();
+    await this.loadCommunityStats();
+    await this.loadKitchenOrders();
+    // Nuevo: Cargar Marketplace para el Admin Maestro
+    await this.loadMarketplaceOverview();
   },
 
   async loadKitchenData() {
-    // El de cocina solo necesita ver la tabla de pedidos
     const statsContainer = document.getElementById("admin-stats-container");
     if (statsContainer) statsContainer.style.display = "none";
     await this.loadKitchenOrders();
+    // Nuevo: Cargar Gestión de IA para Cafetería
+    await this.loadIAResults();
   },
 
-  // --- MÉTODOS DE CARGA (Asegúrate de que existan en apiService) ---
+  // --- NUEVOS MÉTODOS SOLICITADOS ---
+
+  async loadMarketplaceOverview() {
+    const container = document.getElementById("marketplace-admin-list");
+    if (!container) return;
+    try {
+      const items = await apiService.market.getAll();
+      container.innerHTML = items
+        .map(
+          (item) => `
+        <div class="tc-card" style="margin-bottom:10px; padding:15px; display:flex; justify-content:space-between;">
+          <span>${item.nombre} - <b>${item.estado}</b></span>
+        </div>
+      `,
+        )
+        .join("");
+    } catch (e) {
+      console.warn("Error marketplace");
+    }
+  },
+
+  async loadIAResults() {
+    const container = document.getElementById("ia-results-container");
+    if (!container) return;
+    try {
+      const data = await apiService.ia.getResults();
+      container.innerHTML = `
+        <div style="display:flex; gap:10px; margin-bottom:15px;">
+          <button onclick="adminController.trainIA()" class="tc-btn-main">Entrenar IA</button>
+          <button onclick="adminController.resetIA()" class="tc-btn-main" style="background:var(--error)">Reiniciar IA</button>
+        </div>
+        <pre style="font-size:12px; color:var(--text-secondary)">${JSON.stringify(data.sugerencias, null, 2)}</pre>
+      `;
+    } catch (e) {
+      console.warn("Error IA");
+    }
+  },
+
+  async trainIA() {
+    try {
+      await apiService.ia.train();
+      toast.success("IA Entrenada");
+      this.loadIAResults();
+    } catch (e) {
+      toast.error("Error al entrenar");
+    }
+  },
+
+  async resetIA() {
+    try {
+      await apiService.ia.reset();
+      toast.success("IA Reiniciada");
+      this.loadIAResults();
+    } catch (e) {
+      toast.error("Error al reiniciar");
+    }
+  },
+
+  // --- MÉTODOS ORIGINALES (SIN TOCAR) ---
 
   async loadOperationalStats() {
     try {
