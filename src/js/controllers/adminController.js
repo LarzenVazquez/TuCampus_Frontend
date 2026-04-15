@@ -8,68 +8,69 @@ export const adminController = {
     if (!user) return;
     const rol = user.rol.trim();
 
-    // 1. Limpiamos la pantalla de lo que no sirve (stats de dinero, etc)
-    this.prepareDashboard(rol);
+    // Limpieza inicial: quitamos el grid de stats que no quieres
+    const statsContainer = document.querySelector(".stats-grid");
+    if (statsContainer) statsContainer.remove();
 
-    // 2. Carga de datos por rol
     try {
       if (rol === "A") {
-        await this.loadMasterObjects();
+        await this.loadAdminMasterView();
       } else if (rol === "A_C") {
-        await this.loadKitchenAIControl();
+        await this.loadKitchenAIView();
       }
     } catch (error) {
-      console.error("Error en la carga:", error);
+      console.error("Error cargando el panel:", error);
     }
   },
 
-  prepareDashboard(rol) {
-    const statsContainer = document.getElementById("admin-stats-container");
+  // --- ROL A: ADMIN MAESTRO (Usuarios totales y Marketplace) ---
+  async loadAdminMasterView() {
     const tableTitle = document.getElementById("table-title");
+    const tbody = document.querySelector("#kitchen-table tbody");
+    const thead = document.querySelector("#kitchen-table thead tr");
 
-    // Eliminamos el grid de stats viejo si existe
-    if (statsContainer) statsContainer.innerHTML = "";
-
-    if (rol === "A") {
+    if (tableTitle)
       tableTitle.textContent = "Control de Usuarios y Marketplace";
-    } else {
-      tableTitle.textContent = "Control de Inventario e IA";
-    }
-  },
 
-  // --- VISTA PARA ADMIN MAESTRO ("A") ---
-  async loadMasterObjects() {
-    const tbody = document.querySelector("#kitchen-table tbody"); // Reutilizamos la tabla
-    if (!tbody) return;
+    // Ajustamos cabeceras para los objetos de este rol
+    if (thead) {
+      thead.innerHTML = `
+        <th>Tipo</th>
+        <th>Descripción / Título</th>
+        <th>Estado / Vendedor</th>
+        <th>Dato</th>
+        <th>Acción</th>
+      `;
+    }
 
     try {
-      // 1. Conseguimos usuarios y posts del market
-      const stats = await apiService.admin.getStats(); // De aquí sacamos el total de usuarios
-      const marketItems = await apiService.market.getAll();
-
-      // Renderizamos una fila para el total de usuarios y luego los posts
+      // 1. Fila de Estadística Real: Usuarios Activos
+      const stats = await apiService.admin.getStats();
       let html = `
-        <tr style="background: rgba(99, 102, 241, 0.1)">
-          <td><b>SISTEMA</b></td>
-          <td><b>Usuarios Activos en la plataforma</b></td>
-          <td><span class="badge">${stats.usuariosTotal || 0} Usuarios</span></td>
-          <td>--</td>
-          <td>--</td>
+        <tr style="background: rgba(99, 102, 241, 0.05)">
+          <td><b style="color:var(--accent)">SISTEMA</b></td>
+          <td>Total de usuarios registrados en la plataforma</td>
+          <td><span class="badge">GLOBAL</span></td>
+          <td style="font-weight:900; font-size:1.2rem;">${stats.usuariosTotal || 0}</td>
           <td><i class="fa-solid fa-users"></i></td>
         </tr>
       `;
 
-      // Sumamos los objetos del marketplace
+      // 2. Filas de Objetos: Posts de Marketplace
+      const marketItems = await apiService.market.getAll();
       html += marketItems
         .map(
           (item) => `
         <tr>
-          <td>MARKET</td>
+          <td><b style="color:var(--success)">MARKET</b></td>
           <td>${item.titulo}</td>
-          <td><span class="badge">ACTIVO</span></td>
           <td>${item.vendedorNombre || "Usuario"}</td>
           <td>$${item.precio}</td>
-          <td><button class="tc-btn-main" onclick="adminController.moderatePost('${item._id}')">Revisar</button></td>
+          <td>
+            <button class="action-ready-btn" onclick="adminController.moderate('${item._id}')">
+              <i class="fa-solid fa-eye"></i> Revisar
+            </button>
+          </td>
         </tr>
       `,
         )
@@ -78,41 +79,61 @@ export const adminController = {
       tbody.innerHTML = html;
     } catch (e) {
       tbody.innerHTML =
-        "<tr><td colspan='6'>Error cargando objetos maestros</td></tr>";
+        "<tr><td colspan='5'>Error al cargar objetos de administración</td></tr>";
     }
   },
 
-  // --- VISTA PARA COCINERO ("A_C") ---
-  async loadKitchenAIControl() {
+  // --- ROL A_C: COCINERO (Productos, Control IA y Live Feed) ---
+  async loadKitchenAIView() {
+    const tableTitle = document.getElementById("table-title");
     const tbody = document.querySelector("#kitchen-table tbody");
-    if (!tbody) return;
+    const thead = document.querySelector("#kitchen-table thead tr");
+
+    if (tableTitle) tableTitle.textContent = "Inventario y Control de IA";
+
+    if (thead) {
+      thead.innerHTML = `
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Categoría</th>
+        <th>Stock</th>
+        <th>Precio</th>
+        <th>IA Feed</th>
+      `;
+    }
 
     try {
-      // 1. Ver productos (el GET que pediste)
-      const products = await apiService.menu.getAll(); // O el endpoint que tengas para productos
-
-      // 2. Header de control IA (Botones de Reiniciar y Entrenar)
+      // 1. Fila de Control de IA (Botones Reiniciar y Entrenar)
       let html = `
-        <tr style="background: var(--elevated)">
-          <td colspan="2"><b>SISTEMA IA:</b> <span id="ia-status">En vivo...</span></td>
-          <td colspan="4" style="text-align: right;">
-            <button class="action-ready-btn" onclick="adminController.handleIA('reiniciar')" style="background: #ef4444; margin-right: 10px;">Reiniciar IA</button>
-            <button class="action-ready-btn" onclick="adminController.handleIA('entrenar')">Entrenar IA</button>
+        <tr style="background: var(--elevated); border-bottom: 2px solid var(--accent)">
+          <td colspan="3"><b>ESTADO IA:</b> <span id="ia-status" style="color:var(--success)">ANALIZANDO EN VIVO</span></td>
+          <td colspan="3" style="text-align: right;">
+            <button class="action-ready-btn" onclick="adminController.handleIA('reiniciar')" style="background:#ef4444; margin-right:8px">
+              <i class="fa-solid fa-power-off"></i> Reiniciar IA
+            </button>
+            <button class="action-ready-btn" onclick="adminController.handleIA('entrenar')">
+              <i class="fa-solid fa-brain"></i> Entrenar IA
+            </button>
           </td>
         </tr>
       `;
 
-      // 3. Fila de productos
+      // 2. Fila de Objetos: Productos (GET)
+      const products = await apiService.menu.getAll();
       html += products
         .map(
           (p) => `
         <tr>
           <td>#${p._id.slice(-4)}</td>
-          <td>${p.nombre}</td>
+          <td style="font-weight:700">${p.nombre}</td>
           <td>${p.categoria}</td>
-          <td><span class="qty">${p.stock || 0} disp.</span></td>
+          <td><b class="qty">${p.stock || 0}</b></td>
           <td>$${p.precio}</td>
-          <td><button onclick="console.log('ver live feed')">Live Feed</button></td>
+          <td>
+            <button class="action-ready-btn" style="background:var(--text-primary)" onclick="adminController.viewLiveFeed('${p._id}')">
+              <i class="fa-solid fa-video"></i> Ver Feed
+            </button>
+          </td>
         </tr>
       `,
         )
@@ -121,18 +142,30 @@ export const adminController = {
       tbody.innerHTML = html;
     } catch (e) {
       tbody.innerHTML =
-        "<tr><td colspan='6'>Error cargando productos/IA</td></tr>";
+        "<tr><td colspan='6'>Error al cargar productos o servicios de IA</td></tr>";
     }
   },
 
-  // --- ACCIONES IA ---
+  // --- ACCIONES ESPECÍFICAS ---
   async handleIA(accion) {
+    if (!confirm(`¿Seguro que quieres ${accion} el motor de IA?`)) return;
     try {
-      // await apiService.ia.control(accion);
-      toast.success(`Acción IA: ${accion} iniciada`);
+      // Aquí asumo que tienes el endpoint en apiService.ia (si no, hay que agregarlo)
+      await apiService.ia.control(accion);
+      toast.success(`IA: ${accion} ejecutado correctamente`);
     } catch (e) {
-      toast.error("Error al conectar con el servidor de IA");
+      toast.error(`Error al intentar ${accion} la IA`);
     }
+  },
+
+  moderate(id) {
+    console.log("Moderando post:", id);
+    toast.info("Abriendo panel de moderación...");
+  },
+
+  viewLiveFeed(id) {
+    console.log("Mostrando analítica IA para producto:", id);
+    toast.info("Conectando con cámara de IA...");
   },
 };
 
