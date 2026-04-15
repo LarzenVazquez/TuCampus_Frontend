@@ -119,8 +119,8 @@ card.innerHTML = `
         </a>
         <div style="padding: 0 15px 15px 15px; display: flex; justify-content: space-between; align-items: center;">
             <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
-            <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
-                <i class="fa-solid fa-plus"></i>
+            <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
+                        <i class="fa-solid fa-plus"></i>
             </button>
         </div>
     `;
