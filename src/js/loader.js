@@ -1,6 +1,6 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
-import { apiService } from "../services/apiservices.js"; 
+import { apiService } from "../services/apiservices.js";
 
 // --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
 socket.on("connect", () => {
@@ -17,7 +17,10 @@ function unirmeAMiSala() {
   if (userRaw) {
     const user = JSON.parse(userRaw);
     socket.emit("join_user_room", user.id);
-    console.log("📡 Pidiendo al backend unirme a la sala del usuario:", user.id);
+    console.log(
+      "📡 Pidiendo al backend unirme a la sala del usuario:",
+      user.id,
+    );
   } else {
     console.warn("No hay sesión, no me puedo unir a ninguna sala.");
   }
@@ -30,9 +33,12 @@ socket.on("orden_lista", (data) => {
   console.log("¡Recibí una alerta de la cocina!", data);
   toast.success(data.mensaje || "¡Tu pedido está listo!");
   reproducirSonido();
-  
+
   // ✅ CORRECCIÓN: Ahora usa guardarNotificacionLocal
-  guardarNotificacionLocal("🍔 " + (data.mensaje || "Tu pedido de la cafetería está listo para recoger."));
+  guardarNotificacionLocal(
+    "🍔 " +
+      (data.mensaje || "Tu pedido de la cafetería está listo para recoger."),
+  );
 });
 
 // B. Cuando llega un mensaje del chat (Marketplace)
@@ -41,7 +47,7 @@ socket.on("receive_message", (data) => {
   if (data.senderId !== user.id) {
     toast.info("💬 Nuevo mensaje en el Marketplace");
     reproducirSonido();
-    
+
     // ✅ CORRECCIÓN: Ahora usa guardarNotificacionLocal
     guardarNotificacionLocal("💬 Tienes un nuevo mensaje sobre un producto.");
   }
@@ -50,14 +56,16 @@ socket.on("receive_message", (data) => {
 // --- 🔊 3. REPRODUCTOR DE SONIDO ANTIBLOQUEO ---
 function reproducirSonido() {
   try {
-    const audio = new Audio('/assets/sounds/bell.mp3');
+    const audio = new Audio("/assets/sounds/bell.mp3");
     const playPromise = audio.play();
     if (playPromise !== undefined) {
-      playPromise.catch(error => {
-        console.warn("Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas automáticas.");
+      playPromise.catch((error) => {
+        console.warn(
+          "Navegador bloqueó el sonido. El usuario debe hacer clic en la página antes de escuchar alertas automáticas.",
+        );
       });
     }
-  } catch(e) {
+  } catch (e) {
     console.error("Error al reproducir audio");
   }
 }
@@ -87,15 +95,17 @@ function guardarNotificacionLocal(mensaje) {
 }
 
 function actualizarCampana() {
-  const noLeidas = misNotificaciones.filter(n => n.leida === 0 || n.leida === false).length;
-  
+  const noLeidas = misNotificaciones.filter(
+    (n) => n.leida === 0 || n.leida === false,
+  ).length;
+
   const badge = document.getElementById("notif-badge");
   if (badge) {
     if (noLeidas > 0) {
       badge.textContent = noLeidas > 99 ? "99+" : noLeidas;
       badge.style.display = "flex";
       badge.style.transform = "scale(1.2)";
-      setTimeout(() => badge.style.transform = "scale(1)", 200);
+      setTimeout(() => (badge.style.transform = "scale(1)"), 200);
     } else {
       badge.style.display = "none";
     }
@@ -115,15 +125,21 @@ function renderizarNotificaciones() {
     return;
   }
 
-  notifList.innerHTML = misNotificaciones.map(n => {
-    const date = new Date(n.fecha);
-    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const isUnread = n.leida === 0 || n.leida === false;
-    
-    const borderClass = isUnread ? 'border-left: 4px solid var(--accent);' : 'border-left: 4px solid transparent;';
-    const textOpacity = isUnread ? '1' : '0.7';
+  notifList.innerHTML = misNotificaciones
+    .map((n) => {
+      const date = new Date(n.fecha);
+      const timeStr = date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const isUnread = n.leida === 0 || n.leida === false;
 
-    return `
+      const borderClass = isUnread
+        ? "border-left: 4px solid var(--accent);"
+        : "border-left: 4px solid transparent;";
+      const textOpacity = isUnread ? "1" : "0.7";
+
+      return `
       <div style="padding: 15px 15px 15px 11px; border-bottom: 1px solid var(--border); background: transparent; ${borderClass} display: flex; flex-direction: column; gap: 6px; transition: 0.2s;">
         <p style="margin: 0; color: var(--text-primary); font-size: 0.9rem; line-height: 1.4; opacity: ${textOpacity};">${n.mensaje}</p>
         <small style="color: var(--text-secondary); font-size: 0.75rem; font-weight: 600;">
@@ -131,31 +147,37 @@ function renderizarNotificaciones() {
         </small>
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 }
 
 function configurarBotonesHeader() {
   const btnNotif = document.getElementById("btn-notifications");
   const dropdown = document.getElementById("notif-dropdown");
-  
+
   if (btnNotif && dropdown && !btnNotif.dataset.listenerAttached) {
     btnNotif.dataset.listenerAttached = "true";
-    
+
     btnNotif.addEventListener("click", async (e) => {
-      e.stopPropagation(); 
+      e.stopPropagation();
       const isVisible = dropdown.style.display === "flex";
-      
+
       if (!isVisible) {
         dropdown.style.display = "flex";
         renderizarNotificaciones();
-        
-        const hayNoLeidas = misNotificaciones.some(n => n.leida === 0 || n.leida === false);
+
+        const hayNoLeidas = misNotificaciones.some(
+          (n) => n.leida === 0 || n.leida === false,
+        );
         if (hayNoLeidas) {
           try {
             await apiService.notifications.markAsRead();
-            misNotificaciones = misNotificaciones.map(n => ({...n, leida: 1}));
+            misNotificaciones = misNotificaciones.map((n) => ({
+              ...n,
+              leida: 1,
+            }));
             actualizarCampana();
-          } catch(err) {
+          } catch (err) {
             console.error("Error al marcar como leídas", err);
           }
         }
@@ -165,7 +187,11 @@ function configurarBotonesHeader() {
     });
 
     document.addEventListener("click", (e) => {
-      if (dropdown.style.display === "flex" && !dropdown.contains(e.target) && e.target !== btnNotif) {
+      if (
+        dropdown.style.display === "flex" &&
+        !dropdown.contains(e.target) &&
+        e.target !== btnNotif
+      ) {
         dropdown.style.display = "none";
       }
     });
@@ -186,10 +212,12 @@ async function loadComponent(elementId, path) {
 
     updateGlobalBadge();
     actualizarCampana();
-    configurarBotonesHeader(); 
+    configurarBotonesHeader();
 
-    window.dispatchEvent(new CustomEvent("component-loaded", { detail: elementId }));
-    return true; 
+    window.dispatchEvent(
+      new CustomEvent("component-loaded", { detail: elementId }),
+    );
+    return true;
   } catch (err) {
     console.error(`Error cargando componente en ${path}:`, err);
     return false;
@@ -202,23 +230,35 @@ function protegerSidebar() {
   const user = JSON.parse(userRaw);
   const rol = user.rol ? user.rol.trim() : "";
 
-  const links = {
+  console.log("🛡️ Protegiendo Sidebar para rol:", rol);
+
+  // Mapeamos todos los IDs que existen en tu componente sidebar
+  const ui = {
+    dashboard: document.getElementById("link-dashboard"),
+    kds: document.getElementById("link-kds"),
     menu: document.getElementById("link-menu"),
     market: document.getElementById("link-market"),
     users: document.getElementById("link-users"),
   };
 
   if (rol === "A_C") {
-    if (links.market) links.market.remove();
-    if (links.users) links.users.remove();
+    // ROL COCINA: No ve Marketplace ni Usuarios
+    if (ui.market) ui.market.remove();
+    if (ui.users) ui.users.remove();
   } else if (rol === "A") {
-    if (links.menu) {
-      links.menu.style.opacity = "0.5";
-      links.menu.style.pointerEvents = "none";
-      links.menu.style.filter = "grayscale(1)";
-      links.menu.title = "Acceso restringido a Cafetería";
-    }
+    // ROL MAESTRO: No ve Monitor de Cocina ni Gestión de Menú operativo
+    if (ui.kds) ui.kds.remove();
+    if (ui.menu) ui.menu.remove();
   }
+
+  // --- GESTIÓN DE LINK ACTIVO ---
+  const currentPath = window.location.pathname;
+  document.querySelectorAll(".admin-nav-link").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (href && (currentPath === href || currentPath.includes(href))) {
+      link.classList.add("active");
+    }
+  });
 }
 
 function updateGlobalBadge() {
@@ -228,7 +268,10 @@ function updateGlobalBadge() {
     const user = JSON.parse(userRaw);
     const cartKey = `cart_${user.email}`;
     const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
-    const totalItems = cart.reduce((acc, item) => acc + (item.cantidad || 0), 0);
+    const totalItems = cart.reduce(
+      (acc, item) => acc + (item.cantidad || 0),
+      0,
+    );
     const badges = document.querySelectorAll("#cart-badge, .cart-badge");
     badges.forEach((badge) => {
       if (totalItems > 0) {
@@ -247,13 +290,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadComponent("main-header", "/components/header.html");
   await loadComponent("main-nav", "/components/bottom-nav.html");
 
-  const sidebarCargado = await loadComponent("admin-sidebar", "/components/admin-sidebar.html");
+  const sidebarCargado = await loadComponent(
+    "admin-sidebar",
+    "/components/admin-sidebar.html",
+  );
   if (sidebarCargado) protegerSidebar();
 
   updateGlobalBadge();
-  
+
   // ✅ CORRECCIÓN FINAL: ¡Aquí llamamos a la Base de Datos al iniciar!
-  await cargarNotificacionesDelServidor(); 
+  await cargarNotificacionesDelServidor();
 });
 
 window.addEventListener("cart-updated", updateGlobalBadge);
