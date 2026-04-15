@@ -18,7 +18,7 @@ api.interceptors.request.use((config) => {
 
 export const apiService = {
   auth: {
-    login: async (email, password) => {
+    login: async (email, password, captchaToken) => {
       const {
         data: { publicKey: pem },
       } = await api.get("/auth/public-key");
