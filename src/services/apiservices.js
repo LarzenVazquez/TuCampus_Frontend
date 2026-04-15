@@ -283,7 +283,7 @@ export const apiService = {
       return data;
     },
   },
-  market: {
+market: {
     getAll: async () => {
       const { data } = await api.get("/market/all");
       return data;
@@ -304,6 +304,7 @@ export const apiService = {
       const { data } = await api.delete(`/market/remove/${id}`);
       return data;
     },
+    // ✨ ESTA ES LA FUNCIÓN CORRECTA (Única)
     moderate: async (id, estatus, motivo = "") => {
       const { data } = await api.patch(`/market/moderate/${id}`, {
         estatus,
@@ -318,14 +319,6 @@ export const apiService = {
     getStats: async () => {
       const { data } = await api.get("/market/admin/stats");
       return data;
-    },
-    getPending: async () => {
-      const { data } = await api.get("/market/admin/pendientes");
-      return data;
-    },
-    moderate: async (id, payload) => {
-      const { data } = await api.patch(`/market/moderate/${id}`, payload);
-      return data;
-    },
+    }
   },
 };
