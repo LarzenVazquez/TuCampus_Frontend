@@ -52,23 +52,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       iconEl.className = "fa-solid fa-burger"; // Icono por defecto si no hay foto
     }
 
-    // 4. Configurar botones de cantidad
+// 4. Configurar botones de cantidad
     document.getElementById("btn-plus").addEventListener("click", () => {
-      if (cantidadSeleccionada >= 5) {
-        return toast.info("Máximo 5 unidades por pedido.");
-      }
       if (cantidadSeleccionada >= productoActual.stock) {
-        return toast.warning(`Solo hay ${productoActual.stock} en stock.`);
+        return toast.warning(`¡Límite alcanzado! Solo tenemos ${productoActual.stock} en stock.`);
       }
+      
       cantidadSeleccionada++;
       document.getElementById("prod-qty").textContent = cantidadSeleccionada;
-    });
-
-    document.getElementById("btn-minus").addEventListener("click", () => {
-      if (cantidadSeleccionada > 1) {
-        cantidadSeleccionada--;
-        document.getElementById("prod-qty").textContent = cantidadSeleccionada;
-      }
     });
 
     // 5. Configurar Añadir al carrito
