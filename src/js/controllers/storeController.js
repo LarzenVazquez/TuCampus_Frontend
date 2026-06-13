@@ -87,12 +87,9 @@ function renderProductos(productos) {
   contenedor.innerHTML = "";
 
   // 1. Filtrar la lista antes de empezar a crear el HTML
-  // Solo pasan productos con stock > 0 y estado 'DISPONIBLE' (o 'activo' según tu DB)
   const productosVisibles = productos.filter((prod) => {
     const tieneStock = prod.stock > 0;
-    // Ajusta 'DISPONIBLE' por 'activo' si así lo guardas en la base de datos
     const estaActivo = prod.estado === "DISPONIBLE" || prod.estado === "activo";
-
     return tieneStock && estaActivo;
   });
 
@@ -107,8 +104,8 @@ function renderProductos(productos) {
   productosVisibles.forEach((prod) => {
     const card = document.createElement("div");
     card.className = "menu-card";
-card.innerHTML = `
-        <a href="/store/producto.html?id=${prod._id}" style="text-decoration: none; color: inherit; display: block;">
+    card.innerHTML = `
+        <a href="/store/producto.html?id=${prod.id}" style="text-decoration: none; color: inherit; display: block;">
             <div class="card-img" style="height: 180px; background: var(--bg-secondary); overflow: hidden; border-radius: 15px 15px 0 0;">
                 <img src="${prod.imagenUrl || "/img/placeholder-food.jpg"}" alt="${prod.nombre}" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
@@ -118,8 +115,8 @@ card.innerHTML = `
             </div>
         </a>
         <div style="padding: 0 15px 15px 15px; display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${prod.precio.toFixed(2)}</span>
-            <button class="add-to-cart-btn" data-id="${prod._id}" style="background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
+            <span style="font-weight: 900; color: var(--accent); font-size: 1.1rem;">$${parseFloat(prod.precio).toFixed(2)}</span>
+            <button class="add-to-cart-btn" data-id="${prod.id}" style="background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s;">
                         <i class="fa-solid fa-plus"></i>
             </button>
         </div>
@@ -143,26 +140,26 @@ async function agregarAlCarrito(producto) {
   const cartKey = `cart_${user.email}`;
   let cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  const index = cart.findIndex((item) => item.productId === producto._id);
+  const index = cart.findIndex((item) => item.productId === producto.id);
 
   // ✨ VALIDACIÓN DE STOCK AQUÍ
   const cantidadActual = index > -1 ? cart[index].cantidad : 0;
   if (cantidadActual >= producto.stock) {
     toast.warning(`¡Ups! Solo nos quedan ${producto.stock} unidades de ${producto.nombre}.`);
-    return; // Cortamos la ejecución, no se agrega nada
+    return;
   }
 
   if (index > -1) {
     cart[index].cantidad += 1;
-    cart[index].stock = producto.stock; // Actualizamos el stock en memoria
+    cart[index].stock = producto.stock;
   } else {
     cart.push({
-      productId: producto._id,
+      productId: producto.id,
       nombre: producto.nombre,
       precio: producto.precio,
       imagenUrl: producto.imagenUrl,
       cantidad: 1,
-      stock: producto.stock, // ✨ GUARDAMOS EL STOCK DEL PRODUCTO
+      stock: producto.stock,
     });
   }
 
@@ -176,7 +173,7 @@ async function agregarAlCarrito(producto) {
     await apiService.orders.saveCart(cart, total);
 
     const btn = document.querySelector(
-      `.add-to-cart-btn[data-id="${producto._id}"]`,
+      `.add-to-cart-btn[data-id="${producto.id}"]`,
     );
     if (btn) {
       const originalHTML = btn.innerHTML;
