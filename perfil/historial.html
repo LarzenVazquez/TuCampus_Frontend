@@ -125,13 +125,15 @@
             const dateObj = new Date(order.fecha);
             const fechaStr = dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
             const horaStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-            
-            // Extraer el color y el ID visual (los últimos 5 caracteres del _id de Mongo)
+
+            // Extraer el color y el ID visual (Prisma usa "id", no "_id" de Mongo)
             const color = statusColors[order.status] || { bg: "#333", text: "#fff", border: "#fff" };
-            const orderIdVisual = order._id.slice(-5).toUpperCase();
-            
+            const orderIdVisual = order.id.slice(-5).toUpperCase();
+            const esActivo = order.status === "PAGADO" || order.status === "LISTO";
+            const total = Number(order.total) || 0;
+
             return `
-              <tr>
+              <tr ${esActivo ? `style="cursor:pointer;" onclick="window.location.href='/store/tracking.html?orderId=${order.id}'"` : ""}>
                 <td>
                   <strong>ORD-${orderIdVisual}</strong><br />
                   <span style="font-size: 12px; color: var(--text-secondary)">
@@ -139,11 +141,12 @@
                   </span>
                 </td>
                 <td>${fechaStr}, ${horaStr}</td>
-                <td style="font-weight: bold; color: var(--accent);">$${order.total.toFixed(2)}</td>
+                <td style="font-weight: bold; color: var(--accent);">$${total.toFixed(2)}</td>
                 <td>
                   <span class="status-pill" style="background: ${color.bg}; color: ${color.text}; border: 1px solid ${color.border}; font-weight: bold; font-size: 10px;">
                     ${order.status}
                   </span>
+                  ${esActivo ? `<div style="font-size: 11px; color: var(--accent); margin-top: 4px;"><i class="fa-solid fa-location-crosshairs"></i> Rastrear</div>` : ""}
                 </td>
               </tr>
             `;

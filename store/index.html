@@ -177,6 +177,37 @@
         </style>
       </section>
 
+      <a
+        id="beca-banner"
+        href="/store/beca.html"
+        style="
+          display: none;
+          margin-top: 16px;
+          padding: 16px 20px;
+          border-radius: 16px;
+          background: var(--success);
+          color: white;
+          text-decoration: none;
+          align-items: center;
+          gap: 14px;
+          font-weight: 700;
+        "
+      >
+        <i class="fa-solid fa-graduation-cap" style="font-size: 22px;"></i>
+        <span style="flex: 1;">
+          Tienes beca alimenticia activa. Reclama tu menú del día gratis.
+        </span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
+      <script type="module">
+        import { sessionManager } from "/src/js/sessionManager.js";
+        const usuarioActual = sessionManager.getUser();
+        const bannerBeca = document.getElementById("beca-banner");
+        if (usuarioActual?.es_becado && bannerBeca) {
+          bannerBeca.style.display = "flex";
+        }
+      </script>
+
       <div class="search-container" style="margin: 25px 0">
         <div class="tc-search-bar">
           <i class="fa-solid fa-magnifying-glass"></i>

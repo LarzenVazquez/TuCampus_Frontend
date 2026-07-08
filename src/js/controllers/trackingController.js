@@ -1,97 +1,168 @@
 import { apiService } from "../../services/apiservices.js";
-import { toast } from "../toast.js";
+import { socket } from "../../services/socketService.js";
+
+// --- Estado local del pedido que se está rastreando ---
+let ordenActual = null;
+let intervaloBarra = null;
+let intervaloRespaldo = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Primera revision inmediata al cargar la interfaz
-  revisarEstadoPedido();
+  cargarPedido();
 
-  // Polling: Revisar cada 10 segundos para actualizar el progreso sin recargar
-  const trackingInterval = setInterval(revisarEstadoPedido, 10000);
+  // Respaldo por si el socket se desconecta: refresca cada 20s.
+  // El mecanismo principal de actualización es el socket (instantáneo);
+  // esto solo cubre reconexiones perdidas.
+  intervaloRespaldo = setInterval(cargarPedido, 20000);
+  window.addEventListener("unload", () => {
+    clearInterval(intervaloRespaldo);
+    clearInterval(intervaloBarra);
+  });
 
-  // Limpieza del intervalo al salir de la pagina para ahorrar recursos
-  window.addEventListener("unload", () => clearInterval(trackingInterval));
+  // --- Actualizaciones en tiempo real vía WebSockets ---
+  socket.on("order_status_update", (payload) => {
+    if (!ordenActual || payload.orderId !== ordenActual.id) return;
+    ordenActual = { ...ordenActual, ...payload };
+    renderPedido(ordenActual);
+  });
+
+  // Evento ya existente en loader.js (toast global); aquí también
+  // lo aprovechamos para refrescar la vista al instante.
+  socket.on("orden_lista", (payload) => {
+    if (!ordenActual || payload.orderId !== ordenActual.id) return;
+    ordenActual.status = "LISTO";
+    renderPedido(ordenActual);
+  });
 });
 
-// Variable para rastrear cambios de estado entre ejecuciones del polling
-let ultimoEstadoRegistrado = "";
+function getOrderIdFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("orderId");
+}
 
-async function revisarEstadoPedido() {
+async function cargarPedido() {
   try {
     const pedidos = await apiService.orders.getMyOrders();
-
-    // Si no hay pedidos activos, no hay nada que rastrear
-    if (!pedidos || pedidos.length === 0) return;
-
-    // Tomamos el pedido mas reciente (el que esta en curso)
-    const pedidoActual = pedidos[0];
-    const estadoActual = pedidoActual.status?.toLowerCase(); // Estandarizamos a minusculas
-
-    // 1. Actualizar la linea de tiempo visual en el HTML
-    actualizarLineaDeTiempoUI(estadoActual);
-
-    // 2. Notificar al usuario solo si el estado cambio a "listo" en esta vuelta
-    if (estadoActual === "listo" && ultimoEstadoRegistrado !== "listo") {
-      notificarPedidoListo(pedidoActual._id);
+    if (!pedidos || pedidos.length === 0) {
+      mostrarVacio();
+      return;
     }
 
-    // Guardamos el estado para la comparacion en la siguiente vuelta del polling
-    ultimoEstadoRegistrado = estadoActual;
+    const idBuscado = getOrderIdFromUrl();
+    const pedido = idBuscado
+      ? pedidos.find((p) => p.id === idBuscado) || pedidos[0]
+      : pedidos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0];
+
+    // Si ya fue entregada hace rato, no tiene sentido seguir rastreándola
+    // como "activa"; igual la mostramos pero sin barra de progreso corriendo.
+    ordenActual = pedido;
+    renderPedido(pedido);
   } catch (error) {
     console.error("Error al rastrear el pedido:", error);
   }
 }
 
-/**
- * Ilumina los pasos del proceso en el HTML segun el estado del backend (SQL/Mongo)
- */
-function actualizarLineaDeTiempoUI(estado) {
-  const stepPagado = document.getElementById("step-pagado");
-  const stepCocina = document.getElementById("step-cocina");
-  const stepListo = document.getElementById("step-listo");
+function mostrarVacio() {
+  document.getElementById("tracking-loading").style.display = "none";
+  document.getElementById("tracking-content").style.display = "none";
+  document.getElementById("tracking-empty").style.display = "block";
+}
 
-  // Limpiar clases previas para evitar duplicidad de estilos
-  [stepPagado, stepCocina, stepListo].forEach((el) => {
-    if (el) {
-      el.classList.remove("active", "completed", "pulse-animation");
-    }
-  });
+function renderPedido(pedido) {
+  document.getElementById("tracking-loading").style.display = "none";
+  document.getElementById("tracking-empty").style.display = "none";
+  document.getElementById("tracking-content").style.display = "block";
 
-  // Logica de iluminacion progresiva
-  if (estado === "pagado") {
-    stepPagado?.classList.add("completed");
-    stepCocina?.classList.add("active");
-  } else if (estado === "listo") {
-    stepPagado?.classList.add("completed");
-    stepCocina?.classList.add("completed");
-    stepListo?.classList.add("active", "pulse-animation");
-  } else if (estado === "entregado") {
-    [stepPagado, stepCocina, stepListo].forEach((el) =>
-      el?.classList.add("completed"),
-    );
+  const idCorto = pedido.id.slice(-5).toUpperCase();
+  document.getElementById("order-title").textContent = `Orden #${idCorto}`;
+
+  const estado = (pedido.status || "").toUpperCase();
+
+  actualizarPasos(estado);
+  actualizarBarraProgreso(pedido, estado);
+}
+
+function actualizarPasos(estado) {
+  const pasos = {
+    pagado: document.getElementById("step-pagado"),
+    cocina: document.getElementById("step-cocina"),
+    listo: document.getElementById("step-listo"),
+    entregado: document.getElementById("step-entregado"),
+  };
+
+  Object.values(pasos).forEach((el) =>
+    el.classList.remove("active", "done"),
+  );
+
+  if (estado === "PAGADO") {
+    pasos.pagado.classList.add("done");
+    pasos.cocina.classList.add("active");
+  } else if (estado === "LISTO") {
+    pasos.pagado.classList.add("done");
+    pasos.cocina.classList.add("done");
+    pasos.listo.classList.add("active");
+  } else if (estado === "ENTREGADO") {
+    pasos.pagado.classList.add("done");
+    pasos.cocina.classList.add("done");
+    pasos.listo.classList.add("done");
+    pasos.entregado.classList.add("done");
+  } else {
+    // CARRITO u otro estado no rastreable
+    pasos.pagado.classList.add("active");
   }
 }
 
-/**
- * Lanza una notificacion visual y sensorial cuando el pedido esta listo para entrega
- */
-function notificarPedidoListo(orderId) {
-  const idCorto = orderId.slice(-5).toUpperCase();
+// --- Barra de progreso: tiempo aproximado restante de preparación ---
+// Es enteramente client-side: se basa en (fecha de pago + tiempo estimado
+// que calculó el backend) vs. la hora actual. No requiere llamadas al
+// servidor para animarse; los cambios de ESTADO sí llegan por socket.
+function actualizarBarraProgreso(pedido, estado) {
+  clearInterval(intervaloBarra);
 
-  // Notificacion profesional con Toast (sin emojis en el codigo)
-  toast.success(
-    `SU PEDIDO #${idCorto} ESTA LISTO. Presenta tu codigo QR en la barra para recogerlo.`,
-  );
+  const wrap = document.getElementById("progress-wrap");
+  const fill = document.getElementById("progress-fill");
+  const texto = document.getElementById("progress-text");
+  const porcentaje = document.getElementById("progress-percent");
 
-  // Feedback sensorial: Vibracion en dispositivos moviles (si esta disponible)
-  if (navigator.vibrate) {
-    navigator.vibrate([200, 100, 200]);
+  if (estado === "ENTREGADO") {
+    wrap.style.display = "none";
+    return;
   }
 
-  // Efecto visual global: Resaltar temporalmente el borde de la pantalla
-  document.body.style.transition = "outline 0.5s ease";
-  document.body.style.outline = "8px solid var(--accent)";
+  if (estado === "LISTO") {
+    wrap.style.display = "block";
+    fill.style.width = "100%";
+    porcentaje.textContent = "100%";
+    texto.textContent = "¡Tu orden está lista!";
+    return;
+  }
 
-  setTimeout(() => {
-    document.body.style.outline = "0px solid transparent";
-  }, 5000);
+  if (!pedido.tiempoEstimadoMin || !pedido.fecha) {
+    wrap.style.display = "none";
+    return;
+  }
+
+  wrap.style.display = "block";
+  const inicio = new Date(pedido.fecha).getTime();
+  const totalMs = pedido.tiempoEstimadoMin * 60 * 1000;
+
+  const tick = () => {
+    const transcurrido = Date.now() - inicio;
+    const pct = Math.max(0, Math.min(100, (transcurrido / totalMs) * 100));
+    fill.style.width = `${pct.toFixed(0)}%`;
+    porcentaje.textContent = `${pct.toFixed(0)}%`;
+
+    const restanteMs = Math.max(0, totalMs - transcurrido);
+    const restanteMin = Math.ceil(restanteMs / 60000);
+
+    if (pct >= 100) {
+      texto.textContent = "Tu orden está por salir, casi lista...";
+    } else if (restanteMin <= 1) {
+      texto.textContent = "Menos de 1 minuto restante";
+    } else {
+      texto.textContent = `Aprox. ${restanteMin} min restantes`;
+    }
+  };
+
+  tick();
+  intervaloBarra = setInterval(tick, 1000);
 }

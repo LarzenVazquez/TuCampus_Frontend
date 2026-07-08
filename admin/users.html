@@ -31,13 +31,14 @@
 
           if (!users || users.length === 0) {
             tbody.innerHTML =
-              '<tr><td colspan="5" style="text-align:center; padding:20px;">No hay usuarios registrados.</td></tr>';
+              '<tr><td colspan="6" style="text-align:center; padding:20px;">No hay usuarios registrados.</td></tr>';
             return;
           }
 
           tbody.innerHTML = users
             .map((user) => {
               const isVerified = user.vendedor_verificado;
+              const esBecado = !!user.es_becado;
               const rolLabel =
                 user.rol === "A"
                   ? "Admin"
@@ -70,6 +71,11 @@
                     ${isVerified ? "Verificado" : "Pendiente"}
                   </span>
                 </td>
+                <td>
+                  <span class="status-pill ${esBecado ? "status-success" : ""}" style="${esBecado ? "" : "background: var(--elevated); color: var(--text-secondary);"}">
+                    ${esBecado ? "Becado" : "Sin beca"}
+                  </span>
+                </td>
                 <td style="font-size: 13px; color: var(--text-secondary);">${fechaRegistro}</td>
                 <td class="actions-cell">
                   ${
@@ -81,6 +87,9 @@
                   `
                       : ""
                   }
+                  <button class="add-btn-small" onclick="toggleBeca('${user.id}', ${!esBecado})" title="${esBecado ? "Quitar beca" : "Asignar beca alimenticia"}" style="background: ${esBecado ? "rgba(239, 68, 68, 0.1)" : "var(--success)"}; color: ${esBecado ? "#ef4444" : "white"}; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px; margin-left: 5px;">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                  </button>
                   <button class="add-btn-small" onclick="deleteUser('${user.id}')" title="Eliminar Usuario" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px; margin-left: 5px;">
                     <i class="fa-solid fa-user-minus"></i>
                   </button>
@@ -92,7 +101,7 @@
         } catch (error) {
           console.error("Error al cargar usuarios:", error);
           tbody.innerHTML =
-            '<tr><td colspan="5" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
+            '<tr><td colspan="6" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
         }
       }
 
@@ -107,6 +116,20 @@
             loadUsers();
           } catch (error) {
             alert("Error al verificar usuario");
+          }
+        }
+      };
+
+      window.toggleBeca = async (id, esBecado) => {
+        const mensaje = esBecado
+          ? "¿Asignar beca alimenticia a este alumno?"
+          : "¿Quitar la beca alimenticia a este alumno?";
+        if (confirm(mensaje)) {
+          try {
+            await apiService.admin.toggleBeca(id, esBecado);
+            loadUsers();
+          } catch (error) {
+            alert("Error al actualizar la beca del usuario");
           }
         }
       };
@@ -183,13 +206,14 @@
                 <th>Usuario</th>
                 <th>Rol</th>
                 <th>Verificación</th>
+                <th>Beca</th>
                 <th>Desde</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="users-table-body">
               <tr>
-                <td colspan="5" style="text-align: center; padding: 40px">
+                <td colspan="6" style="text-align: center; padding: 40px">
                   <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando
                   usuarios...
                 </td>

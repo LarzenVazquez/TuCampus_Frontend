@@ -78,12 +78,19 @@ async function procesarOrdenExitosa() {
       const orderDisplay = document.getElementById("order-id-display");
       const totalDisplay = document.getElementById("total-paid-display");
       const qrContainer = document.getElementById("qr-container");
+      const btnRastrear = document.getElementById("btn-rastrear");
 
       if (orderDisplay) {
         orderDisplay.innerHTML = `Tu orden <strong>#ORD-${orderIdVisual}</strong> ha sido enviada a cocina.`;
       }
       if (totalDisplay) {
         totalDisplay.textContent = `$${totalPagado.toFixed(2)}`;
+      }
+      if (btnRastrear && res.orderId) {
+        btnRastrear.style.display = "block";
+        btnRastrear.onclick = () => {
+          window.location.href = `/store/tracking.html?orderId=${res.orderId}`;
+        };
       }
 
       // 5. Generar el codigo QR con la data que envia el backend para la validacion posterior

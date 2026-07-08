@@ -162,6 +162,10 @@ export const apiService = {
       const { data } = await api.get("/cafe/my-items");
       return data;
     },
+    getMenuBeca: async () => {
+      const { data } = await api.get("/cafe/menu-beca");
+      return data;
+    },
   },
 
   admin: {
@@ -186,6 +190,10 @@ export const apiService = {
     },
     verifySeller: async (id) => {
       const { data } = await api.patch(`/admin/verify-seller/${id}`);
+      return data;
+    },
+    toggleBeca: async (id, esBecado) => {
+      const { data } = await api.patch(`/admin/beca/${id}`, { esBecado });
       return data;
     },
     deleteUser: async (id) => {
@@ -224,6 +232,13 @@ export const apiService = {
         metodoPago,
         items,
       });
+      return data;
+    },
+    checkoutBeca: async (productId) => {
+      // Reclama el platillo del "menú de beca" del día (gratis, 1 vez al
+      // día). El backend valida que el producto esté habilitado por la
+      // cocina para beca; no se puede usar con productos arbitrarios.
+      const { data } = await api.post("/orders/beca/checkout", { productId });
       return data;
     },
     markAsReady: async (orderId) => {

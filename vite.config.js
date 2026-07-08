@@ -46,6 +46,7 @@ export default defineConfig({
         store_pedido: resolve(__dirname, 'store/pedido.html'),
         store_producto: resolve(__dirname, 'store/producto.html'),
         store_tracking: resolve(__dirname, 'store/tracking.html'),
+        store_beca: resolve(__dirname, 'store/beca.html'),
       }
     }
   }

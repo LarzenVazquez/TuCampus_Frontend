@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus - Menú de Beca</title>
+
+    <script type="module" src="/src/js/guard.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Lato:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      window.toggleTheme = toggleTheme;
+      initTheme();
+    </script>
+    <script type="module" src="/src/js/loader.js" defer></script>
+
+    <style>
+      .beca-dish-card {
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .beca-dish-card img {
+        width: 72px;
+        height: 72px;
+        border-radius: 14px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .beca-dish-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .beca-dish-info h3 {
+        margin: 0 0 4px 0;
+        font-size: 1rem;
+      }
+      .beca-dish-info p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+      }
+    </style>
+  </head>
+
+  <body class="dark">
+    <header class="store-header" id="main-header"></header>
+
+    <main
+      class="tc-main-layout"
+      style="max-width: 700px; margin: 0 auto; padding-top: 20px; padding-bottom: 120px;"
+    >
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <div
+          style="background: var(--success); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;"
+        >
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h2 class="section-title" style="margin: 0;">Menú de Beca</h2>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 13px;">
+            1 platillo gratuito por día, sin costo.
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="beca-status-banner"
+        style="display: none; background: var(--elevated); border-radius: 14px; padding: 14px 18px; margin: 18px 0; font-size: 14px;"
+      ></div>
+
+      <div id="beca-menu-container" style="margin-top: 20px;">
+        <p style="opacity: 0.6; text-align: center; padding: 40px 0;">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando menú del día...
+        </p>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="main-nav"></nav>
+    <script type="module" src="/src/js/controllers/becaController.js"></script>
+  </body>
+</html>
