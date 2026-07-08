@@ -73,7 +73,7 @@ async function renderCarrito() {
             </div>
             <div style="flex-grow: 1;">
                 <h4 style="margin: 0; font-size: 1rem; font-weight: 700;">${item.nombre}</h4>
-                <p style="color: var(--accent); font-weight: 900; margin: 4px 0;">$${item.precio.toFixed(2)}</p>
+                <p style="color: var(--accent); font-weight: 900; margin: 4px 0;">$${Number(item.precio || 0).toFixed(2)}</p>
             </div>
             <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-primary); padding: 6px 10px; border-radius: 12px;">
                 <button class="btn-qty minus" data-index="${index}" style="background:none; border:none; color:var(--text-primary); cursor:pointer;"><i class="fa-solid fa-minus"></i></button>
@@ -123,9 +123,11 @@ async function actualizarCantidad(index, cambio) {
   // ✨ VALIDACIÓN DE STOCK AL INCREMENTAR (+)
   if (cambio > 0) {
     // Si el producto ya estaba guardado antes de esta actualización, le ponemos 99 de límite por seguridad
-    const stockMaximo = cart[index].stock || 99; 
+    const stockMaximo = cart[index].stock || 99;
     if (cart[index].cantidad >= stockMaximo) {
-      toast.warning(`Límite alcanzado. Solo nos quedan ${stockMaximo} en stock.`);
+      toast.warning(
+        `Límite alcanzado. Solo nos quedan ${stockMaximo} en stock.`,
+      );
       return;
     }
   }
@@ -191,11 +193,14 @@ async function procesarPago(e) {
     window.location.href = urlPago;
   } catch (err) {
     console.error("Error en Pago:", err);
-    
+
     // ✨ ATRAPAMOS EL ERROR DE STOCK DEL BACKEND
-    const mensajeError = err.response?.data?.message || err.message || "Error al procesar el pago.";
+    const mensajeError =
+      err.response?.data?.message ||
+      err.message ||
+      "Error al procesar el pago.";
     toast.error("⚠️ " + mensajeError);
-    
+
     // Si el error viene del backend (ej. alguien más compró el producto), recargamos la página para actualizar
     if (err.response) {
       setTimeout(() => {

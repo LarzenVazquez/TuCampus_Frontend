@@ -249,6 +249,13 @@ export const apiService = {
       const { data } = await api.get("/orders/me");
       return data;
     },
+    getActiva: async () => {
+      // Devuelve la orden activa del usuario (beca o normal), la que aún
+      // no llega a estado ENTREGADO. Usada para pintar la barra de
+      // progreso en el home. Ver orderController.getOrdenActiva.
+      const { data } = await api.get("/orders/activa");
+      return data;
+    },
   },
   ia: {
     // Sustituye a getQuickBuy, ahora consulta los resultados procesados (Tendencias)
@@ -298,7 +305,7 @@ export const apiService = {
       return data;
     },
   },
-market: {
+  market: {
     getAll: async () => {
       const { data } = await api.get("/market/all");
       return data;
@@ -334,6 +341,6 @@ market: {
     getStats: async () => {
       const { data } = await api.get("/market/admin/stats");
       return data;
-    }
+    },
   },
 };

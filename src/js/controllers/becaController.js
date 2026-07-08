@@ -23,7 +23,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 async function cargarMenuBeca() {
   const container = document.getElementById("beca-menu-container");
   try {
-    const productos = await apiService.products.getMenuBeca();
+    const { productos, yaReclamado } = await apiService.products.getMenuBeca();
+
+    if (yaReclamado) {
+      container.innerHTML = `
+        <div style="text-align:center; padding: 50px 20px;">
+          <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: var(--success); margin-bottom: 15px;"></i>
+          <h3>Ya reclamaste tu beca de hoy</h3>
+          <p style="color: var(--text-secondary);">Vuelve mañana para reclamar tu siguiente platillo gratuito.</p>
+        </div>`;
+      return;
+    }
 
     if (!productos || productos.length === 0) {
       container.innerHTML = `
