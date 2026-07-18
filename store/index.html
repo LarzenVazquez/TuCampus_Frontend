@@ -25,6 +25,39 @@
       initTheme();
     </script>
     <script type="module" src="/src/js/loader.js" defer></script>
+
+    <style>
+      /* Toast flotante de "pedido listo" */
+      #order-ready-banner {
+        display: none;
+        position: fixed;
+        top: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(92%, 480px);
+        z-index: 1000;
+        border-radius: 16px;
+        padding: 16px 20px;
+        background: var(--success, #22c55e);
+        color: white;
+        align-items: center;
+        gap: 14px;
+        font-weight: 700;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        animation: toast-drop 0.35s ease;
+      }
+
+      @keyframes toast-drop {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -12px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+    </style>
   </head>
 
   <body class="dark">
@@ -307,8 +340,8 @@
                 width: 0%;
                 background: linear-gradient(
                   90deg,
-                  var(--primary),
-                  var(--success)
+                  var(--primary, #6d5ef8),
+                  var(--success, #22c55e)
                 );
                 transition: width 0.4s ease;
               "
@@ -317,48 +350,124 @@
         </div>
         <i class="fa-solid fa-chevron-right"></i>
       </a>
+
+      <!-- Notificación de "pedido listo" -- toast flotante, no empuja el layout -->
+      
       <script type="module">
         import { sessionManager } from "/src/js/sessionManager.js";
         import { apiService } from "/src/services/apiservices.js";
 
-        (async () => {
-          const banner = document.getElementById("order-progress-banner");
+        (() => {
+          const progressBanner = document.getElementById(
+            "order-progress-banner",
+          );
           const label = document.getElementById("order-progress-label");
           const percentEl = document.getElementById("order-progress-percent");
           const fill = document.getElementById("order-progress-fill");
 
+          const readyBanner = document.getElementById("order-ready-banner");
+          const readyText = document.getElementById("order-ready-text");
+          const readyClose = document.getElementById("order-ready-close");
+
           const user = sessionManager.getUser();
           if (!user) return;
 
-          try {
-            const { ordenActiva } = await apiService.orders.getActiva();
-            if (!ordenActiva) return;
+          const dismissKey = (orderId) => `order_ready_dismissed_${orderId}`;
 
-            const etiquetas = {
-              RECIBIDO: "Pago confirmado",
-              PREPARANDO: "En preparación",
-              LISTO: "¡Tu orden está lista!",
-            };
-            label.textContent =
-              etiquetas[ordenActiva.status] || "Pedido en curso";
+          // El backend solo maneja 4 estados reales: CARRITO, PAGADO, LISTO,
+          // ENTREGADO. "PAGADO" se reutiliza tanto para pedidos que sí se
+          // pagaron con Mercado Pago como para becas (que no pagan nada),
+          // así que la etiqueta que se muestra depende también de `tipo`,
+          // no solo de `status`.
+          const etiquetaPorEstado = (ordenActiva) => {
+            if (ordenActiva.status === "PAGADO") {
+              return ordenActiva.tipo === "Beca"
+                ? "Beca confirmada, sin costo"
+                : "Pago confirmado";
+            }
+            return "Pedido en curso";
+          };
+
+          const mostrarListo = (ordenActiva) => {
+            // Detalle de progreso fuera, notificación directa (flotante).
+            progressBanner.style.display = "none";
+
+            if (localStorage.getItem(dismissKey(ordenActiva.id))) {
+              readyBanner.style.display = "none";
+              return;
+            }
+
+            readyText.textContent =
+              "🍔 ¡Tu pedido está listo! 🍽️ Pasa a recogerlo a la cafetería.";
+            readyBanner.style.display = "flex";
+          };
+
+          const mostrarProgreso = (ordenActiva) => {
+            readyBanner.style.display = "none";
+
+            label.textContent = etiquetaPorEstado(ordenActiva);
 
             const inicio = new Date(ordenActiva.fecha).getTime();
             const totalMs = (ordenActiva.tiempoEstimadoMin || 8) * 60 * 1000;
             const ahora = Date.now();
-            let porcentaje = Math.min(
+            const porcentaje = Math.min(
               100,
               Math.max(0, Math.round(((ahora - inicio) / totalMs) * 100)),
             );
-            if (ordenActiva.status === "LISTO") porcentaje = 100;
 
             percentEl.textContent = `${porcentaje}%`;
             fill.style.width = `${porcentaje}%`;
 
-            banner.href = `/store/tracking.html?orderId=${ordenActiva.id}`;
-            banner.style.display = "flex";
-          } catch (error) {
-            console.error("Error al cargar orden activa:", error);
-          }
+            progressBanner.href = `/store/tracking.html?orderId=${ordenActiva.id}`;
+            progressBanner.style.display = "flex";
+          };
+
+          let intervalId = null;
+
+          const revisarOrden = async () => {
+            try {
+              const { ordenActiva } = await apiService.orders.getActiva();
+
+              if (!ordenActiva) {
+                progressBanner.style.display = "none";
+                readyBanner.style.display = "none";
+                if (intervalId) {
+                  clearInterval(intervalId);
+                  intervalId = null;
+                }
+                return;
+              }
+
+              if (ordenActiva.status === "LISTO") {
+                mostrarListo(ordenActiva);
+                if (intervalId) {
+                  clearInterval(intervalId);
+                  intervalId = null;
+                }
+              } else {
+                mostrarProgreso(ordenActiva);
+              }
+            } catch (error) {
+              console.error("Error al cargar orden activa:", error);
+            }
+          };
+
+          readyClose.addEventListener("click", async () => {
+            readyBanner.style.display = "none";
+            try {
+              const { ordenActiva } = await apiService.orders.getActiva();
+              if (ordenActiva) {
+                localStorage.setItem(dismissKey(ordenActiva.id), "1");
+              }
+            } catch (error) {
+              // Si falla, simplemente se vuelve a mostrar en el próximo refresh.
+            }
+          });
+
+          revisarOrden();
+          // Revisa cada 20s por si el estatus cambia mientras el usuario
+          // tiene la página abierta (cambia a LISTO sin recargar).
+          intervalId = setInterval(revisarOrden, 20000);
         })();
       </script>
 
@@ -401,6 +510,29 @@
           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         "
       ></div>
+      <div id="order-ready-banner">
+        <i class="fa-solid fa-circle-check" style="font-size: 20px"></i>
+        <span id="order-ready-text" style="flex: 1">
+          🍔 ¡Tu pedido está listo! 🍽️ Pasa a recogerlo a la cafetería.
+        </span>
+        <button
+          id="order-ready-close"
+          type="button"
+          aria-label="Cerrar"
+          style="
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+          "
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
     </main>
 
     <nav class="bottom-nav" id="main-nav"></nav>

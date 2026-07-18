@@ -101,11 +101,15 @@ async function cargarPedidosCocina() {
 }
 
 function crearTarjetaHTML(pedido, contenedor, alPrincipio = false) {
-  const orderIdVisual = pedido._id.slice(-5).toUpperCase();
+  // Prisma/PostgreSQL expone el identificador como `id`, no `_id`
+  // (`_id` es convención de MongoDB, remanente de una versión anterior).
+  const orderIdVisual = pedido.id.slice(-5).toUpperCase();
   const horaPedido = new Date(pedido.fecha).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
+
+  const esBeca = pedido.tipo === "Beca";
 
   const itemsHTML = pedido.items.map((item) => `
     <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
@@ -120,12 +124,19 @@ function crearTarjetaHTML(pedido, contenedor, alPrincipio = false) {
 
   const ticket = document.createElement("div");
   ticket.className = "tc-card";
-  ticket.style = "padding: 25px; display: flex; flex-direction: column; border: 2px solid var(--border); transition: 0.3s; position: relative; overflow: hidden; background: var(--bg-secondary); border-radius: 20px;";
+  ticket.style = `padding: 25px; display: flex; flex-direction: column; border: 2px solid ${esBeca ? "var(--success)" : "var(--border)"}; transition: 0.3s; position: relative; overflow: hidden; background: var(--bg-secondary); border-radius: 20px;`;
 
   ticket.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
       <div>
-        <h3 style="margin: 0; font-size: 1.4rem; color: var(--text-primary);">#${orderIdVisual}</h3>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <h3 style="margin: 0; font-size: 1.4rem; color: var(--text-primary);">#${orderIdVisual}</h3>
+          ${esBeca ? `
+            <span style="display: inline-flex; align-items: center; gap: 4px; background: var(--success); color: white; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+              <i class="fa-solid fa-graduation-cap"></i> Beca
+            </span>
+          ` : ""}
+        </div>
         <small style="color: var(--text-secondary); font-weight: 600;">${pedido.usuarioNombre || pedido.usuario || "Alumno"}</small>
       </div>
       <span style="background: var(--bg-primary); color: var(--text-secondary); padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;">
@@ -137,7 +148,7 @@ function crearTarjetaHTML(pedido, contenedor, alPrincipio = false) {
       ${itemsHTML}
     </div>
 
-    <button class="tc-btn-main" onclick="marcarPedidoListo('${pedido._id}')" style="width: 100%; padding: 15px; font-weight: 800; border-radius: 12px; font-size: 1rem; cursor: pointer; background: var(--accent); color: white; border: none;">
+    <button class="tc-btn-main" onclick="marcarPedidoListo('${pedido.id}')" style="width: 100%; padding: 15px; font-weight: 800; border-radius: 12px; font-size: 1rem; cursor: pointer; background: var(--accent); color: white; border: none;">
       <i class="fa-solid fa-bell"></i> NOTIFICAR LISTO
     </button>
   `;

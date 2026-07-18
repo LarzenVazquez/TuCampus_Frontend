@@ -82,11 +82,13 @@ function renderPedido(pedido) {
 }
 
 function actualizarPasos(estado) {
+  // Nota: el paso "Entregada" se quitó del HTML (tracking.html), así que
+  // ya no existe pasos.entregado. Una orden ENTREGADO simplemente muestra
+  // los 3 pasos restantes como completados (nada queda "activo").
   const pasos = {
     pagado: document.getElementById("step-pagado"),
     cocina: document.getElementById("step-cocina"),
     listo: document.getElementById("step-listo"),
-    entregado: document.getElementById("step-entregado"),
   };
 
   Object.values(pasos).forEach((el) =>
@@ -104,7 +106,6 @@ function actualizarPasos(estado) {
     pasos.pagado.classList.add("done");
     pasos.cocina.classList.add("done");
     pasos.listo.classList.add("done");
-    pasos.entregado.classList.add("done");
   } else {
     // CARRITO u otro estado no rastreable
     pasos.pagado.classList.add("active");

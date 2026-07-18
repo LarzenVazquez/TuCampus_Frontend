@@ -121,7 +121,7 @@
             </select>
           </div>
 
-          <div class="input-group" style="margin-bottom: 25px">
+          <div class="input-group" style="margin-bottom: 20px">
             <label>Descripción (Opcional)</label>
             <textarea
               id="prod-descripcion"
@@ -129,6 +129,33 @@
               style="height: 80px; resize: none"
               placeholder="Breve descripción..."
             ></textarea>
+          </div>
+
+          <div
+            class="input-group"
+            style="
+              margin-bottom: 25px;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              background: var(--bg-primary);
+              border: 1px solid var(--border);
+              border-radius: 10px;
+              padding: 14px 16px;
+            "
+          >
+            <input
+              type="checkbox"
+              id="prod-menu-beca"
+              style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--success);"
+            />
+            <label
+              for="prod-menu-beca"
+              style="margin: 0; cursor: pointer; display: flex; align-items: center; gap: 8px;"
+            >
+              <i class="fa-solid fa-graduation-cap" style="color: var(--success);"></i>
+              Incluir en el menú de beca de hoy
+            </label>
           </div>
 
           <div style="display: flex; gap: 15px">
@@ -179,8 +206,14 @@
           stock: parseInt(document.getElementById("prod-stock").value),
           categoria: document.getElementById("prod-categoria").value,
           descripcion: document.getElementById("prod-descripcion").value,
-          imagenUrl: imgInput.value.trim() || undefined, // Si está vacío, Mongoose usa el default
+          // Prisma/Postgres exige `imagenUrl` (campo NOT NULL), así que no
+          // podemos mandar undefined como con Mongoose antes; si el campo
+          // queda vacío, usamos la misma imagen de placeholder del preview.
+          imagenUrl:
+            imgInput.value.trim() ||
+            "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=500&auto=format&fit=crop",
           tipo: "Cafeteria",
+          esMenuBeca: document.getElementById("prod-menu-beca").checked,
         };
 
         try {
