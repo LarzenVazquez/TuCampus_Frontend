@@ -15,10 +15,280 @@
     ></script>
     <script type="module" src="/src/js/loader.js" defer></script>
 
+    <style>
+      /* --- Modal genérico, reutilizado para confirmar acciones y crear usuarios --- */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      /* var(--bg-secondary) es semitransparente por diseño en este
+         proyecto (efecto "glass" en las tarjetas normales, que se ven
+         sobre el fondo de la página). Un modal necesita ser 100% opaco
+         sin importar esa transparencia, así que forzamos un color sólido
+         explícito por tema en vez de heredar la variable directamente. */
+      .modal-box {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        position: relative;
+        z-index: 1001;
+      }
+      body.dark .modal-box {
+        background-color: #14141f;
+        --text-primary: #f5f5f7;
+        --text-secondary: #a0a0b8;
+        --border: #2e2e45;
+        --elevated: rgba(255, 255, 255, 0.08);
+      }
+      body:not(.dark) .modal-box {
+        background-color: #ffffff;
+        --text-primary: #111318;
+        --text-secondary: #5b5b6b;
+        --border: #e2e2ea;
+        --elevated: rgba(0, 0, 0, 0.05);
+      }
+      .modal-box h3 {
+        margin: 0 0 10px 0;
+        font-size: 20px;
+        color: var(--text-primary);
+      }
+      .modal-box p {
+        color: var(--text-secondary);
+        margin: 0 0 20px 0;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 22px;
+      }
+      .modal-field {
+        margin-bottom: 16px;
+      }
+      .modal-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: var(--text-secondary);
+      }
+
+      /* Botón "Cancelar" propio: sobrio, con borde, sin depender de
+         una clase de botón secundario que no encajaba visualmente. */
+      .modal-btn-cancel {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 10px 18px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .modal-btn-cancel:hover {
+        background: var(--elevated, rgba(128, 128, 128, 0.12));
+        color: var(--text-primary);
+      }
+
+      .modal-btn-confirm {
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 700;
+        font-size: 14px;
+        color: white;
+        cursor: pointer;
+      }
+
+      /* --- Botones de la columna Acciones: flex con gap en vez de
+         margin-left acumulado, así nunca se encimen. --- */
+      .actions-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .action-btn {
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        padding: 6px 9px;
+        font-size: 13px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <div
+          class="header-flex"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+          "
+        >
+          <div>
+            <h2 class="section-title" style="font-size: 28px; font-weight: 900">
+              Usuarios del Sistema
+            </h2>
+            <p style="color: var(--text-secondary); margin-top: 5px">
+              Administra roles, verifica vendedores y supervisa el acceso.
+            </p>
+          </div>
+          <button
+            class="tc-btn-main"
+            style="width: auto; padding: 10px 20px"
+            onclick="abrirModalCrear()"
+          >
+            <i class="fa-solid fa-user-plus"></i> Agregar Usuario
+          </button>
+        </div>
+
+        <div class="tc-table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Verificación</th>
+                <th>Beca</th>
+                <th>Estado</th>
+                <th>Desde</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando
+                  usuarios...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal: confirmación genérica (verificar vendedor, becar, activar/desactivar) -->
+    <div class="modal-overlay" id="confirm-modal">
+      <div class="modal-box">
+        <h3 id="confirm-modal-title">Confirmar acción</h3>
+        <p id="confirm-modal-text"></p>
+        <div class="modal-actions">
+          <button class="modal-btn-cancel" onclick="cerrarModalConfirm()">
+            Cancelar
+          </button>
+          <button
+            class="modal-btn-confirm"
+            id="confirm-modal-btn"
+            style="background: var(--accent);"
+          >
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: agregar usuario (staff, rol distinto de Alumno) -->
+    <div class="modal-overlay" id="create-modal">
+      <div class="modal-box" style="max-width: 460px">
+        <h3>Agregar Usuario</h3>
+        <p>
+          Crea una cuenta de staff. Los alumnos se registran ellos mismos
+          desde la pantalla pública de registro.
+        </p>
+
+        <form id="create-user-form">
+          <div class="modal-field">
+            <label>Nombre completo</label>
+            <input
+              type="text"
+              id="new-user-nombre"
+              class="tc-input"
+              placeholder="Ej. Juan Pérez"
+              required
+            />
+          </div>
+          <div class="modal-field">
+            <label>Correo institucional</label>
+            <input
+              type="email"
+              id="new-user-email"
+              class="tc-input"
+              placeholder="ejemplo@uteq.edu.mx"
+              required
+            />
+          </div>
+          <div class="modal-field">
+            <label>Contraseña temporal</label>
+            <input
+              type="text"
+              id="new-user-password"
+              class="tc-input"
+              placeholder="Mínimo 8 caracteres"
+              required
+            />
+          </div>
+          <div class="modal-field">
+            <label>Rol</label>
+            <select id="new-user-rol" class="tc-input" required>
+              <option value="">Selecciona un rol</option>
+              <option value="A">Administrador</option>
+              <option value="A_C">Administrador de Cocina</option>
+              <option value="A_V">Vendedor</option>
+            </select>
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="modal-btn-cancel"
+              onclick="cerrarModalCrear()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="modal-btn-confirm"
+              style="background: var(--accent);"
+            >
+              <i class="fa-solid fa-user-plus"></i> Crear Usuario
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { apiService } from "../src/services/apiservices.js";
       import { sessionManager } from "/src/js/sessionManager.js";
+      import { toast } from "/src/js/toast.js";
 
       window.toggleTheme = toggleTheme;
       initTheme();
@@ -31,7 +301,7 @@
 
           if (!users || users.length === 0) {
             tbody.innerHTML =
-              '<tr><td colspan="6" style="text-align:center; padding:20px;">No hay usuarios registrados.</td></tr>';
+              '<tr><td colspan="7" style="text-align:center; padding:20px;">No hay usuarios registrados.</td></tr>';
             return;
           }
 
@@ -39,6 +309,10 @@
             .map((user) => {
               const isVerified = user.vendedor_verificado;
               const esBecado = !!user.es_becado;
+              const esActivo = user.activo !== false;
+              const esAlumno = user.rol === "Al";
+              const nombreSeguro = user.nombre.replace(/'/g, "\\'");
+
               const rolLabel =
                 user.rol === "A"
                   ? "Admin"
@@ -76,23 +350,36 @@
                     ${esBecado ? "Becado" : "Sin beca"}
                   </span>
                 </td>
+                <td>
+                  <span class="status-pill" style="${esActivo ? "background: var(--success); color: white;" : "background: rgba(239, 68, 68, 0.15); color: #ef4444;"}">
+                    ${esActivo ? "Activo" : "Inactivo"}
+                  </span>
+                </td>
                 <td style="font-size: 13px; color: var(--text-secondary);">${fechaRegistro}</td>
-                <td class="actions-cell">
-                  ${
-                    !isVerified && user.rol === "Al"
-                      ? `
-                    <button class="add-btn-small" onclick="verifySeller('${user.id}')" title="Verificar como Vendedor" style="background: var(--success); color: white; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px;">
-                      <i class="fa-solid fa-user-check"></i>
+                <td>
+                  <div class="actions-cell">
+                    ${
+                      !isVerified && esAlumno
+                        ? `
+                      <button class="action-btn" onclick="pedirConfirmacion('verificar', {id:'${user.id}', nombre:'${nombreSeguro}'})" title="Verificar como Vendedor" style="background: var(--success); color: white;">
+                        <i class="fa-solid fa-user-check"></i>
+                      </button>
+                    `
+                        : ""
+                    }
+                    ${
+                      esAlumno
+                        ? `
+                      <button class="action-btn" onclick="pedirConfirmacion('beca', {id:'${user.id}', nombre:'${nombreSeguro}', esBecado:${!esBecado}})" title="${esBecado ? "Quitar beca" : "Asignar beca alimenticia"}" style="background: ${esBecado ? "rgba(239, 68, 68, 0.1)" : "var(--success)"}; color: ${esBecado ? "#ef4444" : "white"};">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                      </button>
+                    `
+                        : ""
+                    }
+                    <button class="action-btn" onclick="pedirConfirmacion('estado', {id:'${user.id}', nombre:'${nombreSeguro}', activo: ${esActivo}})" title="${esActivo ? "Desactivar usuario" : "Activar usuario"}" style="background: ${esActivo ? "rgba(239, 68, 68, 0.1)" : "rgba(34, 197, 94, 0.15)"}; color: ${esActivo ? "#ef4444" : "var(--success)"};">
+                      <i class="fa-solid ${esActivo ? "fa-user-slash" : "fa-user-check"}"></i>
                     </button>
-                  `
-                      : ""
-                  }
-                  <button class="add-btn-small" onclick="toggleBeca('${user.id}', ${!esBecado})" title="${esBecado ? "Quitar beca" : "Asignar beca alimenticia"}" style="background: ${esBecado ? "rgba(239, 68, 68, 0.1)" : "var(--success)"}; color: ${esBecado ? "#ef4444" : "white"}; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px; margin-left: 5px;">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                  </button>
-                  <button class="add-btn-small" onclick="deleteUser('${user.id}')" title="Eliminar Usuario" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border:none; border-radius:4px; cursor:pointer; padding: 5px 8px; margin-left: 5px;">
-                    <i class="fa-solid fa-user-minus"></i>
-                  </button>
+                  </div>
                 </td>
               </tr>
             `;
@@ -101,53 +388,126 @@
         } catch (error) {
           console.error("Error al cargar usuarios:", error);
           tbody.innerHTML =
-            '<tr><td colspan="6" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
+            '<tr><td colspan="7" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
         }
       }
 
-      // --- FUNCIONES GLOBALES ---
-      window.verifySeller = async (id) => {
-        if (
-          confirm("¿Deseas verificar a este usuario como vendedor oficial?")
-        ) {
-          try {
-            await apiService.admin.verifySeller(id);
-            alert("Usuario verificado como vendedor (A_V)");
-            loadUsers();
-          } catch (error) {
-            alert("Error al verificar usuario");
-          }
+      // --- MODAL DE CONFIRMACIÓN ÚNICO, reutilizado para las 3 acciones ---
+      // (verificar vendedor, asignar/quitar beca, activar/desactivar).
+      // Reemplaza los confirm() nativos del navegador, que no se adaptan
+      // al tema claro/oscuro del sitio.
+      let accionPendiente = null;
+
+      window.pedirConfirmacion = (tipo, datos) => {
+        const titulo = document.getElementById("confirm-modal-title");
+        const texto = document.getElementById("confirm-modal-text");
+        const boton = document.getElementById("confirm-modal-btn");
+
+        if (tipo === "verificar") {
+          titulo.textContent = "Verificar vendedor";
+          texto.textContent = `${datos.nombre} podrá publicar en el Marketplace como vendedor verificado (rol A_V).`;
+          boton.textContent = "Verificar";
+          boton.style.background = "var(--success)";
+        } else if (tipo === "beca") {
+          titulo.textContent = datos.esBecado
+            ? "Asignar beca alimenticia"
+            : "Quitar beca alimenticia";
+          texto.textContent = datos.esBecado
+            ? `${datos.nombre} podrá reclamar 1 platillo gratuito por día del menú de beca.`
+            : `${datos.nombre} dejará de tener acceso al menú de beca alimenticia.`;
+          boton.textContent = datos.esBecado ? "Asignar" : "Quitar";
+          boton.style.background = datos.esBecado ? "var(--success)" : "#ef4444";
+        } else if (tipo === "estado") {
+          titulo.textContent = datos.activo ? "Desactivar usuario" : "Activar usuario";
+          texto.textContent = datos.activo
+            ? `${datos.nombre} no podrá iniciar sesión hasta que reactives su cuenta. El historial y sus registros se conservan.`
+            : `${datos.nombre} podrá volver a iniciar sesión normalmente.`;
+          boton.textContent = datos.activo ? "Desactivar" : "Activar";
+          boton.style.background = datos.activo ? "#ef4444" : "var(--success)";
         }
+
+        accionPendiente = { tipo, ...datos };
+        document.getElementById("confirm-modal").classList.add("open");
       };
 
-      window.toggleBeca = async (id, esBecado) => {
-        const mensaje = esBecado
-          ? "¿Asignar beca alimenticia a este alumno?"
-          : "¿Quitar la beca alimenticia a este alumno?";
-        if (confirm(mensaje)) {
-          try {
-            await apiService.admin.toggleBeca(id, esBecado);
-            loadUsers();
-          } catch (error) {
-            alert("Error al actualizar la beca del usuario");
-          }
-        }
+      window.cerrarModalConfirm = () => {
+        document.getElementById("confirm-modal").classList.remove("open");
+        accionPendiente = null;
       };
 
-      window.deleteUser = async (id) => {
-        if (
-          confirm(
-            "¿Estás seguro de eliminar este usuario? Esta acción es irreversible.",
-          )
-        ) {
+      document
+        .getElementById("confirm-modal-btn")
+        .addEventListener("click", async () => {
+          if (!accionPendiente) return;
+          const { tipo } = accionPendiente;
+
           try {
-            await apiService.admin.deleteUser(id);
+            if (tipo === "verificar") {
+              await apiService.admin.verifySeller(accionPendiente.id);
+              toast.success("Usuario verificado como vendedor (A_V)");
+            } else if (tipo === "beca") {
+              await apiService.admin.toggleBeca(
+                accionPendiente.id,
+                accionPendiente.esBecado,
+              );
+              toast.success(
+                accionPendiente.esBecado
+                  ? "Beca asignada correctamente"
+                  : "Beca revocada",
+              );
+            } else if (tipo === "estado") {
+              const nuevoEstado = !accionPendiente.activo;
+              await apiService.admin.toggleUserActive(
+                accionPendiente.id,
+                nuevoEstado,
+              );
+              toast.success(nuevoEstado ? "Usuario activado" : "Usuario desactivado");
+            }
+            window.cerrarModalConfirm();
             loadUsers();
           } catch (error) {
-            alert("Error al eliminar");
+            console.error(error);
+            toast.error("No se pudo completar la acción.");
           }
-        }
+        });
+
+      // --- MODAL: crear usuario de staff ---
+      window.abrirModalCrear = () => {
+        document.getElementById("create-user-form").reset();
+        document.getElementById("create-modal").classList.add("open");
       };
+
+      window.cerrarModalCrear = () => {
+        document.getElementById("create-modal").classList.remove("open");
+      };
+
+      document
+        .getElementById("create-user-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const nombre = document.getElementById("new-user-nombre").value.trim();
+          const email = document.getElementById("new-user-email").value.trim();
+          const password = document.getElementById("new-user-password").value;
+          const rol = document.getElementById("new-user-rol").value;
+
+          if (!nombre || !email || !password || !rol) {
+            toast.error("Completa todos los campos.");
+            return;
+          }
+
+          try {
+            await apiService.admin.createUser({ nombre, email, password, rol });
+            toast.success("Usuario creado correctamente");
+            window.cerrarModalCrear();
+            loadUsers();
+          } catch (error) {
+            console.error(error);
+            const mensaje =
+              error.response?.data?.message || "No se pudo crear el usuario.";
+            toast.error(mensaje);
+          }
+        });
 
       document.addEventListener("DOMContentLoaded", () => {
         loadUsers();
@@ -173,55 +533,5 @@
         }, 100);
       });
     </script>
-  </head>
-
-  <body class="dark">
-    <div class="admin-layout">
-      <aside class="admin-sidebar" id="admin-sidebar"></aside>
-
-      <main class="admin-main">
-        <div
-          class="header-flex"
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 30px;
-          "
-        >
-          <div>
-            <h2 class="section-title" style="font-size: 28px; font-weight: 900">
-              Usuarios del Sistema
-            </h2>
-            <p style="color: var(--text-secondary); margin-top: 5px">
-              Administra roles, verifica vendedores y supervisa el acceso.
-            </p>
-          </div>
-        </div>
-
-        <div class="tc-table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Usuario</th>
-                <th>Rol</th>
-                <th>Verificación</th>
-                <th>Beca</th>
-                <th>Desde</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="users-table-body">
-              <tr>
-                <td colspan="6" style="text-align: center; padding: 40px">
-                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando
-                  usuarios...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-    </div>
   </body>
 </html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TuCampus Admin - Bitácora de Auditoría</title>
+
+    <link rel="stylesheet" href="/src/css/variables.css" />
+    <link rel="stylesheet" href="/src/css/components.css" />
+    <link rel="stylesheet" href="/src/css/layout.css" />
+
+    <script
+      src="https://kit.fontawesome.com/1f47fb468a.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module" src="/src/js/loader.js" defer></script>
+
+    <script type="module">
+      import { initTheme, toggleTheme } from "/src/js/theme.js";
+      import { apiService } from "../src/services/apiservices.js";
+      import { sessionManager } from "/src/js/sessionManager.js";
+
+      window.toggleTheme = toggleTheme;
+      initTheme();
+
+      let logsCompletos = [];
+
+      // Colores por categoría de acción, siguiendo el mismo patrón que
+      // usa users.html para sus status-pill (bg/color inline sobre la
+      // clase base "status-pill" ya definida en components.css).
+      function estiloBadge(accion) {
+        if (accion.includes("DELETE")) {
+          return "background: rgba(239, 68, 68, 0.1); color: #ef4444;";
+        }
+        if (accion.includes("VERIFY") || accion.includes("BECA")) {
+          return "background: var(--success); color: white;";
+        }
+        if (accion.includes("UPDATE")) {
+          return "background: var(--accent); color: white;";
+        }
+        return "background: var(--elevated); color: var(--text-secondary);";
+      }
+
+      function formatFecha(fechaIso) {
+        const f = new Date(fechaIso);
+        return f.toLocaleString("es-MX", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function renderLogs(logs) {
+        const tbody = document.getElementById("logs-table-body");
+
+        if (!logs || logs.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center; padding:40px;">No hay eventos que coincidan con la búsqueda.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = logs
+          .map(
+            (log) => `
+          <tr>
+            <td style="font-size: 13px; color: var(--text-secondary); white-space: nowrap;">
+              ${formatFecha(log.fecha)}
+            </td>
+            <td style="font-weight: 600;">${log.user?.nombre || "Sistema"}</td>
+            <td>
+              <span class="status-pill" style="${estiloBadge(log.accion)}">${log.accion}</span>
+            </td>
+            <td style="color: var(--text-secondary);">${log.descripcion}</td>
+            <td style="font-size: 12px; color: var(--text-secondary);">${log.ip_address || "—"}</td>
+          </tr>
+        `,
+          )
+          .join("");
+      }
+
+      function poblarFiltroAcciones(logs) {
+        const select = document.getElementById("log-filter-accion");
+        const acciones = [...new Set(logs.map((l) => l.accion))].sort();
+        select.innerHTML =
+          '<option value="">Todas las acciones</option>' +
+          acciones.map((a) => `<option value="${a}">${a}</option>`).join("");
+      }
+
+      function aplicarFiltros() {
+        const texto = document
+          .getElementById("log-search")
+          .value.trim()
+          .toLowerCase();
+        const accionSeleccionada =
+          document.getElementById("log-filter-accion").value;
+
+        const filtrados = logsCompletos.filter((log) => {
+          const coincideAccion =
+            !accionSeleccionada || log.accion === accionSeleccionada;
+          const coincideTexto =
+            !texto ||
+            log.descripcion?.toLowerCase().includes(texto) ||
+            log.accion?.toLowerCase().includes(texto) ||
+            log.user?.nombre?.toLowerCase().includes(texto);
+          return coincideAccion && coincideTexto;
+        });
+
+        renderLogs(filtrados);
+      }
+
+      async function loadLogs() {
+        const tbody = document.getElementById("logs-table-body");
+        try {
+          const response = await apiService.admin.getLogs();
+          const logs = response.data || response;
+          logsCompletos = logs || [];
+
+          poblarFiltroAcciones(logsCompletos);
+          renderLogs(logsCompletos);
+        } catch (error) {
+          console.error("Error al cargar bitácora:", error);
+          tbody.innerHTML =
+            '<tr><td colspan="5" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la bitácora.</td></tr>';
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadLogs();
+
+        document
+          .getElementById("log-search")
+          .addEventListener("input", aplicarFiltros);
+        document
+          .getElementById("log-filter-accion")
+          .addEventListener("change", aplicarFiltros);
+
+        // Lógica de Logout para Sidebar dinámico
+        document.addEventListener("click", async (e) => {
+          const logoutBtn = e.target.closest("#admin-logout-btn");
+          if (logoutBtn) {
+            e.preventDefault();
+            if (confirm("¿Cerrar sesión?")) {
+              sessionManager.logout();
+            }
+          }
+        });
+
+        // Marcar link activo en el sidebar
+        const checkSidebar = setInterval(() => {
+          const logsLink = document.getElementById("link-logs");
+          if (logsLink) {
+            logsLink.classList.add("active");
+            clearInterval(checkSidebar);
+          }
+        }, 100);
+      });
+    </script>
+  </head>
+
+  <body class="dark">
+    <div class="admin-layout">
+      <aside class="admin-sidebar" id="admin-sidebar"></aside>
+
+      <main class="admin-main">
+        <div
+          class="header-flex"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+          "
+        >
+          <div>
+            <h2 class="section-title" style="font-size: 28px; font-weight: 900">
+              Bitácora de Auditoría
+            </h2>
+            <p style="color: var(--text-secondary); margin-top: 5px">
+              Historial de acciones administrativas y eventos críticos del sistema.
+            </p>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+          <input
+            type="text"
+            id="log-search"
+            class="tc-input"
+            placeholder="Buscar por usuario, acción o descripción..."
+            style="max-width: 320px"
+          />
+          <select id="log-filter-accion" class="tc-input" style="max-width: 220px">
+            <option value="">Todas las acciones</option>
+          </select>
+        </div>
+
+        <div class="tc-table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Descripción</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody id="logs-table-body">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 40px">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando
+                  bitácora...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

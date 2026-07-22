@@ -196,8 +196,18 @@ export const apiService = {
       const { data } = await api.patch(`/admin/beca/${id}`, { esBecado });
       return data;
     },
-    deleteUser: async (id) => {
-      const { data } = await api.delete(`/admin/user/${id}`);
+    // Reemplaza a deleteUser: nunca se borra un usuario (tiene registros
+    // relacionados con ON DELETE RESTRICT), se activa/desactiva su acceso.
+    toggleUserActive: async (id, activo) => {
+      const { data } = await api.patch(`/admin/user/${id}/active`, {
+        activo,
+      });
+      return data;
+    },
+    // Crea cuentas de staff (Admin, Cocina, Vendedor). Los alumnos se
+    // registran ellos mismos por el flujo público.
+    createUser: async (userData) => {
+      const { data } = await api.post("/admin/users", userData);
       return data;
     },
   },
@@ -305,7 +315,7 @@ export const apiService = {
       return data;
     },
   },
-  market: {
+market: {
     getAll: async () => {
       const { data } = await api.get("/market/all");
       return data;
@@ -341,6 +351,6 @@ export const apiService = {
     getStats: async () => {
       const { data } = await api.get("/market/admin/stats");
       return data;
-    },
+    }
   },
 };
