@@ -25,7 +25,7 @@
 
   try {
     const user = JSON.parse(userData);
-    const rol = user.rol;
+    const rol = user.rol; // 'A', 'A_C', 'A_V', 'Al'
 
     const isAdmin = rol === "A" || rol === "A_C";
     const isAlumnoVendedor = rol === "A_V";
@@ -41,6 +41,29 @@
       window.location.replace("/store/index.html");
       return;
     }
+    const soloAdminMaestro = [
+      "/admin/market-admin.html",
+      "/admin/users.html",
+      "/admin/logs-admin.html",
+    ];
+    const soloCocina = [
+      "/admin/kds.html",
+      "/admin/menu.html",
+      "/admin/nuevo-producto.html",
+      "/admin/editar-producto.html",
+    ];
+
+    if (rol === "A_C" && soloAdminMaestro.some((p) => path.includes(p))) {
+      console.error("Esta sección es exclusiva del administrador maestro.");
+      window.location.replace("/admin/index.html");
+      return;
+    }
+    if (rol === "A" && soloCocina.some((p) => path.includes(p))) {
+      console.error("Esta sección es exclusiva del área de cocina.");
+      window.location.replace("/admin/index.html");
+      return;
+    }
+
     if (path.includes("/marketplace/vender.html")) {
       if (!isAlumnoVendedor && rol !== "A") {
         console.warn("Solo vendedores verificados pueden publicar.");

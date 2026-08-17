@@ -85,11 +85,19 @@
       logs: document.getElementById("link-logs"),
     };
 
+    // --- REGLAS DE VISIBILIDAD BASADAS EN ROL ---
     if (rol === "A_C") {
       if (links.market) links.market.remove();
       if (links.users) links.users.remove();
+      // La bitácora de auditoría (altas/bajas de usuarios, verificaciones,
+      // becas) es información del Administrador Maestro; cocina no
+      // necesita ni debe verla.
       if (links.logs) links.logs.remove();
     }
+
+    // Salvaguarda adicional: si por alguna razón el rol no es ni A ni A_C
+    // (futuro rol nuevo, o dato inesperado), la bitácora tampoco se
+    // muestra por default — solo el admin maestro la ve.
     if (rol !== "A") {
       if (links.logs) links.logs.remove();
     }
@@ -103,6 +111,8 @@
       }
     });
 
+    // --- LOGOUT (centralizado aquí para que funcione en cualquier página
+    // que incluya este componente, sin tener que duplicar la lógica) ---
     const logoutBtn = document.getElementById("admin-logout-btn");
     if (logoutBtn && !logoutBtn.dataset.listenerAttached) {
       logoutBtn.dataset.listenerAttached = "true";

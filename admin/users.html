@@ -107,7 +107,6 @@
         color: white;
         cursor: pointer;
       }
-
       .actions-cell {
         display: flex;
         align-items: center;
@@ -379,6 +378,7 @@
             '<tr><td colspan="7" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
         }
       }
+
       let accionPendiente = null;
 
       window.pedirConfirmacion = (tipo, datos) => {
@@ -501,6 +501,7 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         loadUsers();
+
         const checkSidebar = setInterval(() => {
           const userLink = document.getElementById("link-users");
           if (userLink) {

@@ -39,6 +39,7 @@
         }, 100);
       });
 
+      // Globales para botones de acción
       window.approveItem = (id) => marketController.handleStatus(id, "activo");
       window.rejectItem = (id) => {
         const motivo = prompt("Motivo del rechazo:");
