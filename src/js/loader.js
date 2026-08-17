@@ -2,6 +2,7 @@ import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
 import { apiService } from "../services/apiservices.js";
 import { sessionManager } from "../js/sessionManager.js";
+import { confirmDialog } from "../js/confirmDialog.js";
 
 // --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
 socket.on("connect", () => {
@@ -280,7 +281,13 @@ function protegerSidebar() {
     logoutBtn.dataset.listenerAttached = "true";
     logoutBtn.addEventListener("click", async (e) => {
       e.preventDefault();
-      if (confirm("¿Seguro que quieres cerrar sesión?")) {
+      const ok = await confirmDialog({
+        title: "Cerrar sesión",
+        message: "¿Seguro que quieres cerrar sesión?",
+        confirmText: "Cerrar sesión",
+        danger: true,
+      });
+      if (ok) {
         await sessionManager.logout();
       }
     });

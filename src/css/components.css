@@ -386,3 +386,92 @@ td {
   justify-content: center;
   border: 2px solid var(--bg-primary);
 }
+
+/* --- Ajustes sutiles de UX: sombras, espaciados y transiciones --- */
+
+.menu-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.menu-card:hover {
+  box-shadow:
+    0 12px 24px -8px rgba(0, 0, 0, 0.18),
+    0 4px 8px -4px rgba(0, 0, 0, 0.08);
+  border-color: var(--accent);
+}
+
+.tc-chip {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.tc-chip:hover:not(.active) {
+  background: var(--elevated);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.filter-btn {
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: var(--accent-dark);
+  box-shadow: 0 6px 14px -4px rgba(99, 102, 241, 0.45);
+  transform: translateY(-1px);
+}
+
+.status-pill {
+  transition: opacity 0.2s ease;
+}
+
+.tc-table-container tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.tc-table-container tbody tr:hover {
+  background: var(--elevated);
+}
+
+.tc-search-bar {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tc-search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.user-avatar-circle,
+.cart-icon-wrapper {
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cart-icon-wrapper:hover {
+  transform: translateY(-1px);
+}
+
+.tc-card {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+th {
+  transition: background-color 0.3s ease;
+}

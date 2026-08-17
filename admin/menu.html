@@ -22,6 +22,8 @@
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { apiService } from "../src/services/apiservices.js";
+      import { toast } from "/src/js/toast.js";
+      import { confirmDialog } from "/src/js/confirmDialog.js";
 
       window.toggleTheme = toggleTheme;
       initTheme();
@@ -94,13 +96,19 @@
           await apiService.products.update(id, { esMenuBeca });
           renderMenu();
         } catch (error) {
-          alert("No se pudo actualizar el menú de beca.");
+          toast.error("No se pudo actualizar el menú de beca.");
         }
       };
 
       // Función global para eliminar (Placeholder por ahora)
       window.deleteProduct = async (id) => {
-        if (confirm("¿Seguro que deseas eliminar este producto?")) {
+        const ok = await confirmDialog({
+          title: "Eliminar producto",
+          message: "¿Seguro que deseas eliminar este producto? Esta acción no se puede deshacer.",
+          confirmText: "Eliminar",
+          danger: true,
+        });
+        if (ok) {
           console.log("Eliminando producto:", id);
           // Aquí llamarías a apiService.products.delete(id) cuando la tengamos
         }

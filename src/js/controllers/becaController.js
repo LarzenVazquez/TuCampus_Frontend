@@ -1,6 +1,7 @@
 import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 import { toast } from "../toast.js";
+import { confirmDialog } from "../confirmDialog.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const user = sessionManager.getUser();
@@ -75,11 +76,13 @@ async function cargarMenuBeca() {
 }
 
 window.reclamarBeca = async (productId) => {
-  if (
-    !confirm(
+  const ok = await confirmDialog({
+    title: "Confirmar beca",
+    message:
       "Vas a usar tu beca alimenticia de hoy para este platillo. Solo puedes reclamar una vez al día. ¿Confirmas?",
-    )
-  ) {
+    confirmText: "Confirmar",
+  });
+  if (!ok) {
     return;
   }
 

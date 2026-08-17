@@ -1,7 +1,14 @@
 import { sessionManager } from "./sessionManager.js";
+import { confirmDialog } from "./confirmDialog.js";
 
 window.handleLogout = async () => {
-  if (confirm("¿Seguro que quieres cerrar sesión?")) {
+  const ok = await confirmDialog({
+    title: "Cerrar sesión",
+    message: "¿Seguro que quieres cerrar sesión?",
+    confirmText: "Cerrar sesión",
+    danger: true,
+  });
+  if (ok) {
     await sessionManager.logout();
   }
 };

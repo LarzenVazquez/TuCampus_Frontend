@@ -1,5 +1,6 @@
 import { apiService } from "../../services/apiservices.js"; 
 import { toast } from "../toast.js";
+import { confirmDialog } from "../confirmDialog.js";
 
 export const marketController = {
   /**
@@ -94,7 +95,13 @@ export const marketController = {
   },
 
   async deleteAnuncio(id) {
-    if (!confirm("¿Seguro que quieres eliminar este anuncio?")) return;
+    const ok = await confirmDialog({
+      title: "Eliminar anuncio",
+      message: "¿Seguro que quieres eliminar este anuncio? Esta acción no se puede deshacer.",
+      confirmText: "Eliminar",
+      danger: true,
+    });
+    if (!ok) return;
 
     try {
       await apiService.market.delete(id);

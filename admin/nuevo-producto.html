@@ -182,6 +182,7 @@
     <script type="module">
       import { apiService } from "../src/services/apiservices.js";
       import { initTheme } from "/src/js/theme.js";
+      import { toast } from "/src/js/toast.js";
 
       initTheme();
 
@@ -218,11 +219,11 @@
 
         try {
           await apiService.products.publish(productData);
-          alert("¡Producto agregado exitosamente!");
-          window.location.href = "/admin/menu.html";
+          toast.success("¡Producto agregado exitosamente!");
+          setTimeout(() => (window.location.href = "/admin/menu.html"), 1200);
         } catch (error) {
           console.error("Error al publicar:", error);
-          alert(error.response?.data?.message || "Hubo un error al guardar");
+          toast.error(error.response?.data?.message || "Hubo un error al guardar");
         }
       });
     </script>
