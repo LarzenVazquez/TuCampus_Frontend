@@ -1,8 +1,15 @@
+import { sessionManager } from "./sessionManager.js";
+
+window.handleLogout = async () => {
+  if (confirm("¿Seguro que quieres cerrar sesión?")) {
+    await sessionManager.logout();
+  }
+};
+
 export function initSidebar() {
   const sidebar = document.getElementById("admin-sidebar");
   if (!sidebar) return;
 
-  // 1. Inyectamos el HTML de la navegación
   sidebar.innerHTML = `
         <div class="logo-txt" style="margin-bottom: 40px; padding: 0 18px;">
           TuCampus <span style="color: var(--text-primary); font-size: 14px; opacity: 0.5;">Admin</span>
@@ -33,13 +40,11 @@ export function initSidebar() {
         </div>
     `;
 
-  // 2. Lógica de iluminación azul (Clase .active)
   const links = sidebar.querySelectorAll(".admin-nav-link");
   const currentPath = window.location.pathname;
 
   links.forEach((link) => {
     const linkPath = link.getAttribute("href");
-    // Verifica si la ruta actual coincide con el href del link
     if (
       currentPath === linkPath ||
       (currentPath === "/admin/" && linkPath.includes("index.html"))

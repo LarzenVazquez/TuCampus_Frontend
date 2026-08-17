@@ -18,16 +18,11 @@
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { apiService } from "../src/services/apiservices.js";
-      import { sessionManager } from "/src/js/sessionManager.js";
 
       window.toggleTheme = toggleTheme;
       initTheme();
 
       let logsCompletos = [];
-
-      // Colores por categoría de acción, siguiendo el mismo patrón que
-      // usa users.html para sus status-pill (bg/color inline sobre la
-      // clase base "status-pill" ya definida en components.css).
       function estiloBadge(accion) {
         if (accion.includes("DELETE")) {
           return "background: rgba(239, 68, 68, 0.1); color: #ef4444;";
@@ -135,19 +130,6 @@
         document
           .getElementById("log-filter-accion")
           .addEventListener("change", aplicarFiltros);
-
-        // Lógica de Logout para Sidebar dinámico
-        document.addEventListener("click", async (e) => {
-          const logoutBtn = e.target.closest("#admin-logout-btn");
-          if (logoutBtn) {
-            e.preventDefault();
-            if (confirm("¿Cerrar sesión?")) {
-              sessionManager.logout();
-            }
-          }
-        });
-
-        // Marcar link activo en el sidebar
         const checkSidebar = setInterval(() => {
           const logsLink = document.getElementById("link-logs");
           if (logsLink) {
@@ -178,12 +160,15 @@
               Bitácora de Auditoría
             </h2>
             <p style="color: var(--text-secondary); margin-top: 5px">
-              Historial de acciones administrativas y eventos críticos del sistema.
+              Historial de acciones administrativas y eventos críticos del
+              sistema.
             </p>
           </div>
         </div>
 
-        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+        <div
+          style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap"
+        >
           <input
             type="text"
             id="log-search"
@@ -191,7 +176,11 @@
             placeholder="Buscar por usuario, acción o descripción..."
             style="max-width: 320px"
           />
-          <select id="log-filter-accion" class="tc-input" style="max-width: 220px">
+          <select
+            id="log-filter-accion"
+            class="tc-input"
+            style="max-width: 220px"
+          >
             <option value="">Todas las acciones</option>
           </select>
         </div>

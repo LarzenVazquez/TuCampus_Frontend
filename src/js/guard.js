@@ -15,7 +15,6 @@
 
   const isPublicPage = isLoginPage || isAuthFolder;
 
-  // 2. Escenario: No hay sesión activa
   if (!token || !userData) {
     if (!isPublicPage) {
       console.warn("Acceso restringido. Redirigiendo al Login.");
@@ -26,7 +25,7 @@
 
   try {
     const user = JSON.parse(userData);
-    const rol = user.rol; // 'A', 'A_C', 'A_V', 'Al'
+    const rol = user.rol;
 
     const isAdmin = rol === "A" || rol === "A_C";
     const isAlumnoVendedor = rol === "A_V";

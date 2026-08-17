@@ -16,7 +16,6 @@
     <script type="module" src="/src/js/loader.js" defer></script>
 
     <style>
-      /* --- Modal genérico, reutilizado para confirmar acciones y crear usuarios --- */
       .modal-overlay {
         display: none;
         position: fixed;
@@ -30,11 +29,6 @@
       .modal-overlay.open {
         display: flex;
       }
-      /* var(--bg-secondary) es semitransparente por diseño en este
-         proyecto (efecto "glass" en las tarjetas normales, que se ven
-         sobre el fondo de la página). Un modal necesita ser 100% opaco
-         sin importar esa transparencia, así que forzamos un color sólido
-         explícito por tema en vez de heredar la variable directamente. */
       .modal-box {
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -86,9 +80,6 @@
         margin-bottom: 6px;
         color: var(--text-secondary);
       }
-
-      /* Botón "Cancelar" propio: sobrio, con borde, sin depender de
-         una clase de botón secundario que no encajaba visualmente. */
       .modal-btn-cancel {
         background: transparent;
         border: 1px solid var(--border);
@@ -98,7 +89,9 @@
         cursor: pointer;
         font-weight: 600;
         font-size: 14px;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
       }
       .modal-btn-cancel:hover {
         background: var(--elevated, rgba(128, 128, 128, 0.12));
@@ -115,8 +108,6 @@
         cursor: pointer;
       }
 
-      /* --- Botones de la columna Acciones: flex con gap en vez de
-         margin-left acumulado, así nunca se encimen. --- */
       .actions-cell {
         display: flex;
         align-items: center;
@@ -194,7 +185,6 @@
       </main>
     </div>
 
-    <!-- Modal: confirmación genérica (verificar vendedor, becar, activar/desactivar) -->
     <div class="modal-overlay" id="confirm-modal">
       <div class="modal-box">
         <h3 id="confirm-modal-title">Confirmar acción</h3>
@@ -206,7 +196,7 @@
           <button
             class="modal-btn-confirm"
             id="confirm-modal-btn"
-            style="background: var(--accent);"
+            style="background: var(--accent)"
           >
             Confirmar
           </button>
@@ -214,13 +204,12 @@
       </div>
     </div>
 
-    <!-- Modal: agregar usuario (staff, rol distinto de Alumno) -->
     <div class="modal-overlay" id="create-modal">
       <div class="modal-box" style="max-width: 460px">
         <h3>Agregar Usuario</h3>
         <p>
-          Crea una cuenta de staff. Los alumnos se registran ellos mismos
-          desde la pantalla pública de registro.
+          Crea una cuenta de staff. Los alumnos se registran ellos mismos desde
+          la pantalla pública de registro.
         </p>
 
         <form id="create-user-form">
@@ -275,7 +264,7 @@
             <button
               type="submit"
               class="modal-btn-confirm"
-              style="background: var(--accent);"
+              style="background: var(--accent)"
             >
               <i class="fa-solid fa-user-plus"></i> Crear Usuario
             </button>
@@ -287,7 +276,6 @@
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { apiService } from "../src/services/apiservices.js";
-      import { sessionManager } from "/src/js/sessionManager.js";
       import { toast } from "/src/js/toast.js";
 
       window.toggleTheme = toggleTheme;
@@ -391,11 +379,6 @@
             '<tr><td colspan="7" style="text-align:center; padding:40px; color: #ef4444;">Error al cargar la base de datos.</td></tr>';
         }
       }
-
-      // --- MODAL DE CONFIRMACIÓN ÚNICO, reutilizado para las 3 acciones ---
-      // (verificar vendedor, asignar/quitar beca, activar/desactivar).
-      // Reemplaza los confirm() nativos del navegador, que no se adaptan
-      // al tema claro/oscuro del sitio.
       let accionPendiente = null;
 
       window.pedirConfirmacion = (tipo, datos) => {
@@ -416,9 +399,13 @@
             ? `${datos.nombre} podrá reclamar 1 platillo gratuito por día del menú de beca.`
             : `${datos.nombre} dejará de tener acceso al menú de beca alimenticia.`;
           boton.textContent = datos.esBecado ? "Asignar" : "Quitar";
-          boton.style.background = datos.esBecado ? "var(--success)" : "#ef4444";
+          boton.style.background = datos.esBecado
+            ? "var(--success)"
+            : "#ef4444";
         } else if (tipo === "estado") {
-          titulo.textContent = datos.activo ? "Desactivar usuario" : "Activar usuario";
+          titulo.textContent = datos.activo
+            ? "Desactivar usuario"
+            : "Activar usuario";
           texto.textContent = datos.activo
             ? `${datos.nombre} no podrá iniciar sesión hasta que reactives su cuenta. El historial y sus registros se conservan.`
             : `${datos.nombre} podrá volver a iniciar sesión normalmente.`;
@@ -461,7 +448,9 @@
                 accionPendiente.id,
                 nuevoEstado,
               );
-              toast.success(nuevoEstado ? "Usuario activado" : "Usuario desactivado");
+              toast.success(
+                nuevoEstado ? "Usuario activado" : "Usuario desactivado",
+              );
             }
             window.cerrarModalConfirm();
             loadUsers();
@@ -471,7 +460,6 @@
           }
         });
 
-      // --- MODAL: crear usuario de staff ---
       window.abrirModalCrear = () => {
         document.getElementById("create-user-form").reset();
         document.getElementById("create-modal").classList.add("open");
@@ -486,7 +474,9 @@
         .addEventListener("submit", async (e) => {
           e.preventDefault();
 
-          const nombre = document.getElementById("new-user-nombre").value.trim();
+          const nombre = document
+            .getElementById("new-user-nombre")
+            .value.trim();
           const email = document.getElementById("new-user-email").value.trim();
           const password = document.getElementById("new-user-password").value;
           const rol = document.getElementById("new-user-rol").value;
@@ -511,19 +501,6 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         loadUsers();
-
-        // Lógica de Logout para Sidebar dinámico
-        document.addEventListener("click", async (e) => {
-          const logoutBtn = e.target.closest("#admin-logout-btn");
-          if (logoutBtn) {
-            e.preventDefault();
-            if (confirm("¿Cerrar sesión?")) {
-              sessionManager.logout();
-            }
-          }
-        });
-
-        // Marcar link activo en el sidebar
         const checkSidebar = setInterval(() => {
           const userLink = document.getElementById("link-users");
           if (userLink) {

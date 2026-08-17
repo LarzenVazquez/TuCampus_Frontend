@@ -24,27 +24,12 @@
     <script type="module">
       import { initTheme, toggleTheme } from "/src/js/theme.js";
       import { marketController } from "/src/js/controllers/marketController.js";
-      import { sessionManager } from "/src/js/sessionManager.js";
 
       window.toggleTheme = toggleTheme;
       initTheme();
 
       document.addEventListener("DOMContentLoaded", () => {
-        // Cargar productos pendientes
         marketController.loadPendingItems();
-
-        // Delegación de eventos para el Logout (Sidebar dinámico)
-        document.addEventListener("click", (e) => {
-          const logoutBtn = e.target.closest("#admin-logout-btn");
-          if (logoutBtn) {
-            e.preventDefault();
-            if (confirm("¿Seguro que quieres cerrar sesión?")) {
-              sessionManager.logout();
-            }
-          }
-        });
-
-        // Marcar link de Marketplace como activo
         const checkSidebar = setInterval(() => {
           const marketLink = document.getElementById("link-market");
           if (marketLink) {
@@ -54,7 +39,6 @@
         }, 100);
       });
 
-      // Globales para botones de acción
       window.approveItem = (id) => marketController.handleStatus(id, "activo");
       window.rejectItem = (id) => {
         const motivo = prompt("Motivo del rechazo:");
