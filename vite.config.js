@@ -1,60 +1,67 @@
 import { defineConfig } from "vite";
-import { resolve } from "path";
+import { fileURLToPath } from "url";
+import { dirname, resolve } from "path";
+import { readdirSync, statSync } from "fs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Este es un sitio multi-página (cada carpeta es una sección con sus
+ * propios .html, no una SPA). Vite, por defecto, SOLO toma index.html
+ * en la raíz como entry point del build — cualquier otra página queda
+ * fuera de dist/ y da 404 en producción (aunque en local con
+ * `vite dev` sí se vea, porque el modo dev sirve cualquier archivo sin
+ * exigir que esté declarado como entrada).
+ *
+ * Esta función recorre las carpetas de páginas reales del sitio y arma
+ * el mapa { admin/kds: "ruta/admin/kds.html", ... } que Vite necesita
+ * en build.rollupOptions.input. Así, cualquier .html nuevo que agregues
+ * dentro de estas carpetas se incluye solo, sin tener que tocar este
+ * archivo cada vez.
+ */
+const PAGE_DIRS = [
+  ".", // index.html en la raíz
+  "admin",
+  "auth",
+  "ia",
+  "marketplace",
+  "perfil",
+  "store",
+];
+
+function findHtmlEntries() {
+  const input = {};
+
+  for (const sub of PAGE_DIRS) {
+    const dirPath = resolve(__dirname, sub);
+    let entries;
+    try {
+      entries = readdirSync(dirPath);
+    } catch {
+      continue; // carpeta no existe, la saltamos
+    }
+
+    for (const entry of entries) {
+      if (!entry.endsWith(".html")) continue;
+
+      const filePath = resolve(dirPath, entry);
+      // Ignora archivos vacíos/placeholder (ej. market-review.html sin
+      // contenido) — Rollup no puede procesarlos como entry point.
+      if (statSync(filePath).size === 0) continue;
+
+      const nombreSinExt = entry.replace(/\.html$/, "");
+      const key = sub === "." ? nombreSinExt : `${sub}/${nombreSinExt}`;
+      input[key] = filePath;
+    }
+  }
+
+  return input;
+}
 
 export default defineConfig({
-  server: {
-    host: true, // Esto abre el acceso para que Docker/OWASP ZAP puedan conectarse
-    port: 5173,
-  },
   build: {
     rollupOptions: {
-      input: {
-        main: resolve(__dirname, "index.html"),
-
-        // Admin
-        admin: resolve(__dirname, "admin/index.html"),
-        admin_editar_producto: resolve(__dirname, "admin/editar-producto.html"),
-        admin_kds: resolve(__dirname, "admin/kds.html"),
-        admin_market_admin: resolve(__dirname, "admin/market-admin.html"),
-        admin_market_review: resolve(__dirname, "admin/market-review.html"),
-        admin_menu: resolve(__dirname, "admin/menu.html"),
-        admin_nuevo_producto: resolve(__dirname, "admin/nuevo-producto.html"),
-        admin_users: resolve(__dirname, "admin/users.html"),
-
-        // Auth
-        auth_forgot: resolve(__dirname, "auth/forgot-password.html"),
-        auth_register: resolve(__dirname, "auth/register.html"),
-        auth_reset: resolve(__dirname, "auth/reset-password.html"),
-        auth_verifyEmail: resolve(__dirname, "auth/verify-email.html"),
-
-        //IA/Neurona
-        ia_neurona: resolve(__dirname, "ia/neurona.html"),
-
-        // Marketplace
-        marketplace: resolve(__dirname, "marketplace/index.html"),
-        marketplace_mis_anuncios: resolve(
-          __dirname,
-          "marketplace/mis-anuncios.html",
-        ),
-        marketplace_vender: resolve(__dirname, "marketplace/vender.html"),
-        marketplace_chat: resolve(__dirname, "marketplace/chat.html"),
-        marketplace_inbox: resolve(__dirname, "marketplace/inbox.html"),
-        marketplace_producto: resolve(__dirname, "marketplace/producto.html"),
-
-        // Perfil
-        perfil: resolve(__dirname, "perfil/index.html"),
-        perfil_historial: resolve(__dirname, "perfil/historial.html"),
-        perfil_datos: resolve(__dirname, "perfil/datos-personales.html"),
-
-        // Store
-        store: resolve(__dirname, "store/index.html"),
-        store_carrito: resolve(__dirname, "store/carrito.html"),
-        store_confirmacion: resolve(__dirname, "store/confirmacion.html"),
-        store_pedido: resolve(__dirname, "store/pedido.html"),
-        store_producto: resolve(__dirname, "store/producto.html"),
-        store_tracking: resolve(__dirname, "store/tracking.html"),
-        store_beca: resolve(__dirname, "store/beca.html"),
-      },
+      input: findHtmlEntries(),
     },
   },
 });
