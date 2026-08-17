@@ -1,6 +1,7 @@
 import { socket } from "../services/socketService.js";
 import { toast } from "../js/toast.js";
 import { apiService } from "../services/apiservices.js";
+import { sessionManager } from "../js/sessionManager.js";
 
 // --- 🚀 1. RECONEXIÓN SEGURA DEL SOCKET ---
 socket.on("connect", () => {
@@ -239,16 +240,24 @@ function protegerSidebar() {
     menu: document.getElementById("link-menu"),
     market: document.getElementById("link-market"),
     users: document.getElementById("link-users"),
+    logs: document.getElementById("link-logs"),
   };
 
   if (rol === "A_C") {
-    // ROL COCINA: No ve Marketplace ni Usuarios
+    // ROL COCINA: No ve Marketplace, Usuarios ni Bitácora (auditoría es
+    // solo del admin maestro)
     if (ui.market) ui.market.remove();
     if (ui.users) ui.users.remove();
+    if (ui.logs) ui.logs.remove();
   } else if (rol === "A") {
     // ROL MAESTRO: No ve Monitor de Cocina ni Gestión de Menú operativo
     if (ui.kds) ui.kds.remove();
     if (ui.menu) ui.menu.remove();
+  } else {
+    // Salvaguarda: cualquier rol que no sea A ni A_C (no debería llegar
+    // aquí porque loadComponent/guard.js ya filtran, pero por si acaso)
+    // tampoco ve la bitácora.
+    if (ui.logs) ui.logs.remove();
   }
 
   // --- GESTIÓN DE LINK ACTIVO ---
@@ -259,6 +268,23 @@ function protegerSidebar() {
       link.classList.add("active");
     }
   });
+
+  // --- LOGOUT ---
+  // OJO: admin-sidebar.html trae su propio <script type="module"> con la
+  // lógica de logout, pero ese componente se inyecta con innerHTML más
+  // abajo (loadComponent) y los navegadores NUNCA ejecutan un <script>
+  // insertado así — por eso el botón se veía pero no hacía nada. La
+  // conexión real tiene que vivir aquí, en un script que sí se ejecuta.
+  const logoutBtn = document.getElementById("admin-logout-btn");
+  if (logoutBtn && !logoutBtn.dataset.listenerAttached) {
+    logoutBtn.dataset.listenerAttached = "true";
+    logoutBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (confirm("¿Seguro que quieres cerrar sesión?")) {
+        await sessionManager.logout();
+      }
+    });
+  }
 }
 
 function updateGlobalBadge() {
