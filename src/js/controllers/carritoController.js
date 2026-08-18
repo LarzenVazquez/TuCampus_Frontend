@@ -2,18 +2,23 @@ import { apiService } from "../../services/apiservices.js";
 import { sessionManager } from "../sessionManager.js";
 import { toast } from "../toast.js";
 
-// Inicializa Mercado Pago con la Public Key funcional (HEAD)
-const mp = new MercadoPago("APP_USR-082dbfd4-6ef7-476c-8e90-5c6296ad3cb8", {
+const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY;
+
+if (!MP_PUBLIC_KEY) {
+  console.error(
+    "Falta VITE_MP_PUBLIC_KEY en el .env — el checkout de Mercado Pago no va a funcionar.",
+  );
+}
+
+const mp = new MercadoPago(MP_PUBLIC_KEY, {
   locale: "es-MX",
 });
 
 document.addEventListener("DOMContentLoaded", () => {
   const btnPagar = document.getElementById("btn-pagar");
 
-  // Carga inicial de la interfaz
   renderCarrito();
 
-  // Evento para procesar el pago
   btnPagar?.addEventListener("click", procesarPago);
 });
 
@@ -29,7 +34,6 @@ async function renderCarrito() {
   const cartKey = `cart_${user.email}`;
   const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
 
-  // --- ESTADO: CARRITO VACÍO ---
   if (cart.length === 0) {
     container.innerHTML = `
             <div class="cart-empty-state" style="text-align: center; padding: 60px 20px; background: var(--bg-secondary); border-radius: 20px;">
@@ -48,7 +52,6 @@ async function renderCarrito() {
     return;
   }
 
-  // --- ESTADO: RENDERIZAR ITEMS ---
   if (summarySection) {
     summarySection.style.opacity = "1";
     summarySection.style.pointerEvents = "all";
@@ -87,7 +90,6 @@ async function renderCarrito() {
     container.appendChild(card);
   });
 
-  // Eventos de botones
   container
     .querySelectorAll(".minus")
     .forEach(
@@ -120,9 +122,7 @@ async function actualizarCantidad(index, cambio) {
   const cartKey = `cart_${user.email}`;
   let cart = JSON.parse(localStorage.getItem(cartKey));
 
-  // ✨ VALIDACIÓN DE STOCK AL INCREMENTAR (+)
   if (cambio > 0) {
-    // Si el producto ya estaba guardado antes de esta actualización, le ponemos 99 de límite por seguridad
     const stockMaximo = cart[index].stock || 99;
     if (cart[index].cantidad >= stockMaximo) {
       toast.warning(
@@ -194,14 +194,12 @@ async function procesarPago(e) {
   } catch (err) {
     console.error("Error en Pago:", err);
 
-    // ✨ ATRAPAMOS EL ERROR DE STOCK DEL BACKEND
     const mensajeError =
       err.response?.data?.message ||
       err.message ||
       "Error al procesar el pago.";
     toast.error("⚠️ " + mensajeError);
 
-    // Si el error viene del backend (ej. alguien más compró el producto), recargamos la página para actualizar
     if (err.response) {
       setTimeout(() => {
         window.location.reload();
